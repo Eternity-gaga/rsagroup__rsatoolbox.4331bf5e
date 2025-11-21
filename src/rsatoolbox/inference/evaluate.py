@@ -678,13 +678,13 @@ def eval_dual_bootstrap_random(
                 pattern_descriptor=pattern_descriptor)
             rdm_idx = np.unique(data.rdm_descriptors[rdm_descriptor])
         elif boot_type == 'rdm':
+            raise ValueError('boot_type not understood')
+        else:
             sample, rdm_idx = bootstrap_sample_rdm(
                 data,
                 rdm_descriptor=rdm_descriptor)
             pattern_idx = np.unique(
                 data.pattern_descriptors[pattern_descriptor])
-        else:
-            raise ValueError('boot_type not understood')
         if len(np.unique(rdm_idx)) > n_rdm \
            and len(np.unique(pattern_idx)) >= 3 + n_pattern:
             train_set, test_set, ceil_set = sets_random(

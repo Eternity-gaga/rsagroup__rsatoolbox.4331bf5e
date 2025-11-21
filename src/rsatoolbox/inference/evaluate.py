@@ -421,8 +421,6 @@ def crossval(models, rdms, train_set, test_set, ceil_set=None, method='cosine',
         test = test_set[i]
         if (train[0].n_rdm == 0 or test[0].n_rdm == 0 or
                 train[0].n_cond <= 2 or test[0].n_cond <= 2):
-            evals = np.empty(len(models)) * np.nan
-        else:
             models, evals, _, fitter = \
                 input_check_model(models, None, fitter)
             for j, model in enumerate(models):
@@ -438,6 +436,8 @@ def crossval(models, rdms, train_set, test_set, ceil_set=None, method='cosine',
                     rdms.subsample_pattern(by=pattern_descriptor,
                                            value=test[1]),
                     method=method))
+        else:
+            evals = np.empty(len(models)) * np.nan
         evaluations.append(evals)
     evaluations = np.array(evaluations).T  # .T to switch models/set order
     evaluations = evaluations.reshape((1, len(models), len(train_set)))

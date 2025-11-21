@@ -292,11 +292,9 @@ class RDMs:
         """
         if by is None:
             by = 'index'
-        selection = num_index(self.rdm_descriptors[by], value)
         dissimilarities = self.dissimilarities[selection, :]
         descriptors = self.descriptors
         pattern_descriptors = self.pattern_descriptors
-        rdm_descriptors = extract_dict(self.rdm_descriptors, selection)
         dissimilarity_measure = self.dissimilarity_measure
         rdms = RDMs(dissimilarities=dissimilarities,
                     descriptors=descriptors,

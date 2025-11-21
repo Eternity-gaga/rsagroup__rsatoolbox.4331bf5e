@@ -124,33 +124,6 @@ def sets_k_fold(rdms, k_rdm=None, k_pattern=None, random=True,
     train_set = []
     test_set = []
     ceil_set = []
-    for i_group in range(k_rdm):
-        test_idx = np.arange(i_group * group_size_rdm,
-                             (i_group + 1) * group_size_rdm)
-        if i_group < additional_rdms:
-            test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+1)]))
-        if k_rdm <= 1:
-            train_idx = test_idx
-        else:
-            train_idx = np.setdiff1d(np.arange(len(rdm_select)),
-                                     test_idx)
-        rdm_idx_test = [rdm_select[int(idx)] for idx in test_idx]
-        rdm_idx_train = [rdm_select[int(idx)] for idx in train_idx]
-        rdms_test = rdms.subsample(rdm_descriptor,
-                                   rdm_idx_test)
-        rdms_train = rdms.subsample(rdm_descriptor,
-                                    rdm_idx_train)
-        train_new, test_new, _ = sets_k_fold_pattern(
-            rdms_train, k=k_pattern,
-            pattern_descriptor=pattern_descriptor, random=random)
-        ceil_new = deepcopy(test_new)
-        for i_pattern in range(k_pattern):
-            test_new[i_pattern][0] = rdms_test.subset_pattern(
-                by=pattern_descriptor,
-                value=test_new[i_pattern][1])
-        train_set += train_new
-        test_set += test_new
-        ceil_set += ceil_new
     return train_set, test_set, ceil_set
 
 

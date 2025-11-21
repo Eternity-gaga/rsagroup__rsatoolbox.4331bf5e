@@ -315,7 +315,8 @@ def cov_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'):
     return cov_mat
 
 
-def prec_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'):
+def prec_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'
+    ):
     """
     Estimates the covariance matrix from measurements and finds its multiplicative
     inverse (= the precision matrix)

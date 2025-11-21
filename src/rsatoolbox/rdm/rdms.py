@@ -219,7 +219,7 @@ class RDMs:
         ix, iy = np.triu_indices(self.n_cond, 1)
         pattern_in_value = np.array(
             [p in value for p in self.pattern_descriptors[by]])
-        selection_xy = pattern_in_value[ix] & pattern_in_value[iy]
+        selection_xy = pattern_in_value[iy] & pattern_in_value[ix]
         dissimilarities = self.dissimilarities[:, selection_xy]
         descriptors = self.descriptors
         pattern_descriptors = extract_dict(

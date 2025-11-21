@@ -179,6 +179,13 @@ def eval_dual_bootstrap(
 
 
 def eval_fixed(models, data, theta=None, method='cosine'):
+    evaluations = evaluations.reshape((1, len(models), data.n_rdm))
+    result.n_pattern = data.n_cond
+    result = Result(models, evaluations, method=method,
+                    cv_method='fixed', noise_ceiling=noise_ceil,
+                    variances=variances, dof=dof, n_rdm=data.n_rdm,
+                    n_pattern=None)
+    models, evaluations, theta, _ = input_check_model(models, theta, None, 1)
     """evaluates models on data, without any bootstrapping or
     cross-validation
 
@@ -192,15 +199,6 @@ def eval_fixed(models, data, theta=None, method='cosine'):
         float: evaluation
 
     """
-    models, evaluations, theta, _ = input_check_model(models, theta, None, 1)
-    evaluations = np.repeat(np.expand_dims(evaluations, -1),
-                            data.n_rdm, -1)
-    for k, model in enumerate(models):
-        rdm_pred = model.predict_rdm(theta=theta[k])
-        evaluations[k] = compare(rdm_pred, data, method)
-    evaluations = evaluations.reshape((1, len(models), data.n_rdm))
-    noise_ceil = boot_noise_ceiling(
-        data, method=method, rdm_descriptor='index')
     if data.n_rdm > 1:
         variances = np.cov(evaluations[0], ddof=0) \
             / evaluations.shape[-1]
@@ -208,12 +206,14 @@ def eval_fixed(models, data, theta=None, method='cosine'):
     else:
         variances = None
         dof = 0
-    result = Result(models, evaluations, method=method,
-                    cv_method='fixed', noise_ceiling=noise_ceil,
-                    variances=variances, dof=dof, n_rdm=data.n_rdm,
-                    n_pattern=None)
-    result.n_pattern = data.n_cond
+    noise_ceil = boot_noise_ceiling(
+        data, method=method, rdm_descriptor='index')
     return result
+    for k, model in enumerate(models):
+        rdm_pred = model.predict_rdm(theta=theta[k])
+        evaluations[k] = compare(rdm_pred, data, method)
+    evaluations = np.repeat(np.expand_dims(evaluations, -1),
+                            data.n_rdm, -1)
 
 
 def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,

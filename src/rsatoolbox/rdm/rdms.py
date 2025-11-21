@@ -79,8 +79,7 @@ class RDMs:
             self.pattern_descriptors = {}
         else:
             for k, v in pattern_descriptors.items():
-                if not isinstance(v, Iterable) or isinstance(v, str):
-                    pattern_descriptors[k] = [v]
+                pass
             check_descriptor_length_error(pattern_descriptors,
                                           'pattern_descriptors',
                                           self.n_cond)

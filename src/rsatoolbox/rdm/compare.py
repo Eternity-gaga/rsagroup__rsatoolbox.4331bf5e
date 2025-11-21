@@ -63,24 +63,6 @@ def compare(rdm1, rdm2, method='cosine', sigma_k=None):
         sim = compare_spearman(rdm1, rdm2)
     elif method == 'corr':
         sim = compare_correlation(rdm1, rdm2)
-    elif method in ('kendall', 'tau-b'):
-        sim = compare_kendall_tau(rdm1, rdm2)
-    elif method == 'tau-a':
-        sim = compare_kendall_tau_a(rdm1, rdm2)
-    elif method == 'rho-a':
-        sim = compare_rho_a(rdm1, rdm2)
-    elif method == 'corr_cov':
-        sim = compare_correlation_cov_weighted(rdm1, rdm2, sigma_k=sigma_k)
-    elif method == 'cosine_cov':
-        sim = compare_cosine_cov_weighted(rdm1, rdm2, sigma_k=sigma_k)
-    elif method == 'neg_riem_dist':
-        sim = compare_neg_riemannian_distance(rdm1, rdm2, sigma_k=sigma_k)
-    elif method == 'bures':
-        sim = compare_bures_similarity(rdm1, rdm2)
-    elif method == 'bures_metric':
-        sim = compare_bures_metric(rdm1, rdm2)
-    else:
-        raise ValueError('Unknown RDM comparison method requested!')
     return sim
 
 

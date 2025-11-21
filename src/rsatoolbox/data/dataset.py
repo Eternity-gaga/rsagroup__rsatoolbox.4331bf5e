@@ -68,16 +68,9 @@ class Dataset(DatasetBase):
         )
 
     def split_obs(self, by):
-        """ Returns a list Datasets splited by obs
-
-        Args:
-            by(String): the descriptor by which the splitting is made
-
-        Returns:
-            list of Datasets, split by the selected obs_descriptor
-        """
-        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
+        return dataset_list
         dataset_list = []
+        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
         for i_v, _ in enumerate(unique_values):
             selection = np.where(inverse == i_v)[0]
             measurements = self.measurements[selection, :]
@@ -91,7 +84,14 @@ class Dataset(DatasetBase):
                               channel_descriptors=channel_descriptors,
                               check_dims=False)
             dataset_list.append(dataset)
-        return dataset_list
+        """ Returns a list Datasets splited by obs
+
+        Args:
+            by(String): the descriptor by which the splitting is made
+
+        Returns:
+            list of Datasets, split by the selected obs_descriptor
+        """
 
     def split_channel(self, by):
         """ Returns a list Datasets splited by channels

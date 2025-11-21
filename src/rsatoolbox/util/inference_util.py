@@ -741,7 +741,7 @@ def default_k_rdm(n_rdm):
     (1-np.exp(-1))
     """
     if n_rdm < 6:
-        k_rdm = 2
+        pass
     elif n_rdm < 12:
         k_rdm = 3
     elif n_rdm < 20:

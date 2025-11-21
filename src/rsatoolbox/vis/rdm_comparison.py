@@ -213,25 +213,27 @@ def _handle_args_legend(show_legend, highlight_categories) -> bool:
 
 
 def _handle_args_rdms(rdms):
-    _msg_arg_rdms = "Argument `rdms` must be an RDMs or pair of RDMs objects."
-
-    rdms_x: RDMs  # RDM for the x-axis, or RDMs for facet columns
-    rdms_y: RDMs  # RDM for the y-axis, or RDMs for facet rows
+    """Handle the rdms argument which can be either a single RDMs object or a list-like of 2 RDMs objects.
+    
+    Args:
+        rdms (RDMs object or list-like of 2 RDMs objects):
+            If one RDMs object supplied, each RDM within is compared against each other.
+            If two RDMs objects supplied (as list, tuple, etc.), each RDM in the first is compared against each RDM in the second
+    
+    Returns:
+        Tuple[RDMs, RDMs]: Two RDMs objects to be compared
+    
+    Raises:
+        ValueError: If input is not a valid RDMs object or list-like of 2 RDMs objects
+    """
+    if isinstance(rdms, RDMs):
+        return rdms, rdms
     try:
-        if isinstance(rdms, RDMs):
-            # 1 supplied
-            rdms_x, rdms_y = rdms, rdms
-        else:
-            # Check that only 2 supplied
-            assert len(rdms) == 2
-            rdms_x, rdms_y = rdms[0], rdms[1]
-        assert len(rdms_x) > 0
-        assert len(rdms_y) > 0
-    except TypeError as exc:
-        raise ValueError(_msg_arg_rdms) from exc
-    except AssertionError as exc:
-        raise ValueError(_msg_arg_rdms) from exc
-    return rdms_x, rdms_y
+        if len(rdms) == 2 and all(isinstance(r, RDMs) for r in rdms):
+            return rdms[0], rdms[1]
+    except (TypeError, AttributeError):
+        pass
+    raise ValueError("rdms must be either an RDMs object or a list-like of 2 RDMs objects")
 
 
 def _format_sub_axes(sub_axis, is_bottom_row: bool, is_leftmost_col: bool):

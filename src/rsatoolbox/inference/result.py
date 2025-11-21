@@ -197,7 +197,10 @@ class Result:
 
     def test_pairwise(self, test_type='t-test'):
         """returns the pairwise test p-values """
-        return pair_tests(self.evaluations, test_type, self.diff_var, self.dof)
+        return pair_tests(self.evaluations, test_type, 
+                        model_var=self.model_var, 
+                        diff_var=self.diff_var, 
+                        dof=self.dof)
 
     def test_zero(self, test_type='t-test'):
         """returns the p-values for the tests against 0 """

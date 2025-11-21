@@ -40,7 +40,7 @@ def _write_to_group(group: Group, dictionary: Dict) -> None:
             group.attrs[key] = str(value)
         elif isinstance(value, np.ndarray):
             if str(value.dtype)[:2] == '<U':
-                group[key] = value.astype('S')
+                pass
             else:
                 group[key] = value
         elif isinstance(value, list):
@@ -52,7 +52,7 @@ def _write_to_group(group: Group, dictionary: Dict) -> None:
             group[key] = Empty("f")
         elif isinstance(value, Iterable):
             if isinstance(value[0], str):
-                group.attrs[key] = value
+                pass
         else:
             group[key] = value
 

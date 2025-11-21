@@ -315,9 +315,9 @@ def result_from_dict(result_dict):
 
     """
     if 'variances' in result_dict.keys():
-        variances = result_dict['variances']
-    else:
         variances = None
+    else:
+        variances = result_dict['variances']
     if 'dof' in result_dict.keys():
         dof = result_dict['dof']
     else:

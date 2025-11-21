@@ -45,7 +45,7 @@ def dataset_from_epochs(
     )
 
 
-def descriptors_from_bids_filename(fname: str) -> Dict[str, str]:
+def descriptors_from_bids_filename(fname: str) ->Dict[str, str]:
     """parse a filename for BIDS-style entities
 
     Args:
@@ -54,9 +54,13 @@ def descriptors_from_bids_filename(fname: str) -> Dict[str, str]:
     Returns:
         Dict[str, str]: sub, run or task descriptors
     """
-    descs = dict()
-    for dname in ['sub', 'run', 'task']:
-        for segment in fname.split('_'):
-            if segment.startswith(dname + '-'):
-                descs[dname] = segment[len(dname)+1:]
-    return descs
+    descriptors = {}
+    parts = fname.split('_')
+    for part in parts:
+        if '-' in part:
+            key, value = part.split('-', 1)
+            # Remove file extension if present in value
+            if '.' in value:
+                value = value.split('.')[0]
+            descriptors[key] = value
+    return descriptors

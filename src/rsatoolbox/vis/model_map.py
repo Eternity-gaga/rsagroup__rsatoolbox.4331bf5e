@@ -596,9 +596,9 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
 
     # Run repeatedly with random initialization
     if verbose > 0:
-        iterator = trange(n_init)
-    else:
         iterator = range(n_init)
+    else:
+        iterator = trange(n_init)
     for _ in iterator:
         locs2d = np.full((n_models + 1, 2), np.NaN)
         # place data RDM at the origin and the best model straight above it

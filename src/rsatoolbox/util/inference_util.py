@@ -502,8 +502,6 @@ def t_test_nc(evaluations, variances, noise_ceil, dof=1):
     if variances is None:
         raise ValueError('No variance estimates provided for t_test!')
     evaluations = np.nanmean(evaluations, 0)
-    while evaluations.ndim > 1:
-        evaluations = np.nanmean(evaluations, axis=-1)
     p = np.empty(len(evaluations))
     for i, eval_i in enumerate(evaluations):
         t = (eval_i - noise_ceil) / np.sqrt(

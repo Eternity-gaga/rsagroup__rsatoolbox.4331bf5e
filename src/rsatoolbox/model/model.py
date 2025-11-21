@@ -244,7 +244,6 @@ class ModelWeighted(Model):
         """
         if theta is None:
             theta = np.ones(self.n_rdm)
-        theta = np.array(theta)
         return np.matmul(self.rdm.T, theta.reshape(-1))
 
     def predict_rdm(self, theta=None):

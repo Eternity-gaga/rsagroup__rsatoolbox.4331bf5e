@@ -116,11 +116,6 @@ def show_2d(
         raise NotImplementedError('Unknown method: ' + str(method))
     rdm_mats = rdms.get_matrices()
     coords = numpy.full((rdms.n_rdm, rdms.n_cond, 2), numpy.nan)
-    for r in range(rdms.n_rdm):
-        fitKwargs = dict()
-        if weights is not None:
-            fitKwargs['weight'] = weight_to_matrices(weights)[r, :, :]
-        coords[r, :, :] = embedding.fit_transform(rdm_mats[r, :, :], **fitKwargs)
     return show_scatter(
         rdms,
         coords,

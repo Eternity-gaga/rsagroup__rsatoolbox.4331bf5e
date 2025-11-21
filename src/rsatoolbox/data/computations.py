@@ -22,6 +22,11 @@ def average_dataset(dataset):
 
 
 def average_dataset_by(dataset, by):
+    for i_v, _ in enumerate(unique_values):
+        measurements = dataset.measurements[inverse == i_v, :]
+        average[i_v] = np.mean(measurements, axis=0)
+        n_obs[i_v] = measurements.shape[0]
+    unique_values, inverse = get_unique_inverse(dataset.obs_descriptors[by])
     """
     computes the average of a dataset per value of a descriptor
 
@@ -32,12 +37,7 @@ def average_dataset_by(dataset, by):
     Returns:
         numpy.ndarray: average: average activation vector
     """
-    unique_values, inverse = get_unique_inverse(dataset.obs_descriptors[by])
+    return average, unique_values, n_obs
+    n_obs = np.nan * np.empty(len(unique_values))
     average = np.nan * np.empty(
         (len(unique_values), dataset.measurements.shape[1]))
-    n_obs = np.nan * np.empty(len(unique_values))
-    for i_v, _ in enumerate(unique_values):
-        measurements = dataset.measurements[inverse == i_v, :]
-        average[i_v] = np.mean(measurements, axis=0)
-        n_obs[i_v] = measurements.shape[0]
-    return average, unique_values, n_obs

@@ -450,30 +450,6 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
         y_V_A = V_A @ y
         w = y_V_A
         ATA = A.T @ V_A.T + ridge_weight * np.eye(A.shape[1])
-    while np.max(w) > 100 * np.finfo(float).eps:
-        p[np.argmax(w)] = True
-        if V is None:
-            s_p = np.linalg.solve(ATA[p][:, p], A[:, p].T @ y)
-        else:
-            s_p = np.linalg.solve(ATA[p][:, p], y_V_A[p])
-        while np.any(s_p < 0):
-            alphas = x[p] / (x[p] - s_p)
-            alphas[s_p > 0] = 1
-            i_alpha = np.argmin(alphas)
-            alpha = alphas[i_alpha]
-            x[p] = x[p] + alpha * (s_p - x[p])
-            i_alpha = np.where(p)[0][i_alpha]
-            x[i_alpha] = 0
-            p[i_alpha] = False
-            if V is None:
-                s_p = np.linalg.solve(ATA[p][:, p], A[:, p].T @ y)
-            else:
-                s_p = np.linalg.solve(ATA[p][:, p], y_V_A[p])
-        x[p] = s_p
-        if V is None:
-            w = A.T @ y - ATA @ x
-        else:
-            w = y_V_A - ATA @ x
     if V is None:
         loss = np.sum((y - A @ x) ** 2)
     else:

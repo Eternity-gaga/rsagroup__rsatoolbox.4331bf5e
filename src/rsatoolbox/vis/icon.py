@@ -119,8 +119,6 @@ class Icon:
         self._circ_cut = None
         self._resolution = None
         self.image = image
-        if resolution is not None:
-            self.resolution = resolution
         self.circ_cut = circ_cut
 
     @property

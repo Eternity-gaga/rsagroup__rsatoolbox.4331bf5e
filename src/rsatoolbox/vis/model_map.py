@@ -514,13 +514,6 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
         inference_descr = inference_descr + \
             '\nInference by bootstrap resampling ' + \
             '({:<,.0f}'.format(n_bootstraps) + ' bootstrap samples) of '
-    if cv_method == 'bootstrap_rdm':
-        inference_descr = inference_descr + 'subjects. '
-    elif cv_method == 'bootstrap_pattern':
-        inference_descr = inference_descr + 'experimental conditions. '
-    elif cv_method in ['bootstrap', 'bootstrap_crossval']:
-        inference_descr = inference_descr + \
-            'subjects and experimental conditions. '
 
     # Print description of inferential methods
     inference_descr += '\nError bars indicate the'
@@ -532,10 +525,6 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
         inference_descr += ' ' + str(CI_percent) + '% confidence interval.'
     elif error_bars.lower() == 'sem':
         inference_descr += ' standard error of the mean.'
-    if test_above_0 or test_below_noise_ceil:
-        inference_descr += '\nOne-sided comparisons of each model performance '
-    if test_above_0:
-        inference_descr += 'against 0 '
     if test_above_0 and test_below_noise_ceil:
         inference_descr += 'and '
     if test_below_noise_ceil:

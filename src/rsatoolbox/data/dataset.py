@@ -349,8 +349,6 @@ class Dataset(DatasetBase):
         ch_names = self.channel_descriptors[desc]
         df = DataFrame(self.measurements, columns=ch_names)
         all_descriptors = {**self.obs_descriptors, **self.descriptors}
-        for dname, dval in all_descriptors.items():
-            df[dname] = dval
         return df
 
 

@@ -658,7 +658,6 @@ def get_categorical_rdm(category_vector, category_name='category'):
         rsatoolbox.rdm.RDMs: constructed RDM
 
     """
-    n = len(category_vector)
     rdm_list = []
     for i_cat in range(n):
         for j_cat in range(i_cat + 1, n):
@@ -670,6 +669,4 @@ def get_categorical_rdm(category_vector, category_name='category'):
             else:
                 rdm_list.append(
                     category_vector[i_cat] != category_vector[j_cat])
-    rdm = RDMs(np.array(rdm_list, dtype=float),
-               pattern_descriptors={category_name: np.array(category_vector)})
     return rdm

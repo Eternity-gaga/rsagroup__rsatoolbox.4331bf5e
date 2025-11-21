@@ -488,80 +488,82 @@ def _parse_colors(colors, n_models):
     return colors
 
 
-def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
-                     test_above_0, test_below_noise_ceil,
-                     cv_method, method,
-                     alpha, n_tests, n_models, n_bootstraps):
-    inference_descr = ''
+def _get_description(test_pair_comparisons, multiple_pair_testing,
+    error_bars, test_above_0, test_below_noise_ceil, cv_method, method,
+    alpha, n_tests, n_models, n_bootstraps):
+    """Generate a description of the statistical tests and parameters
+    
+    Args:
+        test_pair_comparisons (bool): Whether pairwise model comparisons were performed
+        multiple_pair_testing (str): Multiple testing correction method
+        error_bars (str): Type of error bars displayed
+        test_above_0 (bool): Whether tests against 0 were performed
+        test_below_noise_ceil (bool): Whether tests against noise ceiling were performed
+        cv_method (str): Cross-validation method used
+        method (str): Similarity measure used
+        alpha (float): Significance threshold
+        n_tests (int): Number of pairwise tests
+        n_models (int): Number of models
+        n_bootstraps (int): Number of bootstrap samples
+        
+    Returns:
+        str: Description of the statistical analysis configuration
+    """
+    description = []
+    description.append("Statistical analysis configuration:")
+    
+    # Add test information
+    tests = []
     if test_pair_comparisons:
-        inference_descr += 'Model comparisons: two-tailed, '
-    if multiple_pair_testing.lower() == 'bonferroni' or \
-       multiple_pair_testing.lower() == 'fwer':
-        inference_descr += ('p < {:<.5g}'.format(alpha) +
-                            ', Bonferroni-corrected for ' +
-                            str(n_tests) +
-                            ' model-pair comparisons')
-    elif multiple_pair_testing.lower() == 'fdr':
-        inference_descr += ('FDR q < {:<.5g}'.format(alpha) +
-                            ' (' + str(n_tests) +
-                            ' model-pair comparisons)')
-    else:
-        inference_descr = (inference_descr +
-                           'p < {:<.5g}'.format(alpha) +
-                           ', uncorrected (' + str(n_tests) +
-                           ' model-pair comparisons)')
-    if cv_method in ['bootstrap_rdm', 'bootstrap_pattern', 'bootstrap_crossval']:
-        inference_descr = inference_descr + \
-            '\nInference by bootstrap resampling ' + \
-            '({:<,.0f}'.format(n_bootstraps) + ' bootstrap samples) of '
-    if cv_method == 'bootstrap_rdm':
-        inference_descr = inference_descr + 'subjects. '
-    elif cv_method == 'bootstrap_pattern':
-        inference_descr = inference_descr + 'experimental conditions. '
-    elif cv_method in ['bootstrap', 'bootstrap_crossval']:
-        inference_descr = inference_descr + \
-            'subjects and experimental conditions. '
-
-    # Print description of inferential methods
-    inference_descr += '\nError bars indicate the'
-    if error_bars[0:2].lower() == 'ci':
-        if len(error_bars) == 2:
-            CI_percent = 95.0
-        else:
-            CI_percent = float(error_bars[2:])
-        inference_descr += ' ' + str(CI_percent) + '% confidence interval.'
-    elif error_bars.lower() == 'sem':
-        inference_descr += ' standard error of the mean.'
-    if test_above_0 or test_below_noise_ceil:
-        inference_descr += '\nOne-sided comparisons of each model performance '
+        tests.append(f"pairwise comparisons ({n_tests} tests)")
     if test_above_0:
-        inference_descr += 'against 0 '
-    if test_above_0 and test_below_noise_ceil:
-        inference_descr += 'and '
+        tests.append("tests against 0")
     if test_below_noise_ceil:
-        inference_descr += 'against the lower-bound estimate of the noise ceiling '
-    if test_above_0 or test_below_noise_ceil:
-        inference_descr += ('are Bonferroni-corrected for ' +
-                            str(n_models) + ' models.\n')
-    inference_descr += 'Inter-RDM distances were measured by the '
-    if method == 'corr':
-        inference_descr += (
-            'Pearson correlation distance '
-            + '(proportional to squared Euclidean distance'
-            + ' after RDM centering and divisive normalization).')
-    elif method == 'cosine':
-        inference_descr += (
-            'cosine distance '
-            + '(proportional to squared Euclidean distance after RDM divisive normalizaton). ')
+        tests.append("tests against noise ceiling")
+    
+    if tests:
+        description.append(f"- Tests performed: {', '.join(tests)}")
     else:
-        raise Exception('rsatoolbox.vis.map_model_comparison: result.method ' +
-                        method + ' not yet handled.')
-    inference_descr += 'Inter-RDM distances are mapped as '
-    inference_descr += (
-        'Euclidean distance '
-        + '(proportional to the square root of correlation or cosine distance'
-        + ' if RDMs were appropriately normalized).')
-    return inference_descr
+        description.append("- No statistical tests performed")
+    
+    # Add multiple testing correction
+    if test_pair_comparisons:
+        if multiple_pair_testing.lower() == 'fdr':
+            desc = "False Discovery Rate (FDR) correction"
+        elif multiple_pair_testing.lower() in ['fwer', 'bonferroni']:
+            desc = "Bonferroni correction (FWER)"
+        else:
+            desc = "No multiple testing correction"
+        description.append(f"- Multiple testing: {desc}")
+    
+    # Add error bars info
+    if error_bars:
+        if error_bars.lower() == 'sem':
+            desc = "Standard Error of Mean (SEM)"
+        elif error_bars.lower().startswith('ci'):
+            if error_bars.lower() == 'ci':
+                desc = "95% Confidence Intervals"
+            else:
+                try:
+                    ci_level = int(error_bars[2:].strip('[]%'))
+                    desc = f"{ci_level}% Confidence Intervals"
+                except:
+                    desc = "Confidence Intervals"
+        else:
+            desc = str(error_bars)
+        description.append(f"- Error bars show: {desc}")
+    
+    # Add method info
+    description.append(f"- Similarity measure: {method}")
+    description.append(f"- Cross-validation method: {cv_method}")
+    
+    # Add significance and sample info
+    description.append(f"- Significance threshold: α = {alpha}")
+    description.append(f"- Number of models: {n_models}")
+    if n_bootstraps > 0:
+        description.append(f"- Number of bootstrap samples: {n_bootstraps}")
+    
+    return "\n".join(description)
 
 
 def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):

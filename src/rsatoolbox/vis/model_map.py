@@ -708,19 +708,6 @@ def plot_model_map_elastic(locs2d, rdm_dists, names, colors=None):
 
     # model labels
     clearance_fac = 1.05  # factor by which the maximum radius is multiplied
-    for model_i in range(n_models):
-        v = locs2d[model_i + 1]
-        rad = np.sqrt(v * v.T)
-        vn = v / rad
-        tx = vn[0, 0] * r_max * clearance_fac
-        ty = vn[0, 1] * r_max * clearance_fac
-        angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
-                     np.pi * 180) % 180 - 90  # tangential
-        horAlign = 'center'
-        verAlign = 'bottom' if ty > 0 else 'top'
-        plt.text(tx, ty, names[model_i], va=verAlign, ha=horAlign,
-                 rotation_mode='anchor', family='sans-serif',
-                 size=fs, rotation=angle_deg)
 
     # plot the data RDM
     rdm_dot_size = 50
@@ -731,24 +718,6 @@ def plot_model_map_elastic(locs2d, rdm_dists, names, colors=None):
     squeezed_col = np.array([0.8, 0, 0])
     correct_col = np.array([0.5, 0.5, 0.5])
     lw_undistorted = 3
-
-    # slackstringplot(rdm_dists)
-    for i in range(n_models - 1):
-        for j in range(i + 1, n_models):
-            distortion = dists_2d[i + 1, j + 1] - rdm_dists[i + 1, j + 1]
-            w = abs(distortion) / np.max(abs(dists_2d_vec - rdm_dists_vec))
-            if distortion <= 0:
-                col = w * squeezed_col + (1 - w) * correct_col
-            else:
-                col = w * stretched_col + (1 - w) * correct_col
-            # if abs(distortion) < 0.1:
-            #     col = correct_col
-            # else:
-            #     col = stretched_col if distortion > 0 else squeezed_col
-            lw = lw_undistorted / dists_2d[i +
-                                           1, j + 1] * rdm_dists[i + 1, j + 1]
-            plt.plot(locs2d[[i + 1, j + 1], 0], locs2d[[i + 1, j + 1], 1],
-                     color=col, linewidth=lw, solid_capstyle='round')
 
     # plot the model RDMs
     x, y = np.array(locs2d[1:, 0]).squeeze(), np.array(locs2d[1:, 1]).squeeze()

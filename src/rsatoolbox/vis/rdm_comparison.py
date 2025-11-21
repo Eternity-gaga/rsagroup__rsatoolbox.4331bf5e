@@ -447,24 +447,42 @@ def _do_show_marginal_distributions(fig, reference_axis, gridspec,
 
 
 def _do_show_legend(highlight_categories, colors):
-    colours_between = _colours_between_categories(highlight_categories, colors)
-    legend_text = [("All dissimilarities", _default_colour)]
-    for category_name, colour in colors.items():
-        legend_text.append((f"Within-{category_name} dissimilarities", colour))
-    for categories, colour in colours_between.items():
-        assert len(categories) == 2
-        category_1, category_2 = tuple(categories)
-        legend_text.append((
-            f"Between {category_1}–{category_2} dissimilarities",
-            colour
-        ))
-    line_i = 1
-    for t, c in sorted(legend_text, key=lambda p: p[0]):
-        pyplot.figtext(x=_legend_linespacing,
-                       y=(len(legend_text) - line_i + 1) * _legend_linespacing,
-                       s=t, color=c, horizontalalignment='left')
-        line_i += 1
-    pyplot.subplots_adjust(bottom=_legend_linespacing * (len(legend_text) + 1))
+    """Create a legend showing the colors used for highlighted categories
+    
+    Args:
+        highlight_categories (List): List of category names to highlight
+        colors (Dict): Dictionary mapping category names to RGB colors
+    """
+    import matplotlib.patches as mpatches
+    
+    # Create legend entries for within-category comparisons
+    legend_handles = []
+    for category in highlight_categories:
+        legend_handles.append(
+            mpatches.Patch(color=colors[category],
+                           label=f'Within {category}')
+        )
+    
+    # Create legend entries for between-category comparisons
+    exhausted_categories = []
+    for cat1 in highlight_categories:
+        for cat2 in highlight_categories:
+            if cat1 == cat2 or cat2 in exhausted_categories:
+                continue
+            # Blend colors for between-category comparisons
+            blended_color = _blend_rgb_colours(colors[cat1], colors[cat2])
+            legend_handles.append(
+                mpatches.Patch(color=blended_color,
+                              label=f'Between {cat1}/{cat2}')
+            )
+        exhausted_categories.append(cat1)
+    
+    # Add legend to the figure
+    pyplot.legend(handles=legend_handles,
+                  loc='lower center',
+                  bbox_to_anchor=(0.5, -0.2),  # Below the figure
+                  ncol=min(3, len(legend_handles)),  # Max 3 columns
+                  frameon=False)
 
 
 def _get_within_category_idxs(

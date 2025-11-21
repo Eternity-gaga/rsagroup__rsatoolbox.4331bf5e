@@ -245,12 +245,6 @@ def map_model_comparison(result, rdms_data=None,
     # Compute intermodel distances
     n_dissim = int(models[0].n_cond * (models[0].n_cond - 1) / 2)
     modelRDMs = np.empty((n_models, n_dissim))
-    for idx, model_i in enumerate(models):
-        if rdms_data is not None:
-            theta = model_i.fit(rdms_data)
-            modelRDMs[idx, :] = model_i.predict(theta)
-        else:
-            modelRDMs[idx, :] = model_i.predict()
 
     if result.method == 'corr':
         modelRDMs = modelRDMs - modelRDMs.mean(axis=1, keepdims=True)

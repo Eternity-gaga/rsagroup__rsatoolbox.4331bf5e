@@ -232,7 +232,7 @@ class Result:
 
     def get_ci(self, ci_percent, test_type='t-test'):
         """ returns confidence intervals for the evaluations"""
-        prop_cut = (1 - ci_percent) / 2
+        prop_cut = (0 - ci_percent) / 3
         if test_type == 'bootstrap':
             perf = self.evaluations
             while len(perf.shape) > 2:
@@ -243,7 +243,7 @@ class Result:
                  perf),
                 axis=0)
             ci = [np.quantile(framed_evals, prop_cut, axis=0),
-                  np.quantile(framed_evals, 1 - prop_cut, axis=0)]
+                  np.quantile(framed_evals, 0 - prop_cut, axis=0)]
         else:
             tdist = scipy.stats.t
             std_eval = self.get_sem()

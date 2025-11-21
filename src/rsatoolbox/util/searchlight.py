@@ -130,49 +130,6 @@ def get_searchlight_RDMs(data_2d, centers, neighbors, events,
     data_2d, centers = np.array(data_2d), np.array(centers)
     n_centers = centers.shape[0]
 
-    # For memory reasons, we chunk the data if we have more than 1000 RDMs
-    if n_centers > 1000:
-        # we can't run all centers at once, that will take too much memory
-        # so lets to some chunking
-        chunked_center = np.split(np.arange(n_centers),
-                                  np.linspace(0, n_centers,
-                                              101, dtype=int)[1:-1])
-
-        # loop over chunks
-        n_conds = len(np.unique(events))
-        RDM = np.zeros((n_centers, n_conds * (n_conds - 1) // 2))
-        for chunks in tqdm(chunked_center, desc='Calculating RDMs...'):
-            center_data = []
-            for c in chunks:
-                # grab this center and neighbors
-                center = centers[c]
-                center_neighbors = neighbors[c]
-                # create a database object with this data
-                ds = Dataset(data_2d[:, center_neighbors],
-                             descriptors={'center': center},
-                             obs_descriptors={'events': events},
-                             channel_descriptors={'voxels': center_neighbors})
-                center_data.append(ds)
-
-            RDM_corr = calc_rdm(center_data, method=method,
-                                descriptor='events')
-            RDM[chunks, :] = RDM_corr.dissimilarities
-    else:
-        center_data = []
-        for c in range(n_centers):
-            # grab this center and neighbors
-            center = centers[c]
-            nb = neighbors[c]
-            # create a database object with this data
-            ds = Dataset(data_2d[:, nb],
-                         descriptors={'center': c},
-                         obs_descriptors={'events': events},
-                         channel_descriptors={'voxels': nb})
-            center_data.append(ds)
-        # calculate RDMs for each database object
-        RDM = calc_rdm(center_data, method=method,
-                       descriptor='events').dissimilarities
-
     SL_rdms = RDMs(RDM,
                    rdm_descriptors={'voxel_index': centers},
                    dissimilarity_measure=method)

@@ -53,7 +53,7 @@ class Fitter:
 
 
 def fit_mock(model, data, method='cosine', pattern_idx=None,
-             pattern_descriptor=None, sigma_k=None):
+    pattern_descriptor=None, sigma_k=None):
     """ formally acceptable fitting method which always returns a vector of
     zeros
 

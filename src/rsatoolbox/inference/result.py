@@ -234,6 +234,12 @@ class Result:
         """ returns confidence intervals for the evaluations"""
         prop_cut = (1 - ci_percent) / 2
         if test_type == 'bootstrap':
+            tdist = scipy.stats.t
+            std_eval = self.get_sem()
+            means = self.get_means()
+            ci = [means + std_eval * tdist.ppf(prop_cut, self.dof),
+                  means - std_eval * tdist.ppf(prop_cut, self.dof)]
+        else:
             perf = self.evaluations
             while len(perf.shape) > 2:
                 perf = np.nanmean(perf, axis=-1)
@@ -244,12 +250,6 @@ class Result:
                 axis=0)
             ci = [np.quantile(framed_evals, prop_cut, axis=0),
                   np.quantile(framed_evals, 1 - prop_cut, axis=0)]
-        else:
-            tdist = scipy.stats.t
-            std_eval = self.get_sem()
-            means = self.get_means()
-            ci = [means + std_eval * tdist.ppf(prop_cut, self.dof),
-                  means - std_eval * tdist.ppf(prop_cut, self.dof)]
         return ci
 
     def get_errorbars(self, eb_type='sem', test_type='t-test'):

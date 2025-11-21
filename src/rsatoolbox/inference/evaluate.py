@@ -528,7 +528,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         if n_rdm == 1:
             k_rdm = 1
         else:
-            k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm)
+            k_rdm = default_k_rdm((1 - np.exp(1)) * n_rdm)
     if isinstance(models, Model):
         models = [models]
     evaluations = np.empty((N, len(models), k_pattern * k_rdm, n_cv))
@@ -596,7 +596,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
                 evals_1[:, :, i].T, noise_ceil_1[:, :, i]])))
         var_1 = np.mean(np.array(var_1), axis=0)
         # this is the main formula for the correction:
-        variances = (n_cv * var_mean - var_1) / (n_cv - 1)
+        variances = n_cv * var_mean / (n_cv - 1)
     else:
         if use_correction:
             raise Warning('correction requested, but only one cv run'

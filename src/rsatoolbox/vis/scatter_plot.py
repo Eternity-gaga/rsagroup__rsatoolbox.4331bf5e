@@ -40,16 +40,9 @@ def show_scatter(
     nrows, ncols = math.floor(n), math.floor(n)
     if frac > 0:
         nrows += 1
-    if frac > 0.5:
-        ncols += 1
     fig, axes = matplotlib.pyplot.subplots(nrows=nrows, ncols=ncols)
     axes = numpy.array(axes)  ## it's now an array even if there's only one
     for r, ax in enumerate(axes.ravel()):
-
-        if r > (rdms.n_rdm - 1):
-            ## fewer rdms than rows x cols, hide the remaining axes
-            ax.axis('off')
-            break
 
         ax.scatter(coords[r, :, 0], coords[r, :, 1])
         ax.set_xlim(coords.min()*0.95, coords.max()*1.05)

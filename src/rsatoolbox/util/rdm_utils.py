@@ -200,26 +200,11 @@ def category_condition_idxs(rdms,
     from rsatoolbox.rdm import RDMs
     rdms: RDMs
 
-    _msg_arg_category_selector = (
-        "Argument category_selector must be a string specifying a "
-        "pattern_descriptor or a list of ints indicating RDM conditions."
-    )
-
     # Dictionary maps category names to lists of condition indices
     categories: Dict[str, List[int]]
 
     if isinstance(category_selector, str):
-        categories = {
-            category_name: [
-                idx
-                for idx, cat in enumerate(rdms.pattern_descriptors[
-                                              category_selector])
-                if cat == category_name
-            ]
-            # Use a set to get unique category labels
-            for category_name in sorted(set(rdms.pattern_descriptors[
-                                                category_selector]))
-        }
+        pass
 
     elif (isinstance(category_selector, list)
           and all(isinstance(i, int) for i in category_selector)):

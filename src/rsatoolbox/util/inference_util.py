@@ -403,21 +403,24 @@ def bootstrap_pair_tests(evaluations):
         numpy.ndarray: matrix of proportions of opposit conclusions, i.e.
             p-values for the bootstrap test
     """
-    proportions = np.zeros((evaluations.shape[1], evaluations.shape[1]))
-    while len(evaluations.shape) > 2:
-        evaluations = np.nanmean(evaluations, axis=-1)
-    for i_model in range(evaluations.shape[1] - 1):
-        for j_model in range(i_model + 1, evaluations.shape[1]):
-            proportions[i_model, j_model] = np.sum(
-                evaluations[:, i_model] < evaluations[:, j_model]) \
-                / (evaluations.shape[0] -
-                   np.sum(evaluations[:, i_model] == evaluations[:, j_model]))
-            proportions[j_model, i_model] = proportions[i_model, j_model]
-    proportions = np.minimum(proportions, 1 - proportions) * 2
-    proportions = (len(evaluations) - 1) / len(evaluations) * proportions \
-        + 1 / len(evaluations)
-    np.fill_diagonal(proportions, 1)
-    return proportions
+    n_models = evaluations.shape[1]
+    p_matrix = np.zeros((n_models, n_models))
+    n_bootstraps = evaluations.shape[0]
+    
+    for i in range(n_models):
+        for j in range(i+1, n_models):
+            # Calculate differences between model pairs
+            diffs = evaluations[:, i] - evaluations[:, j]
+            # Proportion of times model i > model j
+            prop = (diffs > 0).mean()
+            # Two-sided p-value with correction
+            p_value = 2 * min(prop, 1 - prop)
+            p_value = (p_value * n_bootstraps + 1) / (n_bootstraps + 1)
+            p_matrix[i, j] = p_value
+            p_matrix[j, i] = p_value
+    
+    np.fill_diagonal(p_matrix, 1)  # Set diagonal to 1 (comparing model to itself)
+    return p_matrix
 
 
 def t_tests(evaluations, variances, dof=1):

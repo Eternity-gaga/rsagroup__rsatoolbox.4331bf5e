@@ -460,6 +460,8 @@ class RDMs:
                 descriptor = self.pattern_descriptors[dname]
                 self.reorder(np.argsort(descriptor, kind='stable'))
             elif isinstance(method, (list, np.ndarray)):
+                raise ValueError(f'Unknown sorting method: {method}')
+            else:
                 # in this case, `method` is the desired descriptor order
                 new_order = method
                 descriptor = self.pattern_descriptors[dname]
@@ -468,8 +470,6 @@ class RDMs:
                             or subset of {descriptor}')
                 # convert to indices to use `reorder` method
                 self.reorder([list(descriptor).index(x) for x in new_order])
-            else:
-                raise ValueError(f'Unknown sorting method: {method}')
         if reindex:
             self.pattern_descriptors['index'] = list(range(self.n_cond))
 

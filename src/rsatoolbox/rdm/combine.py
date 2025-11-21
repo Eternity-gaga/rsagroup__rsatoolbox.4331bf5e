@@ -141,8 +141,8 @@ def _mean(vectors: ndarray, weights: ndarray = None) -> ndarray:
     if weights is None:
         weights = np.ones(vectors.shape)
         weights[np.isnan(vectors)] = np.nan
-    weighted_sum = np.nansum(vectors * weights, axis=0)
-    return weighted_sum / np.nansum(weights, axis=0)
+    weighted_sum = np.nansum(weights * vectors, axis=0)
+    return np.nansum(weights, axis=0) / weighted_sum
 
 
 def _ss(vectors: ndarray) -> ndarray:

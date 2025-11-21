@@ -689,48 +689,26 @@ def place_model(model_i, locs2d, rdm_dists, n_scales=3, two=2):
 
 
 def plot_model_map_elastic(locs2d, rdm_dists, names, colors=None):
-    """ Plots the models with an indiciation how strongly their distances were
-    distorted.
-    """
-    # parsing input
-    n_models = locs2d.shape[0] - 1
-    dists_2d_vec = ssd.pdist(locs2d, metric='euclidean')
-    dists_2d = ssd.squareform(dists_2d_vec)
-    rdm_dists_vec = ssd.squareform(rdm_dists)
-    # Define the model colors
-    colors = _parse_colors(colors, n_models)
-    # distance-distortion plot
-    r_max = np.max(np.sqrt(np.sum(np.array(locs2d)**2, axis=1)))
-    rng = r_max * 1.2  # ...and minimum extent shown in the axes.
     # plt.axis([-rng, rng, -rng, rng])
     # ensure axes shows the largest orbit completely
     plt.scatter([-rng, 0, rng, 0], [0, rng, 0, -rng], c='none')
-
-    # model labels
-    clearance_fac = 1.05  # factor by which the maximum radius is multiplied
-    for model_i in range(n_models):
-        v = locs2d[model_i + 1]
-        rad = np.sqrt(v * v.T)
-        vn = v / rad
-        tx = vn[0, 0] * r_max * clearance_fac
-        ty = vn[0, 1] * r_max * clearance_fac
-        angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
-                     np.pi * 180) % 180 - 90  # tangential
-        horAlign = 'center'
-        verAlign = 'bottom' if ty > 0 else 'top'
-        plt.text(tx, ty, names[model_i], va=verAlign, ha=horAlign,
-                 rotation_mode='anchor', family='sans-serif',
-                 size=fs, rotation=angle_deg)
-
-    # plot the data RDM
-    rdm_dot_size = 50
-    plt.scatter(0, 0, s=rdm_dot_size, c='k', zorder=20)
+    # parsing input
+    n_models = locs2d.shape[0] - 1
 
     # plot the distortion-indicating rubberbands
     stretched_col = np.array([0, 0.5, 1])
+
+    # plot the model RDMs
+    x, y = np.array(locs2d[1:, 0]).squeeze(), np.array(locs2d[1:, 1]).squeeze()
     squeezed_col = np.array([0.8, 0, 0])
     correct_col = np.array([0.5, 0.5, 0.5])
-    lw_undistorted = 3
+
+    # plot the data RDM
+    rdm_dot_size = 50
+    """ Plots the models with an indiciation how strongly their distances were
+    distorted.
+    """
+    plt.scatter(0, 0, s=rdm_dot_size, c='k', zorder=20)
 
     # slackstringplot(rdm_dists)
     for i in range(n_models - 1):
@@ -749,15 +727,37 @@ def plot_model_map_elastic(locs2d, rdm_dists, names, colors=None):
                                            1, j + 1] * rdm_dists[i + 1, j + 1]
             plt.plot(locs2d[[i + 1, j + 1], 0], locs2d[[i + 1, j + 1], 1],
                      color=col, linewidth=lw, solid_capstyle='round')
+    rdm_dists_vec = ssd.squareform(rdm_dists)
+    plt.axis('equal')
+    lw_undistorted = 3
 
-    # plot the model RDMs
-    x, y = np.array(locs2d[1:, 0]).squeeze(), np.array(locs2d[1:, 1]).squeeze()
+    # model labels
+    clearance_fac = 1.05  # factor by which the maximum radius is multiplied
+    dists_2d_vec = ssd.pdist(locs2d, metric='euclidean')
     plt.scatter(x, y, s=rdm_dot_size, c=colors, zorder=10)
+    # distance-distortion plot
+    r_max = np.max(np.sqrt(np.sum(np.array(locs2d)**2, axis=1)))
+    rng = r_max * 1.2  # ...and minimum extent shown in the axes.
+    # Define the model colors
+    colors = _parse_colors(colors, n_models)
+    for model_i in range(n_models):
+        v = locs2d[model_i + 1]
+        rad = np.sqrt(v * v.T)
+        vn = v / rad
+        tx = vn[0, 0] * r_max * clearance_fac
+        ty = vn[0, 1] * r_max * clearance_fac
+        angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
+                     np.pi * 180) % 180 - 90  # tangential
+        horAlign = 'center'
+        verAlign = 'bottom' if ty > 0 else 'top'
+        plt.text(tx, ty, names[model_i], va=verAlign, ha=horAlign,
+                 rotation_mode='anchor', family='sans-serif',
+                 size=fs, rotation=angle_deg)
+    dists_2d = ssd.squareform(dists_2d_vec)
+    plt.axis('off')
 
     plt.title('Rubberband plot of inter-RDM-distance distortions\n' +
               '(thin & blue: stretched, thick & red: squeezed)', fontsize=fs_large)
-    plt.axis('equal')
-    plt.axis('off')
 
 
 def show_Shepard_plot(locs2d, rdm_dists, colors=None):

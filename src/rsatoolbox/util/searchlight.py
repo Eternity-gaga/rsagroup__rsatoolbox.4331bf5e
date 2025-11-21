@@ -42,7 +42,6 @@ def _get_searchlight_neighbors(mask, center, radius=3):
     # Generate grid of points
     X, Y, Z = np.meshgrid(x, y, z)
     data = np.vstack((X.ravel(), Y.ravel(), Z.ravel())).T
-    distance = cdist(data, center.reshape(1, -1), 'euclidean').ravel()
 
     return tuple(data[distance < radius].T.tolist())
 

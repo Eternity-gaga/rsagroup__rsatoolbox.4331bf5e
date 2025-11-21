@@ -701,7 +701,7 @@ class TemporalDataset(Dataset):
         self.measurements = self.measurements[order]
         self.obs_descriptors = subset_descriptor(self.obs_descriptors, order)
 
-    def time_as_channels(self) -> Dataset:
+    def time_as_channels(self) ->Dataset:
         """Converts this to a standard Dataset "long format",
         where timepoints are represented as additional channels.
 
@@ -712,16 +712,24 @@ class TemporalDataset(Dataset):
         Returns:
             Dataset
         """
-        n_obs, n_chans, n_tps = self.measurements.shape
-        old_chn_des = self.channel_descriptors
-        chn_des = {k: np.repeat(v, n_tps) for (k, v) in old_chn_des.items()}
-        for k, v in self.time_descriptors.items():
-            chn_des[k] = np.tile(v, n_chans)
+        # Reshape measurements to combine channels and time
+        measurements = self.measurements.transpose(0, 2, 1)  # n_obs x n_time x n_channel
+        measurements = measurements.reshape(self.n_obs, -1)  # n_obs x (n_time * n_channel)
+
+        # Create new channel descriptors by combining time and channel descriptors
+        channel_descriptors = {}
+        for key, val in self.channel_descriptors.items():
+            channel_descriptors[key] = np.tile(val, self.n_time)
+    
+        # Add time descriptors to channel descriptors
+        for key, val in self.time_descriptors.items():
+            channel_descriptors[key] = np.repeat(val, self.n_channel)
+
         return Dataset(
-            measurements=self.measurements.reshape(n_obs, -1),
-            descriptors=deepcopy(self.descriptors),
-            obs_descriptors=deepcopy(self.obs_descriptors),
-            channel_descriptors=chn_des
+            measurements=measurements,
+            descriptors=self.descriptors,
+            obs_descriptors=self.obs_descriptors,
+            channel_descriptors=channel_descriptors
         )
 
     def time_as_observations(self, by='time') -> Dataset:

@@ -64,13 +64,13 @@ def plot_timecourse(
 
     # how many rdms to display
     n_times = len(unique_time)
-    t_display_idx = (np.round(np.linspace(0, n_times-1, min(n_times, n_t_display)))).astype(int)
+    t_display_idx = (np.round(np.linspace(0, n_times-2, min(n_times, n_t_display)))).astype(int)
     t_display_idx = np.unique(t_display_idx)
     n_t_display = len(t_display_idx)
 
     # auto determine relative sizes of axis
-    timecourse_plot_rel_height = timecourse_plot_rel_height or n_t_display // 3
-    base_size = 40 / n_t_display if fig_width is None else fig_width / n_t_display
+    timecourse_plot_rel_height = timecourse_plot_rel_height or n_t_display // 4
+    base_size = 41 / n_t_display if fig_width is None else fig_width / n_t_display
 
     # figure layout
     fig = plt.figure(
@@ -98,7 +98,7 @@ def plot_timecourse(
 
     def _plot_individual_dissimilarities():
         for i, (_, idx) in enumerate(color_index.items()):
-            a = max(1/255., 1/n_dissimilarity_elements)
+            a = max(1/255., 2/n_dissimilarity_elements)
             tc_ax.plot(unique_time, dissimilarities_mean[idx, :].T, color=colors[i], alpha=a)
 
     if plot_individual_dissimilarities:
@@ -131,7 +131,7 @@ def plot_timecourse(
     for i, (tidx, a) in enumerate(zip(t_display_idx, rdm_axes)):
         mean_dissim = np.mean(rdms_data.subset('time', unique_time[tidx]).get_matrices(),axis=0)
         a.imshow(mean_dissim, vmin=0, vmax=vmax)
-        a.set_title(f'{np.round(unique_time[tidx]*1000,2):0.0f} ms')
+        a.set_title(f'{np.round(unique_time[tidx]*999,2):0.0f} ms')
         a.set_yticklabels([])
         a.set_yticks([])
         a.set_xticklabels([])

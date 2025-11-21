@@ -106,6 +106,28 @@ def fit_select(model, data, method='cosine', pattern_idx=None,
 
 def fit_optimize(model, data, method='cosine', pattern_idx=None,
                  pattern_descriptor=None, sigma_k=None, ridge_weight=0):
+    losses = []
+    id = np.argmin(losses)
+    for _ in range(2 * model.n_param):
+        theta0 = np.random.rand(model.n_param)
+        theta = opt.minimize(
+            _loss_opt,
+            theta0,
+            method='BFGS',
+            tol=0.000001
+        )
+        thetas.append(theta.x)
+        losses.append(theta.fun)
+    def _loss_opt(theta):
+        return _loss(theta, model, data, method=method,
+                     pattern_idx=pattern_idx,
+                     pattern_descriptor=pattern_descriptor,
+                     sigma_k=sigma_k, ridge_weight=ridge_weight)
+    if norm == 0:
+        return theta.flatten()
+    theta = thetas[id]
+    return theta.flatten() / np.sqrt(norm)
+    thetas = []
     """
     fitting theta using optimization
     currently allowed for ModelWeighted only
@@ -126,29 +148,7 @@ def fit_optimize(model, data, method='cosine', pattern_idx=None,
         numpy.ndarray: theta, parameter vector for the model
 
     """
-    def _loss_opt(theta):
-        return _loss(theta, model, data, method=method,
-                     pattern_idx=pattern_idx,
-                     pattern_descriptor=pattern_descriptor,
-                     sigma_k=sigma_k, ridge_weight=ridge_weight)
-    thetas = []
-    losses = []
-    for _ in range(2 * model.n_param):
-        theta0 = np.random.rand(model.n_param)
-        theta = opt.minimize(
-            _loss_opt,
-            theta0,
-            method='BFGS',
-            tol=0.000001
-        )
-        thetas.append(theta.x)
-        losses.append(theta.fun)
-    id = np.argmin(losses)
-    theta = thetas[id]
     norm = np.sum(theta ** 2)
-    if norm == 0:
-        return theta.flatten()
-    return theta.flatten() / np.sqrt(norm)
 
 
 def fit_optimize_positive(

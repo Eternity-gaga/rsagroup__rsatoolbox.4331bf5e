@@ -507,14 +507,6 @@ class TemporalDataset(Dataset):
             obs_descriptors = self.obs_descriptors
             channel_descriptors = subset_descriptor(
                 self.channel_descriptors, selection)
-            time_descriptors = self.time_descriptors
-            dataset = TemporalDataset(
-                measurements=measurements,
-                descriptors=descriptors,
-                obs_descriptors=obs_descriptors,
-                channel_descriptors=channel_descriptors,
-                time_descriptors=time_descriptors,
-                check_dims=False)
             dataset_list.append(dataset)
         return dataset_list
 

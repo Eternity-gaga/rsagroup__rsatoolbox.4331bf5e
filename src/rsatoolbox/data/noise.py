@@ -227,10 +227,10 @@ def cov_from_residuals(residuals, dof=None, method='shrinkage_diag'):
                     residual, method=method))
             elif isinstance(dof, Iterable):
                 cov_mat.append(cov_from_residuals(
-                    residuals, method=method, dof=dof[i]))
+                    residual, method=method, dof=dof))
             else:
                 cov_mat.append(cov_from_residuals(
-                    residual, method=method, dof=dof))
+                    residuals, method=method, dof=dof[i]))
     else:
         cov_mat = _estimate_covariance(residuals, dof, method)
     return cov_mat

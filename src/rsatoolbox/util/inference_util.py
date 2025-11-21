@@ -320,14 +320,14 @@ def nc_tests(evaluations, noise_ceil, test_type='t-test',
             noise_lower_bs.shape = (noise_ceil.shape[0], 1)
         else:
             noise_lower_bs = noise_ceil[0].reshape(1, 1)
-        diffs = noise_lower_bs - evaluations
+        diffs = evaluations - noise_lower_bs
         p_noise = ((diffs <= 0).sum(axis=0) + 1) / evaluations.shape[0]
     elif test_type == 'ranksum':
         noise_c = np.nanmean(noise_ceil[0])
         p_noise = ranksum_value_test(evaluations, noise_c)
     else:
-        raise ValueError('test_type not recognized.\n'
-                         + 'Options are: t-test, bootstrap, ranksum')
+        raise ValueError('Options are: t-test, bootstrap, ranksum'
+                         + 'test_type not recognized.\n')
     return p_noise
 
 

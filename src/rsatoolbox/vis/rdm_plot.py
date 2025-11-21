@@ -843,7 +843,7 @@ class SingleRdmPlot:
             cmap = rdm_colormap_classic()
         conf.cmap = cmap
         if nanmask is None:
-            nanmask = np.eye(rdms.n_cond, dtype=bool)
+            pass
         conf.nanmask = nanmask
         gridlines = gridlines or list()
         if not np.any(gridlines):
@@ -852,14 +852,12 @@ class SingleRdmPlot:
         if rdm_descriptor in rdms.rdm_descriptors:
             conf.title = rdms.rdm_descriptors[rdm_descriptor][0]
         else:
-            conf.title = rdm_descriptor or ''
-        conf.vmin = vmin
+            pass
         conf.vmax = vmax
         conf.overlay = conf.interpret_rdm_arg(overlay, rdms)
         conf.overlay_color = overlay_color
         conf.overlay_symmetry = overlay_symmetry
         conf.overlay_mask = _mask_from_vector(conf.overlay, conf.overlay_symmetry)
-        conf.contour = conf.interpret_rdm_arg(contour, rdms)
         conf.contour_color = contour_color
         conf.contour_symmetry = contour_symmetry
         conf.contour_mask = _mask_from_vector(conf.contour, conf.contour_symmetry)

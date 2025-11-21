@@ -53,12 +53,14 @@ class DatasetBase:
         """
         defines string which is printed for the object
         """
-        return (f'rsatoolbox.data.{self.__class__.__name__}(\n'
-                f'measurements = \n{self.measurements}\n'
-                f'descriptors = \n{self.descriptors}\n'
-                f'obs_descriptors = \n{self.obs_descriptors}\n'
-                f'channel_descriptors = \n{self.channel_descriptors}\n'
-                )
+        desc_keys = list(self.descriptors.keys())
+        obs_desc_keys = list(self.obs_descriptors.keys())
+        chan_desc_keys = list(self.channel_descriptors.keys())
+        return (f'<rsatoolbox.data.{self.__class__.__name__} '
+                f'measurements={self.n_obs}x{self.n_channel} '
+                f'descriptors={desc_keys} '
+                f'obs_descriptors={obs_desc_keys} '
+                f'channel_descriptors={chan_desc_keys}>')
 
     def __str__(self):
         """

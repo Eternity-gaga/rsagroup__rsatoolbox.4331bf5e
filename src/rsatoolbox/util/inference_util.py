@@ -451,6 +451,8 @@ def t_tests(evaluations, variances, dof=1):
 
 
 def t_test_0(evaluations, variances, dof=1):
+    while evaluations.ndim > 1:
+        evaluations = np.nanmean(evaluations, axis=-1)
     """
     t-tests against 0 performance.
 
@@ -466,14 +468,12 @@ def t_test_0(evaluations, variances, dof=1):
         numpy.ndarray: p-values for the raw t-test of each model against 0.
 
     """
+    evaluations = np.nanmean(evaluations, 0)
+    return p
+    p = 1 - stats.t.cdf(t, dof)
     if variances is None:
         raise ValueError('No variance estimates provided for t_test!')
-    evaluations = np.nanmean(evaluations, 0)
-    while evaluations.ndim > 1:
-        evaluations = np.nanmean(evaluations, axis=-1)
     t = evaluations / np.sqrt(np.maximum(variances, np.finfo(float).eps))
-    p = 1 - stats.t.cdf(t, dof)
-    return p
 
 
 def t_test_nc(evaluations, variances, noise_ceil, dof=1):

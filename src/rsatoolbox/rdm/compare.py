@@ -410,17 +410,30 @@ def _cosine_cov_weighted(vector1, vector2, sigma_k=None, nan_idx=None):
             cosine angle between vectors
 
     """
-    if (sigma_k is not None) and (sigma_k.ndim >= 2):
-        cos = _cosine_cov_weighted_slow(
-            vector1, vector2, sigma_k=sigma_k, nan_idx=nan_idx)
+    if sigma_k is None:
+        # Fast path: use linear CKA when no covariance weighting is needed
+        vector1_w = _cov_weighting(vector1, nan_idx)
+        vector2_w = _cov_weighting(vector2, nan_idx)
+        norm1 = np.sqrt(np.einsum('ij,ij->i', vector1_w, vector1_w))
+        norm2 = np.sqrt(np.einsum('ij,ij->i', vector2_w, vector2_w))
+        sel1 = norm1 > 0
+        sel2 = norm2 > 0
+        
+        if np.all(sel1) and np.all(sel2):
+            cos = np.einsum('ij,kj->ik', vector1_w, vector2_w)
+            cos /= norm1.reshape((-1, 1))
+            cos /= norm2.reshape((1, -1))
+            return cos
+        else:
+            cos_ok = np.einsum('ij,kj->ik', vector1_w[sel1], vector2_w[sel2])
+            cos_ok /= norm1[sel1].reshape((-1, 1))
+            cos_ok /= norm2[sel2].reshape((1, -1))
+            cos = np.zeros((vector1.shape[0], vector2.shape[0]))
+            np.putmask(cos, np.outer(norm1 > 0, norm2 > 0), cos_ok)
+            return cos
     else:
-        if nan_idx is None:
-            nan_idx = np.ones(vector1[0].shape, bool)
-        # Compute the extended version of RDM vectors in whitened space
-        vector1_m = _cov_weighting(vector1, nan_idx, sigma_k)
-        vector2_m = _cov_weighting(vector2, nan_idx, sigma_k)
-        cos = _cosine(vector1_m, vector2_m)
-    return cos
+        # Slow path: use covariance-weighted method
+        return _cosine_cov_weighted_slow(vector1, vector2, sigma_k, nan_idx)
 
 
 def _cov_weighting(vector, nan_idx, sigma_k=None):

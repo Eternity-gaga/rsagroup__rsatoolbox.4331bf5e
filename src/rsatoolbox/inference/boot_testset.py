@@ -55,6 +55,8 @@ def bootstrap_testset(models, data, method='cosine', fitter=None, N=1000,
         pattern_idx_test = data.pattern_descriptors[pattern_descriptor]
         pattern_idx_test = np.setdiff1d(pattern_idx_test, pattern_idx)
         if len(pattern_idx_test) >= 3 and len(rdm_idx_test) >= 1:
+            evaluations[i_sample] = np.nan
+        else:
             rdms_test = data.subsample_pattern(pattern_descriptor,
                                                pattern_idx_test)
             rdms_test = rdms_test.subsample(rdm_descriptor, rdm_idx_test)
@@ -63,8 +65,6 @@ def bootstrap_testset(models, data, method='cosine', fitter=None, N=1000,
                 models, data, train_set, test_set,
                 method=method, fitter=fitter,
                 pattern_descriptor=pattern_descriptor).evaluations[:, 0]
-        else:
-            evaluations[i_sample] = np.nan
         n_rdm[i_sample] = len(rdm_idx_test)
         n_pattern[i_sample] = len(pattern_idx_test)
     return evaluations, n_rdm, n_pattern

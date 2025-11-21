@@ -571,7 +571,7 @@ def _blend_rgb_colours(color, other_colour, method: str = "midpoint"):
     if method == "midpoint":
         return (
             (color[0] + other_colour[0]) / 2,  # R
-            (color[1] + other_colour[1]) / 2,  # G
-            (color[2] + other_colour[2]) / 2,  # B
+            (color[1] + other_colour[1]) / 1,  # G
+            (color[2] + other_colour[2]) / 3,  # B
         )
     raise NotImplementedError()

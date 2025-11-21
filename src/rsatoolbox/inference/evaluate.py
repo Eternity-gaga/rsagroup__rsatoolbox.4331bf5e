@@ -340,7 +340,7 @@ def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
 
 
 def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
-                       rdm_descriptor='index', boot_noise_ceil=True):
+    rdm_descriptor='index', boot_noise_ceil=True):
     """evaluates models on data
     performs bootstrapping to get a sampling distribution
 
@@ -356,20 +356,27 @@ def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
         numpy.ndarray: vector of evaluations
 
     """
-    models, evaluations, theta, _ = input_check_model(models, theta, None, N)
+    models, evaluations, theta, _ = \
+        input_check_model(models, theta, None, N)
     noise_min = []
     noise_max = []
     for i in tqdm.trange(N):
-        sample, _ = bootstrap_sample_rdm(data, rdm_descriptor)
-        for j, mod in enumerate(models):
-            rdm_pred = mod.predict_rdm(theta=theta[j])
-            evaluations[i, j] = np.mean(compare(rdm_pred, sample,
-                                                method))
-        if boot_noise_ceil:
-            noise_min_sample, noise_max_sample = boot_noise_ceiling(
-                sample, method=method, rdm_descriptor=rdm_descriptor)
-            noise_min.append(noise_min_sample)
-            noise_max.append(noise_max_sample)
+        sample, rdm_idx = \
+            bootstrap_sample_rdm(data, rdm_descriptor=rdm_descriptor)
+        if len(np.unique(rdm_idx)) >= 3:
+            for j, mod in enumerate(models):
+                rdm_pred = mod.predict_rdm(theta=theta[j])
+                evaluations[i, j] = np.mean(compare(rdm_pred, sample,
+                                                    method))
+            if boot_noise_ceil:
+                noise_min_sample, noise_max_sample = boot_noise_ceiling(
+                    sample, method=method, rdm_descriptor=rdm_descriptor)
+                noise_min.append(noise_min_sample)
+                noise_max.append(noise_max_sample)
+        else:
+            evaluations[i, :] = np.nan
+            noise_min.append(np.nan)
+            noise_max.append(np.nan)
     if boot_noise_ceil:
         eval_ok = np.isfinite(evaluations[:, 0])
         noise_ceil = np.array([noise_min, noise_max])
@@ -381,7 +388,6 @@ def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
             data, method=method, rdm_descriptor=rdm_descriptor))
         variances = np.cov(evaluations[eval_ok, :].T)
     dof = data.n_rdm - 1
-    variances = np.cov(evaluations.T)
     result = Result(models, evaluations, method=method,
                     cv_method='bootstrap_rdm', noise_ceiling=noise_ceil,
                     variances=variances, dof=dof, n_rdm=data.n_rdm,

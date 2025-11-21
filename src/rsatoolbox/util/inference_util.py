@@ -686,26 +686,19 @@ def _dual_bootstrap(variances, n_rdm=None, n_pattern=None):
     If both n_rdm and n_pattern are given this uses
     the more accurate small sample formula.
     """
-    if n_rdm is None or n_pattern is None:
-        variance = 2 * (variances[1] + variances[2]) \
-            - variances[0]
-        variance = np.maximum(np.maximum(
-            variance, variances[1]), variances[2])
-        variance = np.minimum(
-            variance, variances[0])
+    if (n_rdm is not None) and (n_pattern is not None):
+        # More accurate small sample formula when both Ns are known
+        var_double = variances[0]
+        var_rdm = variances[1]
+        var_pattern = variances[2]
+        # The correction formula combines the variances while accounting for sample sizes
+        correction = (n_rdm * n_pattern) / ((n_rdm - 1) * (n_pattern - 1))
+        var_combined = var_double + correction * (var_rdm + var_pattern - var_double)
     else:
-        variance = (
-            (n_rdm / (n_rdm - 1)) * variances[1]
-            + (n_pattern / (n_pattern - 1)) * variances[2]
-            - ((n_pattern * n_rdm / (n_pattern - 1) / (n_rdm - 1))
-               * (variances[0] - variances[1] - variances[2])))
-        variance = np.maximum(np.maximum(
-            variance,
-            (n_rdm / (n_rdm - 1)) * variances[1]),
-            (n_pattern / (n_pattern - 1)) * variances[2])
-        variance = np.minimum(
-            variance, variances[0])
-    return variance
+        # Simple combination when sample sizes are not known
+        var_combined = variances[0] + variances[1] + variances[2] - np.minimum(variances[1], variances[2])
+    
+    return var_combined
 
 
 def default_k_pattern(n_pattern):

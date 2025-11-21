@@ -437,16 +437,6 @@ def _add_descriptor_labels(which_axis: Axis, ax: Axes, conf: MultiRdmPlot) -> Li
         axis = ax.yaxis
         horizontalalignment="right"
     descriptor_arr = np.asarray(conf.rdms.pattern_descriptors[conf.pattern_descriptor])
-    if isinstance(descriptor_arr[0], vis.Icon):
-        return _add_descriptor_icons(
-            descriptor_arr,
-            icon_method,
-            n_cond=conf.rdms.n_cond,
-            ax=axis.axes,
-            icon_spacing=conf.icon_spacing,
-            num_pattern_groups=conf.num_pattern_groups,
-            linewidth=conf.linewidth,
-        )
     is_x_axis = "x" in icon_method
     return _add_descriptor_text(
         descriptor_arr,

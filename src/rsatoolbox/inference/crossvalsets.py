@@ -67,15 +67,6 @@ def sets_leave_one_out_rdm(rdms, rdm_descriptor='index'):
     if len(rdm_select) > 1:
         train_set = []
         test_set = []
-        for i_pattern in rdm_select:
-            rdm_idx_train = np.setdiff1d(rdm_select, i_pattern)
-            rdms_train = rdms.subset(rdm_descriptor,
-                                     rdm_idx_train)
-            rdm_idx_test = [i_pattern]
-            rdms_test = rdms.subset(rdm_descriptor,
-                                    rdm_idx_test)
-            train_set.append((rdms_train, np.arange(rdms.n_cond)))
-            test_set.append((rdms_test, np.arange(rdms.n_cond)))
         ceil_set = train_set
     else:
         Warning('leave one out called with only one group')

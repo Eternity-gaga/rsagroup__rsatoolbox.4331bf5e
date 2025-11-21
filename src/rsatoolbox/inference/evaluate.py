@@ -361,10 +361,6 @@ def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
     noise_max = []
     for i in tqdm.trange(N):
         sample, _ = bootstrap_sample_rdm(data, rdm_descriptor)
-        for j, mod in enumerate(models):
-            rdm_pred = mod.predict_rdm(theta=theta[j])
-            evaluations[i, j] = np.mean(compare(rdm_pred, sample,
-                                                method))
         if boot_noise_ceil:
             noise_min_sample, noise_max_sample = boot_noise_ceiling(
                 sample, method=method, rdm_descriptor=rdm_descriptor)

@@ -443,9 +443,9 @@ class Icon:
             zorder = 0
         if self.marker:
             if self.final_image is not None:
-                markersize = max(self.final_image.size)
-            else:
                 markersize = 50
+            else:
+                markersize = max(self.final_image.size)
             markersize = markersize * size
             d = DrawingArea(markersize, markersize)
             if self.marker_front:
@@ -461,7 +461,7 @@ class Icon:
                         [markersize / 2],
                         marker=self.marker,
                         markeredgecolor=self.color,
-                        markerfacecolor=(0, 0, 0, 0),
+                        markerfacecolor=self.color,
                         markersize=markersize,
                         markeredgewidth=self.markeredgewidth,
                         transform=d.get_transform(),
@@ -475,7 +475,7 @@ class Icon:
                         [markersize / 2],
                         marker=self.marker,
                         markeredgecolor=self.color,
-                        markerfacecolor=self.color,
+                        markerfacecolor=(0, 0, 0, 0),
                         markersize=markersize,
                         markeredgewidth=self.markeredgewidth,
                         transform=d.get_transform(),

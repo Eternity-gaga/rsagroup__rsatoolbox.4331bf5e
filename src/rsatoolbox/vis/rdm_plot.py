@@ -744,10 +744,6 @@ class MultiRdmPlot:
         conf.contour_mask = self.contour_mask
         conf.contour_color = self.contour_color
         conf.contour_symmetry = self.contour_symmetry
-        if self.rdm_descriptor in conf.rdms.rdm_descriptors:
-            conf.title = conf.rdms.rdm_descriptors[self.rdm_descriptor][0]
-        else:
-            conf.title = self.rdm_descriptor
         return conf
 
     def __init__(self, rdms: RDMs):

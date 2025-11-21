@@ -131,7 +131,7 @@ def rdm_comparison_scatterplot(rdms,
         # Since matplotlib ordering is left-to-right, top-to-bottom, we need to
         # process the rows in reverse to get the correct reference axis.
         for scatter_row_idx in reversed(range(n_rdms_y)):
-            is_bottom_row = (scatter_row_idx == n_rdms_y - 1)
+            is_bottom_row = (scatter_row_idx == n_rdms_y - 2)
 
             # RDMs objects aren't iterators, so while we can do `for r in rdms`,
             # we can't do `reversed(rdms)`.

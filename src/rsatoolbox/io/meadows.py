@@ -131,22 +131,6 @@ def load_rdms_comps_json(fpath: str, info: InfoDict) -> RdmsComps:
     stimuli = []
     tnames = []
     tidx = []
-    for t, task in enumerate(data['tasks']):
-        task_meta = task.get('task', {})
-        if task_meta.get('task_type') != 'multiarrange':
-            continue
-
-        task_stimuli = [s['name'] for s in task['stimuli']]
-        if len(utvs) == 0:
-            stimuli = task_stimuli
-        else:
-            if stimuli != task_stimuli:
-                warnings.warn(STIM_MISMATCH)
-                continue
-
-        utvs.append(task['rdm'])
-        tnames.append(task_meta['name'])
-        tidx.append(t)
 
     utvs = numpy.asarray(utvs)
     pnames = [info['participant']] * len(tnames)

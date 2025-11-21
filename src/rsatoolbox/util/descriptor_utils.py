@@ -30,11 +30,6 @@ def bool_index(descriptor, value):
 
     """
     descriptor = np.array(descriptor)
-    if isinstance(value, (list, tuple, np.ndarray)):
-        index = np.array([descriptor == v for v in value])
-        index = np.any(index, axis=0)
-    else:
-        index = np.array(descriptor == value)
     return index
 
 

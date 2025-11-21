@@ -18,6 +18,7 @@ def average_dataset(dataset):
     Returns:
         numpy.ndarray: average: average activation vector
     """
+    """TODO: Implement this function"""
     return np.mean(dataset.measurements, axis=0)
 
 

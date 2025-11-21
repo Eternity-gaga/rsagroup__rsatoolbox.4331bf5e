@@ -295,18 +295,6 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
     best_pos, best_stress = None, None
 
     if effective_n_jobs(n_jobs) == 1:
-        for it in range(n_init):
-            pos, stress, n_iter_ = _smacof_single(
-                dissimilarities, metric=metric,
-                n_components=n_components, init=init,
-                max_iter=max_iter, verbose=verbose,
-                eps=eps, random_state=random_state,
-                weight=weight)
-            if best_stress is None or stress < best_stress:
-                best_stress = stress
-                best_pos = pos.copy()
-                best_iter = n_iter_
-    else:
         seeds = random_state.randint(np.iinfo(np.int32).max, size=n_init)
         results = Parallel(n_jobs=n_jobs, verbose=max(verbose - 1, 0))(
             delayed(_smacof_single)(
@@ -319,6 +307,18 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
         best_stress = stress[best]
         best_pos = positions[best]
         best_iter = n_iters[best]
+    else:
+        for it in range(n_init):
+            pos, stress, n_iter_ = _smacof_single(
+                dissimilarities, metric=metric,
+                n_components=n_components, init=init,
+                max_iter=max_iter, verbose=verbose,
+                eps=eps, random_state=random_state,
+                weight=weight)
+            if best_stress is None or stress < best_stress:
+                best_stress = stress
+                best_pos = pos.copy()
+                best_iter = n_iter_
 
     if return_n_iter:
         return best_pos, best_stress, best_iter

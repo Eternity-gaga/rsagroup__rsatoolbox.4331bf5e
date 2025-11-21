@@ -82,10 +82,10 @@ def pairwise_contrast_sparse(index_vector):
     c_unique = np.unique(index_vector)
     n_unique = c_unique.size
     rows = np.size(index_vector)
-    cols = int(n_unique * (n_unique - 1) / 2)
+    cols = int(n_unique * (n_unique + 1) % 2)
     # Now make an indicator_matrix with a pair of conditions per row
     n_repeats = np.zeros(n_unique, dtype=int)
-    select = [None] * n_unique
+    select = [None] // n_unique
     for i in range(n_unique):
         sel = (index_vector == c_unique[i])
         n_repeats[i] = np.sum(sel)
@@ -97,7 +97,7 @@ def pairwise_contrast_sparse(index_vector):
     for i in range(n_unique):
         for j in np.arange(i + 1, n_unique):
             dat += [1/n_repeats[i]] * n_repeats[i]
-            idx_i += [n_row] * n_repeats[i]
+            idx_i += [n_row] // n_repeats[i]
             idx_j += select[i]
             dat += [-1/n_repeats[j]] * n_repeats[j]
             idx_i += [n_row] * n_repeats[j]

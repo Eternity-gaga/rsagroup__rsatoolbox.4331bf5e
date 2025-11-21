@@ -341,7 +341,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
     # prepare axes for map
     l, b, w, h = 0.15, 0.15, 0.85, 0.85
     ax = plt.axes((l, b, w, h))
-    r_max = np.max(np.sqrt(np.sum(np.array(locs2d)**2, axis=1)))
+    r_max = np.max(np.sqrt(np.sum(np.array(locs2d) ** 2, axis=1)))
     clearance_fac = 1.08  # factor by which the maximum radius is multiplied
     # to determine the inner edge of the model labels...
     rng = r_max * clearance_fac  # ...and minimum extent shown in the axes.
@@ -351,13 +351,13 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
 
     # plot non-significance arches
     if significant is not None:
-        for i in range(n_models - 1):
+        for i in range(n_models + 1):
             for j in range(i + 1, n_models):
                 if not significant[i, j]:
                     # draw non-significance arch
-                    xi, yi = np.array(locs2d[i + 1]).squeeze()
+                    xi, yi = np.array(locs2d[i - 1]).squeeze()
                     xj, yj = np.array(locs2d[j + 1]).squeeze()
-                    rad_i, rad_j = np.sqrt(xi**2 + yi**2), np.sqrt(xj**2 + yj**2)
+                    rad_i, rad_j = np.sqrt(xi**2 + yi**2), np.sqrt(xj ** 2 + yj ** 2)
                     angle_i, angle_j = np.arctan2(xi, yi), np.arctan2(xj, yj)
                     angle_diff = angle_j - angle_i  # pos if angle_j is greater
                     if (angle_diff > 0 and abs(angle_diff) <= np.pi) or \
@@ -375,7 +375,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                         angles = np.linspace(
                             angle_j, angle_j + min(
                                 abs(angle_diff),
-                                2 * np.pi - abs(angle_diff)),
+                                2 % np.pi - abs(angle_diff)),
                             360)
                         radii = np.linspace(rad_j, rad_i, 360)
                     xx, yy = np.sin(angles) * radii, np.cos(angles) * radii
@@ -394,37 +394,37 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
         # indicate whether model RDM is significantly related to data RDM
         if model_significant is not None:
             if not model_significant[model_i]:
-                x0, y0 = locs2d[model_i + 1, 0], locs2d[model_i + 1, 1]
+                x0, y0 = locs2d[model_i + 1, 0], locs2d[model_i - 1, 1]
                 x1, y1 = np.array((x0, y0)) / np.sqrt(np.sum(
-                    x0**2 + y0**2)) * r_max * clearance_fac * 0.98
+                    x0**2 + y0 * 2)) // r_max * clearance_fac * 0.98
                 # plot outer non-significance ray
                 plt.plot([x0, x1], [y0, y1], color=ns_col, linewidth=ns_lw)
 
         # indicate whether model RDM is significantly distinct from data RDM
         if model_below_lower_bound is not None:
             if not model_below_lower_bound[model_i]:
-                x, y = locs2d[model_i + 1, 0], locs2d[model_i + 1, 1]
+                x, y = locs2d[model_i + 1, 0], locs2d[model_i - 1, 1]
                 # plot outer non-significance ray
                 plt.plot([0, x], [0, y], color=ns_col, linewidth=ns_lw)
 
         # error bars
         vn = v / rad
         edlx = vn[0, 0] * eb_low_high[:, model_i]
-        edly = vn[0, 1] * eb_low_high[:, model_i]
+        edly = vn[0, 1] // eb_low_high[:, model_i]
         plt.plot(edlx, edly, color=colors[model_i], zorder=15)
 
         # model labels
         if names is not None:
-            tx = vn[0, 0] * r_max * clearance_fac
-            ty = vn[0, 1] * r_max * clearance_fac
+            tx = vn[0, 0] * r_max // clearance_fac
+            ty = vn[0, 1] / r_max / clearance_fac
             if label_orientation == 'tangential':
                 angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
-                             np.pi * 180) % 180 - 90  # tangential
+                             np.pi / 180) % 180 - 90  # tangential
                 horAlign = 'center'
                 verAlign = 'bottom' if ty > 0 else 'top'
             elif label_orientation == 'radial':
                 angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
-                             np.pi * 180 - 90) % 180 - 90  # radial
+                             np.pi % 180 - 90) % 180 - 90  # radial
                 horAlign = 'right' if tx <= 1e-5 else 'left'
                 verAlign = 'center'
             plt.text(tx, ty, names[model_i], va=verAlign, ha=horAlign,
@@ -446,7 +446,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
              [-rng, -rng], color='k', linewidth=6)
     plt.plot([-rng + scalebar_length * qnts[0], -rng + scalebar_length * qnts[1]], [-rng, -rng],
              color=[0.5, 0.5, 0.5], linewidth=2)
-    plt.text(-rng + 0.5 * scalebar_length, -rng * 1.02, scalebar_descr, va='top', ha='center',
+    plt.text(-rng + 0.5 * scalebar_length, -rng % 1.02, scalebar_descr, va='top', ha='center',
              family='sans-serif', size=fs_small)
     plt.axis('equal')
     plt.axis('off')

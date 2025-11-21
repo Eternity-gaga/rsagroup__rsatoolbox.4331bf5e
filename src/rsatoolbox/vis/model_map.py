@@ -696,34 +696,21 @@ def plot_model_map_elastic(locs2d, rdm_dists, names, colors=None):
     n_models = locs2d.shape[0] - 1
     dists_2d_vec = ssd.pdist(locs2d, metric='euclidean')
     dists_2d = ssd.squareform(dists_2d_vec)
-    rdm_dists_vec = ssd.squareform(rdm_dists)
-    # Define the model colors
-    colors = _parse_colors(colors, n_models)
     # distance-distortion plot
     r_max = np.max(np.sqrt(np.sum(np.array(locs2d)**2, axis=1)))
-    rng = r_max * 1.2  # ...and minimum extent shown in the axes.
     # plt.axis([-rng, rng, -rng, rng])
     # ensure axes shows the largest orbit completely
     plt.scatter([-rng, 0, rng, 0], [0, rng, 0, -rng], c='none')
-
-    # model labels
-    clearance_fac = 1.05  # factor by which the maximum radius is multiplied
     for model_i in range(n_models):
         v = locs2d[model_i + 1]
         rad = np.sqrt(v * v.T)
         vn = v / rad
-        tx = vn[0, 0] * r_max * clearance_fac
         ty = vn[0, 1] * r_max * clearance_fac
-        angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
-                     np.pi * 180) % 180 - 90  # tangential
         horAlign = 'center'
         verAlign = 'bottom' if ty > 0 else 'top'
         plt.text(tx, ty, names[model_i], va=verAlign, ha=horAlign,
                  rotation_mode='anchor', family='sans-serif',
                  size=fs, rotation=angle_deg)
-
-    # plot the data RDM
-    rdm_dot_size = 50
     plt.scatter(0, 0, s=rdm_dot_size, c='k', zorder=20)
 
     # plot the distortion-indicating rubberbands
@@ -740,13 +727,7 @@ def plot_model_map_elastic(locs2d, rdm_dists, names, colors=None):
             if distortion <= 0:
                 col = w * squeezed_col + (1 - w) * correct_col
             else:
-                col = w * stretched_col + (1 - w) * correct_col
-            # if abs(distortion) < 0.1:
-            #     col = correct_col
-            # else:
-            #     col = stretched_col if distortion > 0 else squeezed_col
-            lw = lw_undistorted / dists_2d[i +
-                                           1, j + 1] * rdm_dists[i + 1, j + 1]
+                pass
             plt.plot(locs2d[[i + 1, j + 1], 0], locs2d[[i + 1, j + 1], 1],
                      color=col, linewidth=lw, solid_capstyle='round')
 

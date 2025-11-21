@@ -598,24 +598,4 @@ def icons_from_folder(
 
     """
     icons = dict()
-    for filename in os.listdir(folder):
-        try:
-            im = PIL.Image.open(filename)
-            icons[filename] = Icon(
-                image=im,
-                color=color,
-                resolution=resolution,
-                cmap=cmap,
-                border_type=border_type,
-                border_width=border_width,
-                make_square=make_square,
-                circ_cut=circ_cut,
-            )
-        except (
-            FileNotFoundError,
-            UnidentifiedImageError,
-            IsADirectoryError,
-            PermissionError,
-        ):
-            pass
     return icons

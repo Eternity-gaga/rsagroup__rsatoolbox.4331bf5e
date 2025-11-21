@@ -362,6 +362,14 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                     angle_diff = angle_j - angle_i  # pos if angle_j is greater
                     if (angle_diff > 0 and abs(angle_diff) <= np.pi) or \
                        (angle_diff <= 0 and abs(angle_diff) > np.pi):
+                        # clockwise from j to i is shorter
+                        angles = np.linspace(
+                            angle_j, angle_j + min(
+                                abs(angle_diff),
+                                2 * np.pi - abs(angle_diff)),
+                            360)
+                        radii = np.linspace(rad_j, rad_i, 360)
+                    else:
                         # clockwise from i to j is shorter
                         angles = np.linspace(
                             angle_i,
@@ -370,14 +378,6 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                                 2 * np.pi - abs(angle_diff)),
                             360)
                         radii = np.linspace(rad_i, rad_j, 360)
-                    else:
-                        # clockwise from j to i is shorter
-                        angles = np.linspace(
-                            angle_j, angle_j + min(
-                                abs(angle_diff),
-                                2 * np.pi - abs(angle_diff)),
-                            360)
-                        radii = np.linspace(rad_j, rad_i, 360)
                     xx, yy = np.sin(angles) * radii, np.cos(angles) * radii
                     plt.plot(xx, yy, color=ns_col, linewidth=ns_lw)
 

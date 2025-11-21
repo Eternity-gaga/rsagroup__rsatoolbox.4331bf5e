@@ -331,17 +331,12 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
     n_models = locs2d.shape[0] - 1
     # Define the model colors
     colors = _parse_colors(colors, n_models)
-    # Draw the map with error bars
-    rdm_dot_size = 200  # size of dots representing RDMs [pt]
     noise_halo_col = [0.7, 0.7, 0.7, 1]  # color of the noise halo
-    orbit_col = [0.85, 0.85, 0.85, 0.4]   # color of the orbits
     ns_lw = 6  # line width for non-significance cords and rays
     ns_col = [0, 0, 0, 0.15]  # color for non-significance cords and rays
 
     # prepare axes for map
     l, b, w, h = 0.15, 0.15, 0.85, 0.85
-    ax = plt.axes((l, b, w, h))
-    r_max = np.max(np.sqrt(np.sum(np.array(locs2d)**2, axis=1)))
     clearance_fac = 1.08  # factor by which the maximum radius is multiplied
     # to determine the inner edge of the model labels...
     rng = r_max * clearance_fac  # ...and minimum extent shown in the axes.
@@ -369,16 +364,8 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                                 abs(angle_diff),
                                 2 * np.pi - abs(angle_diff)),
                             360)
-                        radii = np.linspace(rad_i, rad_j, 360)
                     else:
-                        # clockwise from j to i is shorter
-                        angles = np.linspace(
-                            angle_j, angle_j + min(
-                                abs(angle_diff),
-                                2 * np.pi - abs(angle_diff)),
-                            360)
                         radii = np.linspace(rad_j, rad_i, 360)
-                    xx, yy = np.sin(angles) * radii, np.cos(angles) * radii
                     plt.plot(xx, yy, color=ns_col, linewidth=ns_lw)
 
     # plot orbits, relatedness and distinctness tests, error bars, and model
@@ -410,17 +397,14 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
         # error bars
         vn = v / rad
         edlx = vn[0, 0] * eb_low_high[:, model_i]
-        edly = vn[0, 1] * eb_low_high[:, model_i]
         plt.plot(edlx, edly, color=colors[model_i], zorder=15)
 
         # model labels
         if names is not None:
-            tx = vn[0, 0] * r_max * clearance_fac
             ty = vn[0, 1] * r_max * clearance_fac
             if label_orientation == 'tangential':
                 angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
                              np.pi * 180) % 180 - 90  # tangential
-                horAlign = 'center'
                 verAlign = 'bottom' if ty > 0 else 'top'
             elif label_orientation == 'radial':
                 angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /

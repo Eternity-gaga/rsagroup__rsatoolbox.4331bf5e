@@ -271,7 +271,7 @@ class ModelWeighted(Model):
         return rdms
 
 
-class ModelInterpolate(Model):
+class ModelInterpolate():
     """
     inpterpolation Model
     models the RDM as an interpolation between 2 neigboring rdms

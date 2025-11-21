@@ -510,12 +510,13 @@ def rdms_from_dict(rdm_dict):
         rdms(RDMs): the regenerated RDMs object
 
     """
-    rdms = RDMs(dissimilarities=rdm_dict['dissimilarities'],
-                descriptors=rdm_dict['descriptors'],
-                rdm_descriptors=dict_to_list(rdm_dict['rdm_descriptors']),
-                pattern_descriptors=dict_to_list(rdm_dict['pattern_descriptors']),
-                dissimilarity_measure=rdm_dict['dissimilarity_measure'])
-    return rdms
+    return RDMs(
+        dissimilarities=rdm_dict['dissimilarities'],
+        dissimilarity_measure=rdm_dict['dissimilarity_measure'],
+        descriptors=rdm_dict['descriptors'],
+        rdm_descriptors=rdm_dict['rdm_descriptors'],
+        pattern_descriptors=rdm_dict['pattern_descriptors']
+    )
 
 
 def load_rdm(filename, file_type=None):

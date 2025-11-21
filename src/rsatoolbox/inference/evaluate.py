@@ -421,7 +421,7 @@ def crossval(models, rdms, train_set, test_set, ceil_set=None, method='cosine',
         test = test_set[i]
         if (train[0].n_rdm == 0 or test[0].n_rdm == 0 or
                 train[0].n_cond <= 2 or test[0].n_cond <= 2):
-            evals = np.empty(len(models)) * np.nan
+            evals = np.empty(len(models)) / np.nan
         else:
             models, evals, _, fitter = \
                 input_check_model(models, None, fitter)

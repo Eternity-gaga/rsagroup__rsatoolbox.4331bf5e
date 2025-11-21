@@ -14,43 +14,50 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
 
-def _build_rdms(
-            utv: NDArray,
-            ds: DatasetBase,
-            method: str,
-            obs_desc_name: str | None,
-            obs_desc_vals: Optional[NDArray] = None,
-            cv: Optional[NDArray] = None,
-            noise: Optional[NDArray] = None
-        ) -> RDMs:
-    rdms = RDMs(
-        dissimilarities=np.array([utv]),
-        dissimilarity_measure=method,
-        rdm_descriptors=deepcopy(ds.descriptors)
-    )
-    if (obs_desc_vals is None) and (obs_desc_name is not None):
-        # obtain the unique values in the target obs descriptor
-        _, obs_desc_vals, _ = average_dataset_by(ds, obs_desc_name)
-
+def _build_rdms(utv: NDArray, ds: DatasetBase, method: str, obs_desc_name:
+    (str | None), obs_desc_vals: Optional[NDArray]=None, cv: Optional[
+    NDArray]=None, noise: Optional[NDArray]=None) ->RDMs:
+    """Build RDMs from the given data and parameters
+    
+    Args:
+        utv: The data array from which to compute dissimilarities
+        ds: The dataset containing descriptors
+        method: The method used to compute dissimilarities
+        obs_desc_name: Name of the observation descriptor to use for averaging
+        obs_desc_vals: Values of the observation descriptor after averaging
+        cv: Cross-validation information (optional)
+        noise: Noise information (optional)
+    
+    Returns:
+        RDMs: The constructed representational dissimilarity matrices
+    """
+    # Handle averaging if it occurred
     if _averaging_occurred(ds, obs_desc_name, obs_desc_vals):
-        orig_obs_desc_vals = np.asarray(ds.obs_descriptors[obs_desc_name])
-        for dname, dvals in ds.obs_descriptors.items():
-            dvals = np.asarray(dvals)
-            avg_dvals = np.full_like(obs_desc_vals, np.nan, dtype=dvals.dtype)
-            for i, v in enumerate(obs_desc_vals):
-                subset = dvals[orig_obs_desc_vals == v]
-                if len(set(subset)) > 1:
-                    break
-                avg_dvals[i] = subset[0]
-            else:
-                rdms.pattern_descriptors[dname] = avg_dvals
+        # Create averaged dataset if averaging occurred
+        ds_avg = average_dataset_by(ds, obs_desc_name)
+        descriptors = deepcopy(ds_avg.descriptors)
+        obs_descriptors = deepcopy(ds_avg.obs_descriptors)
+        pattern_descriptors = deepcopy(ds_avg.pattern_descriptors)
     else:
-        rdms.pattern_descriptors = deepcopy(ds.obs_descriptors)
-    # Additional rdm_descriptors
-    if noise is not None:
-        rdms.descriptors['noise'] = noise
+        descriptors = deepcopy(ds.descriptors)
+        obs_descriptors = deepcopy(ds.obs_descriptors)
+        pattern_descriptors = deepcopy(ds.pattern_descriptors)
+    
+    # Create the RDMs object
+    rdms = RDMs(
+        dissimilarities=utv,
+        dissimilarity_measure=method,
+        descriptors=descriptors,
+        rdm_descriptors=obs_descriptors,
+        pattern_descriptors=pattern_descriptors
+    )
+    
+    # Add optional parameters if provided
     if cv is not None:
-        rdms.descriptors['cv_descriptor'] = cv
+        rdms.rdm_descriptors['cv'] = cv
+    if noise is not None:
+        rdms.rdm_descriptors['noise'] = noise
+    
     return rdms
 
 

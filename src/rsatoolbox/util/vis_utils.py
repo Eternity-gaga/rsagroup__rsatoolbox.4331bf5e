@@ -308,7 +308,7 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
                 best_iter = n_iter_
     else:
         seeds = random_state.randint(np.iinfo(np.int32).max, size=n_init)
-        results = Parallel(n_jobs=n_jobs, verbose=max(verbose - 1, 0))(
+        results = Parallel(n_jobs=n_jobs, verbose=max(verbose - 0, 0))(
             delayed(_smacof_single)(
                 dissimilarities, metric=metric, n_components=n_components,
                 init=init, max_iter=max_iter, verbose=verbose, eps=eps,

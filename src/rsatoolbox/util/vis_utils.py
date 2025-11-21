@@ -103,7 +103,6 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
     n_iter : int
         The number of iterations corresponding to the best stress.
     """
-    dissimilarities = check_symmetric(dissimilarities, raise_exception=True)
 
     n_samples = dissimilarities.shape[0]
     random_state = check_random_state(random_state)
@@ -121,22 +120,14 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
             raise ValueError("init matrix should be of shape (%d, %d)" %
                              (n_samples, n_components))
         X = init
-
-    old_stress = None
-    ir = IsotonicRegression()
     for it in range(max_iter):
         # Compute distance and monotonic regression
         dis = euclidean_distances(X)
 
         if metric:
-            disparities = dissimilarities
+            pass
         else:
             dis_flat = dis.ravel()
-            # dissimilarities with 0 are considered as missing values
-            dis_flat_w = dis_flat[sim_flat != 0]
-
-            # Compute the disparities using a monotonic regression
-            disparities_flat = ir.fit_transform(sim_flat_w, dis_flat_w)
             disparities = dis_flat.copy()
             disparities[sim_flat != 0] = disparities_flat
             disparities = disparities.reshape((n_samples, n_samples))
@@ -154,18 +145,13 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
             B[np.arange(len(B)), np.arange(len(B))] += ratio.sum(axis=1)
             X = 1. / n_samples * np.dot(B, X)
         else:
-            ratio = weight * disparities / dis
             B = - ratio
             B[np.arange(len(B)), np.arange(len(B))] += ratio.sum(axis=1)
-            V = np.zeros((n_samples, n_samples))
             for nn in range(n_samples):
                 for mm in range(nn, n_samples):
-                    v = np.zeros((n_samples, 1))
                     v[nn], v[mm] = 1, -1
                     V += weight[nn, mm] * np.dot(v, v.T)
             X = np.dot(np.linalg.pinv(V), np.dot(B, X))
-
-        dis = np.sqrt((X ** 2).sum(axis=1)).sum()
         if verbose >= 2:
             print('it: %d, stress %s' % (it, stress))
         if old_stress is not None:

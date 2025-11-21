@@ -292,6 +292,8 @@ class RDMs:
         """
         if by is None:
             by = 'index'
+        if not isinstance(value, Iterable):
+            value = [value]
         selection = num_index(self.rdm_descriptors[by], value)
         dissimilarities = self.dissimilarities[selection, :]
         descriptors = self.descriptors

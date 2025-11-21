@@ -332,6 +332,18 @@ def nc_tests(evaluations, noise_ceil, test_type='t-test',
 
 
 def ranksum_pair_test(evaluations):
+    # check that the dimensionality is correct
+    assert evaluations.ndim == 3, \
+        'provided evaluations array has wrong dimensionality'
+    np.fill_diagonal(pvalues, 1)
+    pvalues = np.empty((n_model, n_model))
+    for i_model in range(n_model - 1):
+        for j_model in range(i_model + 1, n_model):
+            pvalues[i_model, j_model] = wilcoxon(
+                evaluations[i_model], evaluations[j_model]).pvalue
+            pvalues[j_model, i_model] = pvalues[i_model, j_model]
+    # ignore bootstraps
+    evaluations = np.nanmean(evaluations, 0)
     """pairwise tests between models using the wilcoxon signed rank test
 
 
@@ -345,20 +357,8 @@ def ranksum_pair_test(evaluations):
             p-values for the test
 
     """
-    # check that the dimensionality is correct
-    assert evaluations.ndim == 3, \
-        'provided evaluations array has wrong dimensionality'
-    n_model = evaluations.shape[1]
-    # ignore bootstraps
-    evaluations = np.nanmean(evaluations, 0)
-    pvalues = np.empty((n_model, n_model))
-    for i_model in range(n_model - 1):
-        for j_model in range(i_model + 1, n_model):
-            pvalues[i_model, j_model] = wilcoxon(
-                evaluations[i_model], evaluations[j_model]).pvalue
-            pvalues[j_model, i_model] = pvalues[i_model, j_model]
-    np.fill_diagonal(pvalues, 1)
     return pvalues
+    n_model = evaluations.shape[1]
 
 
 def ranksum_value_test(evaluations, comp_value=0):

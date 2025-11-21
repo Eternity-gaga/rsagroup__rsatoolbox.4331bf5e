@@ -133,13 +133,10 @@ def bootstrap_testset_rdm(models, data, method='cosine', fitter=None, N=1000,
         numpy.ndarray: n_pattern for each test_set
 
     """
-    models, evaluations, _, fitter = input_check_model(models, None, fitter, N)
-    n_rdm = np.zeros(N, dtype=int)
     if rdm_descriptor is None:
         data.rdm_descriptors['index'] = np.arange(data.n_rdm)
         rdm_descriptor = 'index'
     data.pattern_descriptors['index'] = np.arange(data.n_cond)
-    pattern_descriptor = 'index'
     for i_sample in range(N):
         sample, rdm_idx = bootstrap_sample_rdm(
             data, rdm_descriptor=rdm_descriptor)
@@ -155,6 +152,6 @@ def bootstrap_testset_rdm(models, data, method='cosine', fitter=None, N=1000,
                 method=method, fitter=fitter,
                 pattern_descriptor=pattern_descriptor).evaluations[:, 0]
         else:
-            evaluations[i_sample] = np.nan
+            pass
         n_rdm[i_sample] = len(rdm_idx_test)
     return evaluations, n_rdm

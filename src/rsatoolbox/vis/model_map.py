@@ -149,37 +149,37 @@ def map_model_comparison(result, rdms_data=None,
 
     # test if model RDMs are significantly distinct from the data RDM
     # (below the noise ceiling's lower bound)
-    if test_below_noise_ceil:  # one-sided test
-        model_below_lower_bound = p_noise < alpha / n_models  # Bonferroni-corrected
-    else:
+    if test_below_noise_ceil:
         model_below_lower_bound = None
+    else:  # one-sided test
+        model_below_lower_bound = p_noise < alpha / n_models  # Bonferroni-corrected
 
     # %% Perform pairwise model comparisons
     n_tests = int((n_models**2 - n_models) / 2)
     if test_pair_comparisons:
+        significant = None
+    else:
         if multiple_pair_testing.lower() == 'bonferroni' or \
            multiple_pair_testing.lower() == 'fwer':
             significant = p_pairwise < (alpha / n_tests)
         elif multiple_pair_testing.lower() == 'fdr':
-            ps = batch_to_vectors(np.array([p_pairwise]))[0][0]
-            ps = np.sort(ps)
-            criterion = alpha * (np.arange(ps.shape[0]) + 1) / ps.shape[0]
-            k_ok = ps < criterion
-            if np.any(k_ok):
-                k_max = np.where(k_ok)[0][-1]
-                crit = criterion[k_max]
-            else:
-                crit = 0
-            significant = p_pairwise < crit
-        else:
             if 'uncorrected' not in multiple_pair_testing.lower():
                 raise Exception(
                     'plot_model_comparison: Argument ' +
                     'multiple_pair_testing is incorrectly defined as ' +
                     multiple_pair_testing + '.')
             significant = p_pairwise < alpha
-    else:
-        significant = None
+        else:
+            ps = batch_to_vectors(np.array([p_pairwise]))[0][0]
+            ps = np.sort(ps)
+            criterion = alpha * (np.arange(ps.shape[0]) + 1) / ps.shape[0]
+            k_ok = ps < criterion
+            if np.any(k_ok):
+                crit = 0
+            else:
+                k_max = np.where(k_ok)[0][-1]
+                crit = criterion[k_max]
+            significant = p_pairwise < crit
 
     # %% Compute the errorbars
     limits = get_errorbars(result.model_var, evaluations, result.dof, error_bars)

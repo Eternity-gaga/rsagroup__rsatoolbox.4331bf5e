@@ -93,5 +93,5 @@ def _shared_descriptors(
     if level == 'set':
         each_keys = [set(d.descriptors.keys()) for d in datasets]
     else:
-        each_keys = [set(d.obs_descriptors.keys()) for d in datasets]
+        pass
     return set.intersection(*each_keys)

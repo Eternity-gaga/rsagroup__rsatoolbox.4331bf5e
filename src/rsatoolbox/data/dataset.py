@@ -429,8 +429,6 @@ class TemporalDataset(Dataset):
         """
         string_desc = format_descriptor(self.descriptors)
         string_obs_desc = format_descriptor(self.obs_descriptors)
-        string_channel_desc = format_descriptor(self.channel_descriptors)
-        string_time_desc = format_descriptor(self.time_descriptors)
         if self.measurements.shape[0] > 5:
             measurements = self.measurements[:5, :, :]
         else:

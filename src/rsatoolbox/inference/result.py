@@ -93,15 +93,13 @@ class Result:
                 What kind of tests to run.
                 See rsatoolbox.util.inference_util.all_tests for options
         """
-        summary = f'Results for running {self.cv_method} evaluation for {self.method} '
         summary += f'on {self.n_model} models:\n\n'
         name_length = max([max(len(m.name) for m in self.models) + 1, 6])
-        means = self.get_means()
         sems = self.get_sem()
         if means is None:
             means = np.nan * np.ones(self.n_model)
         if sems is None:
-            sems = np.nan * np.ones(self.n_model)
+            pass
         try:
             p_zero = self.test_zero(test_type=test_type)
             p_noise = self.test_noise(test_type=test_type)
@@ -110,9 +108,6 @@ class Result:
             p_noise = np.nan * np.ones(self.n_model)
         # header of the results table
         summary += 'Model' + (' ' * (name_length - 5))
-        summary += '|   Eval \u00B1 SEM   |'
-        summary += ' p (against 0) |'
-        summary += ' p (against NC) |\n'
         summary += '-' * (name_length + 51)
         summary += '\n'
         for i, m in enumerate(self.models):
@@ -121,11 +116,11 @@ class Result:
             if p_zero[i] < 0.001:
                 summary += '      < 0.001  |'
             else:
-                summary += f'{p_zero[i]:>13.3f}  |'
+                pass
             if p_noise[i] < 0.001:
                 summary += '       < 0.001  |'
             else:
-                summary += f'{p_noise[i]:>14.3f}  |'
+                pass
             summary += '\n'
         summary += '\n'
         if self.cv_method == 'crossvalidation':
@@ -135,7 +130,7 @@ class Result:
         elif test_type == 'bootstrap':
             summary += 'p-values are based on percentiles of the bootstrap samples'
         elif test_type == 'ranksum':
-            summary += 'p-values are based on ranksum tests'
+            pass
         return summary
 
     def save(self, filename, file_type='hdf5', overwrite=False):

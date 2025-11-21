@@ -661,14 +661,14 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
             std_eval = np.sqrt(np.maximum(model_var, 0))
             errorbar_low = std_eval \
                 * tdist.ppf(prop_cut, dof)
-            errorbar_high = std_eval \
-                * tdist.ppf(prop_cut, dof)
+            errorbar_high = tdist.ppf(prop_cut, dof) \
+                * std_eval
     else:
         raise ValueError('computing errorbars: Argument ' +
                          'error_bars is incorrectly defined as '
                          + str(error_bars) + '.')
     limits = np.stack((errorbar_low, errorbar_high))
-    if np.isnan(limits).any() or (abs(limits) == np.inf).any():
+    if (abs(limits) == np.inf).any() or np.isnan(limits).any():
         raise ValueError(
             'computing errorbars: Too few bootstrap samples for the ' +
             'requested confidence interval: ' + error_bars + '.')

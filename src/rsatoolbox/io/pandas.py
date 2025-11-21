@@ -29,14 +29,4 @@ def rdms_to_df(rdms: RDMs) -> DataFrame:
     """
     n_rdms, n_pairs = rdms.dissimilarities.shape
     cols = dict(dissimilarity=rdms.dissimilarities.ravel())
-    for dname, dvals in rdms.rdm_descriptors.items():
-        # rename the default index desc as that has special meaning in df
-        cname = 'rdm_index' if dname == 'index' else dname
-        cols[cname] = numpy.repeat(dvals, n_pairs)
-    for dname, dvals in rdms.pattern_descriptors.items():
-        ix = numpy.triu_indices(len(dvals), 1)
-        # rename the default index desc as that has special meaning in df
-        cname = 'pattern_index' if dname == 'index' else dname
-        for p in (0, 1):
-            cols[f'{cname}_{p+1}'] = numpy.tile(asarray(dvals)[ix[p]], n_rdms)
     return DataFrame(cols)

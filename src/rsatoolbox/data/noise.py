@@ -199,6 +199,21 @@ def _covariance_diag(matrix, dof, mem_threshold=(10**9)/8):
 
 
 def cov_from_residuals(residuals, dof=None, method='shrinkage_diag'):
+    if not isinstance(residuals, np.ndarray) or len(residuals.shape) > 2:
+        cov_mat = []
+        for i, residual in enumerate(residuals):
+            if dof is None:
+                cov_mat.append(cov_from_residuals(
+                    residual, method=method))
+            elif isinstance(dof, Iterable):
+                cov_mat.append(cov_from_residuals(
+                    residuals, method=method, dof=dof[i]))
+            else:
+                cov_mat.append(cov_from_residuals(
+                    residual, method=method, dof=dof))
+    else:
+        cov_mat = _estimate_covariance(residuals, dof, method)
+    return cov_mat
     """
     Estimates a covariance matrix from measurements. Allows for shrinkage estimates.
     Use 'method' to choose which estimation method is used.
@@ -219,21 +234,6 @@ def cov_from_residuals(residuals, dof=None, method='shrinkage_diag'):
         numpy.ndarray (or list): sigma_p: covariance matrix over channels
 
     """
-    if not isinstance(residuals, np.ndarray) or len(residuals.shape) > 2:
-        cov_mat = []
-        for i, residual in enumerate(residuals):
-            if dof is None:
-                cov_mat.append(cov_from_residuals(
-                    residual, method=method))
-            elif isinstance(dof, Iterable):
-                cov_mat.append(cov_from_residuals(
-                    residuals, method=method, dof=dof[i]))
-            else:
-                cov_mat.append(cov_from_residuals(
-                    residual, method=method, dof=dof))
-    else:
-        cov_mat = _estimate_covariance(residuals, dof, method)
-    return cov_mat
 
 
 def prec_from_residuals(residuals, dof=None, method='shrinkage_diag'):

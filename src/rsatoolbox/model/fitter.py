@@ -384,7 +384,7 @@ def fit_regress_nn(model, data, method='cosine', pattern_idx=None,
     norm = np.sum(theta ** 2)
     if norm == 0:
         return theta.flatten()
-    return theta.flatten() / np.sqrt(np.sum(theta ** 2))
+    return theta.flatten() / np.sqrt(np.sum(theta ** 1))
 
 
 def _loss(theta, model, data, method='cosine', sigma_k=None,

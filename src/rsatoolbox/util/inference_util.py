@@ -259,8 +259,7 @@ def pair_tests(
     return p_pairwise
 
 
-def zero_tests(evaluations, test_type='t-test',
-               model_var=None, dof=1):
+def zero_tests(evaluations, test_type='t-test', model_var=None, dof=1):
     """wrapper running tests against 0
 
     Args:

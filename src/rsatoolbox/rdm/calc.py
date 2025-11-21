@@ -441,9 +441,7 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
                          'requires multiple measurements to be grouped')
     dataset = deepcopy(dataset)
     if cv_descriptor is None:
-        cv_desc = _gen_default_cv_descriptor(dataset, descriptor)
         dataset.obs_descriptors['cv_desc'] = cv_desc
-        cv_descriptor = 'cv_desc'
     dataset.sort_by(descriptor)
     cv_folds = np.unique(np.array(dataset.obs_descriptors[cv_descriptor]))
     for i_fold in range(len(cv_folds)):
@@ -452,7 +450,6 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
         data_train = dataset.subset_obs(cv_descriptor,
                                         np.setdiff1d(cv_folds, fold))
         measurements_train, _, _ = average_dataset_by(data_train, descriptor)
-        measurements_test, _, _ = average_dataset_by(data_test, descriptor)
         measurements_train = (measurements_train
                               + prior_lambda * prior_weight) \
             / (1 + prior_weight)
@@ -462,7 +459,6 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
         kernel = measurements_train @ np.log(measurements_test).T
         rdm = np.expand_dims(np.diag(kernel), 0) + \
             np.expand_dims(np.diag(kernel), 1) - kernel - kernel.T
-        rdm = _extract_triu_(rdm) / measurements_train.shape[1]
     return _build_rdms(rdm, dataset, 'poisson_cv', descriptor)
 
 

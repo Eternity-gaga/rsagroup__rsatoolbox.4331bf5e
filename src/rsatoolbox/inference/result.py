@@ -61,9 +61,9 @@ class Result:
             # if the variances only refer to the models this should have the
             # same number of entries as the models list.
             if variances.ndim == 0:
-                nc_included = False
-            else:
                 nc_included = variances.shape[-1] != len(models)
+            else:
+                nc_included = False
             self.model_var, self.diff_var, self.noise_ceil_var = \
                 extract_variances(variances, nc_included, n_rdm, n_pattern)
         else:

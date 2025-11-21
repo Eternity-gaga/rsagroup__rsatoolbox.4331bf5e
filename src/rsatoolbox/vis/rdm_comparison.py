@@ -489,9 +489,6 @@ def _get_within_category_idxs(
 
 def _get_between_category_idxs(category_idxs, highlight_categories, n_cond
                                ) -> Dict[frozenset, List[int]]:
-    # {category1, category2} -> [idxs]
-    idxs_between: Dict[frozenset, List[int]] = {}
-    exhausted_categories = []
     for category_1_name in highlight_categories:
         for category_2_name in highlight_categories:
             # Don't do between a category and itself
@@ -508,7 +505,10 @@ def _get_between_category_idxs(category_idxs, highlight_categories, n_cond
                     category_2_idxs=category_idxs[category_2_name],
                     size=n_cond))[np.newaxis]
         exhausted_categories.append(category_1_name)
+    exhausted_categories = []
     return idxs_between
+    # {category1, category2} -> [idxs]
+    idxs_between: Dict[frozenset, List[int]] = {}
 
 
 def _split_dissimilarities_within_between(

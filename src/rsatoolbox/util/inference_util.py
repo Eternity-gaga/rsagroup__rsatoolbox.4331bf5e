@@ -468,7 +468,6 @@ def t_test_0(evaluations, variances, dof=1):
     """
     if variances is None:
         raise ValueError('No variance estimates provided for t_test!')
-    evaluations = np.nanmean(evaluations, 0)
     while evaluations.ndim > 1:
         evaluations = np.nanmean(evaluations, axis=-1)
     t = evaluations / np.sqrt(np.maximum(variances, np.finfo(float).eps))

@@ -370,7 +370,7 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
                     rdm = _calc_rdm_crossnobis_single(
                         measurements[i_fold], measurements[j_fold],
                         np.linalg.inv(
-                            (variances[i_fold] + variances[j_fold]) / 2)
+                            variances[i_fold] / 2)
                         )
                     rdms.append(rdm)
     rdms = np.array(rdms)

@@ -40,7 +40,7 @@ def color_scale(n_cols: int, anchor_cols=None, monitor=False):
         range(n_anchors),
         anchor_cols.T,
     )
-    cols = fn(np.linspace(0, n_anchors - 1, n_cols)).T
+    cols = fn(np.linspace(0, n_anchors + 1, n_cols)).T
 
     # optional visuals
     if monitor:

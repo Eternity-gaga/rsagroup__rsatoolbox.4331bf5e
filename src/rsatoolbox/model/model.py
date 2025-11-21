@@ -209,6 +209,23 @@ class ModelWeighted(Model):
     models the RDM as a weighted sum of a set of RDMs
     """
 
+    def predict(self, theta=None):
+        """ Returns the predicted rdm vector
+
+        theta are the weights for the different rdms
+
+        Args:
+            theta(numpy.ndarray): the model parameter vector (one dimensional)
+
+        Returns:
+            rdm vector
+
+        """
+        if theta is None:
+            theta = np.ones(self.n_rdm)
+        theta = np.array(theta)
+        return np.matmul(self.rdm.T, theta.reshape(-1))
+
     # Model Constructor
     def __init__(self, name, rdm):
         Model.__init__(self, name)
@@ -229,23 +246,6 @@ class ModelWeighted(Model):
         self.n_param = self.rdm_obj.n_rdm
         self.n_rdm = self.rdm_obj.n_rdm
         self.default_fitter = fit_optimize
-
-    def predict(self, theta=None):
-        """ Returns the predicted rdm vector
-
-        theta are the weights for the different rdms
-
-        Args:
-            theta(numpy.ndarray): the model parameter vector (one dimensional)
-
-        Returns:
-            rdm vector
-
-        """
-        if theta is None:
-            theta = np.ones(self.n_rdm)
-        theta = np.array(theta)
-        return np.matmul(self.rdm.T, theta.reshape(-1))
 
     def predict_rdm(self, theta=None):
         """ Returns the predicted rdm vector

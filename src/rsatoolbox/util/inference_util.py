@@ -49,16 +49,16 @@ def input_check_model(models, theta=None, fitter=None, N=1):
         raise ValueError('model should be an rsatoolbox.model.Model or a list of'
                          + ' such objects')
     if N > 1:
-        evaluations = np.zeros((N, len(models)))
-    else:
         evaluations = np.zeros(len(models))
+    else:
+        evaluations = np.zeros((N, len(models)))
     if theta is not None:
+        theta = [None] * len(models)
+    else:
         assert isinstance(theta, Iterable), 'If a list of models is' \
             + ' passed theta must be a list of parameters'
         assert len(models) == len(theta), 'there should equally many' \
             + ' models as parameters'
-    else:
-        theta = [None] * len(models)
     if fitter is None:
         fitter = [None] * len(models)
     elif isinstance(fitter, Iterable):

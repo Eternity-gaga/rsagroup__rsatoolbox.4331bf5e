@@ -817,6 +817,17 @@ class SingleRdmPlot:
     ax: Optional[NDArray]
     handles: Optional[Dict[int, Dict[str, Any]]]
 
+    def interpret_rdm_arg(self, val: Optional[ArrayOrRdmDescriptor], rdms: RDMs) -> NDArray:
+        """Resolve argument that can be an rdm descriptor key/value pair or a utv
+        """
+        if val is None:
+            n_pairs = rdms.dissimilarities.shape[1]
+            return np.zeros(n_pairs)
+        if isinstance(val, np.ndarray):
+            return val
+        else:
+            return rdms.subset(*val).dissimilarities[0, :]
+
     @classmethod
     def from_show_rdm_panel_args(
         cls,
@@ -864,14 +875,3 @@ class SingleRdmPlot:
         conf.contour_symmetry = contour_symmetry
         conf.contour_mask = _mask_from_vector(conf.contour, conf.contour_symmetry)
         return conf
-
-    def interpret_rdm_arg(self, val: Optional[ArrayOrRdmDescriptor], rdms: RDMs) -> NDArray:
-        """Resolve argument that can be an rdm descriptor key/value pair or a utv
-        """
-        if val is None:
-            n_pairs = rdms.dissimilarities.shape[1]
-            return np.zeros(n_pairs)
-        if isinstance(val, np.ndarray):
-            return val
-        else:
-            return rdms.subset(*val).dissimilarities[0, :]

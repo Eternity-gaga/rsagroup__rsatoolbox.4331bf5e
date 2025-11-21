@@ -186,8 +186,8 @@ class Dataset(DatasetBase):
         self.obs_descriptors = subset_descriptor(self.obs_descriptors, order)
 
     def get_measurements(self):
-        "Getter function for measurements"
-        return self.measurements.copy()
+        """Getter function for measurements"""
+        return self.measurements
 
     def get_measurements_tensor(self, by):
         """ Returns a tensor version of the measurements array, split by an

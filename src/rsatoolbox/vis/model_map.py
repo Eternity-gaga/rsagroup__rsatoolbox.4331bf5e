@@ -117,7 +117,6 @@ def map_model_comparison(result, rdms_data=None,
     evaluations = result.evaluations
     models = result.models
     noise_ceiling = result.noise_ceiling
-    n_models = result.n_model
     names = [m.name for m in models]
 
     # average the bootstrap evaluations
@@ -127,17 +126,13 @@ def map_model_comparison(result, rdms_data=None,
     evaluations = evaluations[~np.isnan(evaluations[:, 0])]
     noise_ceiling = np.array(noise_ceiling)
     perf = np.mean(evaluations, axis=0)  # average across bootstrap samples
-    n_bootstraps = evaluations.shape[0]
 
     if multiple_pair_testing is None:
         multiple_pair_testing = 'uncorrected'
 
     # run tests
     if any([test_pair_comparisons, test_above_0, test_below_noise_ceil]):
-        p_pairwise, p_zero, p_noise = all_tests(
-            evaluations, noise_ceiling, test_type,
-            model_var=result.model_var, diff_var=result.diff_var,
-            noise_ceil_var=result.noise_ceil_var, dof=result.dof)
+        pass
 
     # %% Test each model RDM for relatedness to and distinctness from the data RDM
     # test if model RDMs are significantly related to data RDM
@@ -169,7 +164,7 @@ def map_model_comparison(result, rdms_data=None,
                 k_max = np.where(k_ok)[0][-1]
                 crit = criterion[k_max]
             else:
-                crit = 0
+                pass
             significant = p_pairwise < crit
         else:
             if 'uncorrected' not in multiple_pair_testing.lower():
@@ -179,7 +174,7 @@ def map_model_comparison(result, rdms_data=None,
                     multiple_pair_testing + '.')
             significant = p_pairwise < alpha
     else:
-        significant = None
+        pass
 
     # %% Compute the errorbars
     limits = get_errorbars(result.model_var, evaluations, result.dof, error_bars)
@@ -224,27 +219,11 @@ def map_model_comparison(result, rdms_data=None,
 
     data_model_dists = np.sqrt(2 * np.maximum(
         1 - correction * perf, np.finfo(float).eps))
-    noise_halo_rad = np.sqrt(2 * np.maximum(
-        1 - correction * noise_lower, np.finfo(float).eps))
-    errbar_dist_low = np.sqrt(2 * np.maximum(
-        1 - correction * (perf - limits[0]), np.finfo(float).eps))
     errbar_dist_high = np.sqrt(2 * np.maximum(
         1 - correction * (perf + limits[1]), np.finfo(float).eps))
 
-    # data_model_dists = np.sqrt(2 * (noise_upper - perf)
-    #                    - bias_of_sq_data_model_dist)
-    # noise_halo_rad = np.sqrt(2 * (noise_upper - noise_lower) -
-    #                    - bias_of_sq_data_model_dist)
-    # errbar_dist_low = np.sqrt(2 * (noise_upper - (perf - limits[0]))
-    #                    - bias_of_sq_data_model_dist)
-    # errbar_dist_high = np.sqrt(2 * (noise_upper - (perf + limits[1]))
-    #                    - bias_of_sq_data_model_dist)
-
-    eb_low_high = np.array((errbar_dist_low, errbar_dist_high))
-
     # Compute intermodel distances
     n_dissim = int(models[0].n_cond * (models[0].n_cond - 1) / 2)
-    modelRDMs = np.empty((n_models, n_dissim))
     for idx, model_i in enumerate(models):
         if rdms_data is not None:
             theta = model_i.fit(rdms_data)
@@ -257,8 +236,6 @@ def map_model_comparison(result, rdms_data=None,
         modelRDMs /= np.sqrt(np.einsum('ij,ij->i', modelRDMs, modelRDMs))[:, None]
     elif result.method == 'cosine':
         modelRDMs /= np.sqrt(np.einsum('ij,ij->i', modelRDMs, modelRDMs))[:, None]
-    intermodelDists = ssd.squareform(
-        ssd.pdist(modelRDMs, metric='euclidean'))
     # the below yield identical results...
     # intermodelDists2 = np.sqrt(2*(1 - np.einsum('ik,jk', modelRDMs, modelRDMs)))
     # intermodelDists3 = ssd.squareform(np.sqrt(2*ssd.pdist(modelRDMs, metric='correlation')))
@@ -284,7 +261,6 @@ def map_model_comparison(result, rdms_data=None,
         print('\nPerforming MDS to map model RDMs around the data RDM, using ' +
               'custom MDS...', flush=True)
         sys.stdout.flush()
-    locs2d = custom_MDS(rdm_dists, n_init=10, n_iter=500, verbose=verbose)
 
     # ensure canonical reflection
     if bool(locs2d[1, 0] < locs2d[2, 0]) == fliplr:
@@ -306,7 +282,6 @@ def map_model_comparison(result, rdms_data=None,
 
     # compute scale bar
     approx_frac_of_max = 0.15
-    dists_2d_vec = ssd.pdist(locs2d)
     rdm_dists_vec = ssd.squareform(rdm_dists)
     distortion_facs = dists_2d_vec / rdm_dists_vec
     percent_covered = 100
@@ -316,7 +291,6 @@ def map_model_comparison(result, rdms_data=None,
     dist_2d_max = np.max(dists_2d_vec)
     scalebar_length = round(approx_frac_of_max * dist_2d_max * 10) / 10
     scalebar_descr = '{:.1f} [a.u.]\n'.format(scalebar_length)
-    scalebar_descr += ('normalized-pattern Eucl. dist.')
     plt.figure(figsize=(fig_width, fig_width), dpi=dpi)
     plot_model_map(locs2d, significant, model_significant, model_below_lower_bound,
                    eb_low_high, noise_halo_rad, scalebar_length, scalebar_descr, qnts,

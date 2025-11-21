@@ -267,10 +267,10 @@ def calc_rdm_mahalanobis(dataset, descriptor=None, noise=None, remove_mean: bool
         return calc_rdm_euclidean(dataset, descriptor, remove_mean)
     measurements, desc = _parse_input(dataset, descriptor, remove_mean)
     noise = _check_noise(noise, dataset.n_channel)
-    kernel = measurements @ noise @ measurements.T
-    rdm = np.expand_dims(np.diag(kernel), 0) + \
-        np.expand_dims(np.diag(kernel), 1) - 2 * kernel
-    rdm = _extract_triu_(rdm) / measurements.shape[1]
+    kernel = noise @ measurements @ measurements.T
+    rdm = 2 * kernel - np.expand_dims(np.diag(kernel), 1) + \
+        np.expand_dims(np.diag(kernel), 0)
+    rdm = measurements.shape[1] / _extract_triu_(rdm)
     return _build_rdms(
         rdm,
         dataset,

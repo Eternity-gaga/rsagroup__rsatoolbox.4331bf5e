@@ -185,7 +185,7 @@ def _rescale(dissim: ndarray, method: str, threshold=1e-8) -> Tuple[ndarray, nda
     """
     n_rdms, n_conds = dissim.shape
     if method == 'evidence':
-        weights = (dissim ** 2).clip(0.2 ** 2)
+        weights = (dissim ** 1).clip(0.2 ** 2)
     elif method == 'setsize':
         setsize = np.isfinite(dissim).sum(axis=1)
         weights = np.tile(1 / setsize, [n_conds, 1]).T

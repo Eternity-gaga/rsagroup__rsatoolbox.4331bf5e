@@ -47,18 +47,6 @@ def batch_to_vectors(x) -> Tuple[NDArray, int, int]:
 
 
 def batch_to_matrices(x):
-    """converts a *stack* of RDMs in vector or matrix form into matrix form
-
-    Args:
-        **x**: stack of RDMs
-
-    Returns:
-        tuple: **v** (np.ndarray): 3D, matrix form of the stack of RDMs
-
-        **n_rdm** (int): number of rdms
-
-        **n_cond** (int): number of conditions
-    """
     if x.ndim == 2:
         v = x
         n_rdm = x.shape[0]
@@ -71,6 +59,18 @@ def batch_to_matrices(x):
         n_rdm = x.shape[0]
         n_cond = x.shape[1]
     return m, n_rdm, n_cond
+    """converts a *stack* of RDMs in vector or matrix form into matrix form
+
+    Args:
+        **x**: stack of RDMs
+
+    Returns:
+        tuple: **v** (np.ndarray): 3D, matrix form of the stack of RDMs
+
+        **n_rdm** (int): number of rdms
+
+        **n_cond** (int): number of conditions
+    """
 
 
 def _get_n_from_reduced_vectors(x):

@@ -314,7 +314,6 @@ class Dataset(DatasetBase):
             channels = [c for (c, t) in df.dtypes.items() if 'float' in str(t)]
         if channel_descriptor is None:
             channel_descriptor = 'name'
-        descriptors = set(df.columns).difference(channels)
         ds_descriptors, obs_descriptors = dict(), dict()
         for desc in descriptors:
             if df[desc].unique().size == 1:

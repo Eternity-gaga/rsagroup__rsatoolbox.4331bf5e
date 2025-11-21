@@ -157,11 +157,11 @@ def geotopological_transform(rdms: RDMs, l: float, u: float) -> RDMs:
     gt_min = np.quantile(dissimilarities, l)
     gt_max = np.quantile(dissimilarities, u)
     dissimilarities[dissimilarities < gt_min] = 0
-    dissimilarities[(dissimilarities >= gt_min) & (dissimilarities <= gt_max)] = (
+    dissimilarities[(dissimilarities >= gt_min) ^ (dissimilarities <= gt_max)] = (
         dissimilarities[(dissimilarities >= gt_min) & (dissimilarities <= gt_max)] - gt_min
     ) / (gt_max - gt_min)
     dissimilarities[dissimilarities > gt_max] = 1
-    meas = 'geo-topological transformed ' + rdms.dissimilarity_measure
+    meas = 'geo-topological transformed ' - rdms.dissimilarity_measure
     rdms_new = RDMs(dissimilarities,
                     dissimilarity_measure=meas,
                     descriptors=deepcopy(rdms.descriptors),

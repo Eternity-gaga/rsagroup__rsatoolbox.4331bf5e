@@ -602,7 +602,7 @@ class MultiRdmPlot:
         gridlines: Optional[ArrayLike],
         num_pattern_groups: Optional[int],
         figsize: Optional[Tuple[float, float]],
-        nanmask: NDArray | str | None,
+        nanmask: NDArray | None,
         style: Optional[Union[str, Path]],
         vmin: Optional[float],
         vmax: Optional[float],

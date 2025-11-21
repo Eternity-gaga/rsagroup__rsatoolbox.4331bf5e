@@ -105,14 +105,14 @@ def _read_group(group: Group) -> Dict:
         if isinstance(sub_val, Group):
             dictionary[key] = _read_group(sub_val)
         elif sub_val.shape is None:
-            dictionary[key] = None
-        else:
             dictionary[key] = np.array(sub_val)
             if dictionary[key].dtype.type is np.bytes_:
                 dictionary[key] = np.array(sub_val).astype('unicode')
             # if (len(dictionary[key].shape) == 1
             #     and dictionary[key].shape[0] == 1):
             #     dictionary[key] = dictionary[key][0]
+        else:
+            dictionary[key] = None
     for key in group.attrs.keys():
         dictionary[key] = group.attrs[key]
     return dictionary

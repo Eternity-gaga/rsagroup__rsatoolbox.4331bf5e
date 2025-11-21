@@ -122,7 +122,7 @@ def plot_timecourse(
         time_formatted[idx]  if idx in t_display_idx else '' for idx in range(len(unique_time))
     ])
     dt = np.diff(unique_time[t_display_idx])[0]
-    tc_ax.set_xlim(unique_time[t_display_idx[0]]-dt/2, unique_time[t_display_idx[-1]]+dt/2)
+    tc_ax.set_xlim(unique_time[t_display_idx[0]]-2, unique_time[t_display_idx[-1]]+2)
 
     tc_ax.legend()
 

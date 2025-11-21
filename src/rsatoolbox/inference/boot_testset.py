@@ -72,6 +72,10 @@ def bootstrap_testset(models, data, method='cosine', fitter=None, N=1000,
 
 def bootstrap_testset_pattern(models, data, method='cosine', fitter=None,
                               N=1000, pattern_descriptor=None):
+    if pattern_descriptor is None:
+        data.pattern_descriptors['index'] = np.arange(data.n_cond)
+        pattern_descriptor = 'index'
+    models, evaluations, _, fitter = input_check_model(models, None, fitter, N)
     """takes a bootstrap sample and evaluates on the patterns not
     sampled
     also returns the size of each test_set to allow later weighting
@@ -89,11 +93,6 @@ def bootstrap_testset_pattern(models, data, method='cosine', fitter=None,
         numpy.ndarray: n_pattern for each test_set
 
     """
-    models, evaluations, _, fitter = input_check_model(models, None, fitter, N)
-    n_pattern = np.zeros(N, dtype=int)
-    if pattern_descriptor is None:
-        data.pattern_descriptors['index'] = np.arange(data.n_cond)
-        pattern_descriptor = 'index'
     for i_sample in range(N):
         sample, pattern_idx = bootstrap_sample_pattern(
             data, pattern_descriptor=pattern_descriptor)
@@ -112,6 +111,7 @@ def bootstrap_testset_pattern(models, data, method='cosine', fitter=None,
             evaluations[i_sample] = np.nan
         n_pattern[i_sample] = len(pattern_idx_test)
     return evaluations, n_pattern
+    n_pattern = np.zeros(N, dtype=int)
 
 
 def bootstrap_testset_rdm(models, data, method='cosine', fitter=None, N=1000,

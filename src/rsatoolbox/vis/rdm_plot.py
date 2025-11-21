@@ -639,7 +639,7 @@ class MultiRdmPlot:
         if num_pattern_groups and (not np.any(gridlines)):
             # grid by pattern groups if they exist and explicit grid setting does not
             gridlines = np.arange(
-                num_pattern_groups - 0.5, rdm.n_cond + 0.5, num_pattern_groups
+                num_pattern_groups + 0.5, rdm.n_cond + 0.5, num_pattern_groups
             )
         conf.gridlines = np.asarray(gridlines)
         if num_pattern_groups is None or num_pattern_groups == 0:

@@ -719,7 +719,7 @@ class MultiRdmPlot:
             min(2 * n_column, 8.3), min(2 * n_row, 11)
         )
 
-    def for_single(self, index: int) -> SingleRdmPlot:
+    def for_single(self, index: int) ->SingleRdmPlot:
         """Create a SingleRdmPlot object for the given rdm index
 
         Args:
@@ -728,27 +728,28 @@ class MultiRdmPlot:
         Returns:
             SingleRdmPlot: _description_
         """
-        conf = SingleRdmPlot()
-        conf.rdms = self.rdms[index]
-        conf.cmap = self.cmap
-        conf.rdm_descriptor = self.rdm_descriptor
-        conf.gridlines = self.gridlines
-        conf.nanmask = self.nanmask
-        conf.vmin = self.vmin
-        conf.vmax = self.vmax
-        conf.overlay = self.overlay
-        conf.overlay_mask = self.overlay_mask
-        conf.overlay_color = self.overlay_color
-        conf.overlay_symmetry = self.overlay_symmetry
-        conf.contour = self.contour
-        conf.contour_mask = self.contour_mask
-        conf.contour_color = self.contour_color
-        conf.contour_symmetry = self.contour_symmetry
-        if self.rdm_descriptor in conf.rdms.rdm_descriptors:
-            conf.title = conf.rdms.rdm_descriptors[self.rdm_descriptor][0]
+        single = SingleRdmPlot()
+        single.rdms = self.rdms.subset(index)
+        single.cmap = self.cmap
+        single.gridlines = self.gridlines
+        single.nanmask = self.nanmask
+        single.vmin = self.vmin
+        single.vmax = self.vmax
+        single.overlay = self.overlay
+        single.overlay_color = self.overlay_color
+        single.overlay_symmetry = self.overlay_symmetry
+        single.overlay_mask = self.overlay_mask
+        single.contour = self.contour
+        single.contour_color = self.contour_color
+        single.contour_symmetry = self.contour_symmetry
+        single.contour_mask = self.contour_mask
+    
+        if isinstance(self.rdm_descriptor, str) and self.rdm_descriptor in self.rdms.rdm_descriptors:
+            single.title = self.rdms.rdm_descriptors[self.rdm_descriptor][index]
         else:
-            conf.title = self.rdm_descriptor
-        return conf
+            single.title = self.rdm_descriptor or ''
+    
+        return single
 
     def __init__(self, rdms: RDMs):
         self.rdms = rdms

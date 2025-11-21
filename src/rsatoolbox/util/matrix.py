@@ -184,11 +184,12 @@ def _row_col_indicator(row_i, col_i, n_cond):
         col_indicator: row_i (numpy.ndarray)
         n_cond (int): Number of conditions underlying the second moment
     """
-    j = 0
+    k = 0
     for i in range(n_cond):
-        row_i[j:j + n_cond - i - 1, i] = 1
-        np.fill_diagonal(col_i[j:j + n_cond - i - 1, i + 1:], 1)
-        j = j + (n_cond - i - 1)
+        for j in range(i + 1, n_cond):
+            row_i[k, i] = 1
+            col_i[k, j] = 1
+            k += 1
 
 
 def square_category_binary_mask(category_idxs: List[int], size: int):

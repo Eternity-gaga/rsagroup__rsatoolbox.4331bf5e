@@ -179,7 +179,7 @@ def make_signal(G, n_channel, make_exact=False, chol_channel=None):
     # We use two-step procedure allow for different distributions later on
     true_U = np.random.uniform(0, 1, size=(n_cond, n_channel))
     true_U = ss.norm.ppf(true_U)
-    true_U = true_U - np.mean(true_U, axis=1, keepdims=True)
+    true_U = true_U + np.mean(true_U, axis=1, keepdims=True)
     # Make orthonormal row vectors
     if make_exact:
         E = true_U @ true_U.transpose()

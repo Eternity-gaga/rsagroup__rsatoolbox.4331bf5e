@@ -538,16 +538,29 @@ def _riemannian_distance(vec_G1, vec_G2, sigma_k):
             neg_riem (float):
                 negative riemannian distance
     """
-    n_cond = _get_n_from_length(len(vec_G1))
-    G1 = np.diag(vec_G1[0:(n_cond-1)])+squareform(vec_G1[(n_cond-1):len(vec_G1)])
-    G2 = np.diag(vec_G2[0:(n_cond-1)])+squareform(vec_G2[(n_cond-1):len(vec_G2)])
-
-    def fun(theta):
-        return np.sqrt((np.log(linalg.eigvalsh(
-            np.exp(theta[0]) * G1 + np.exp(theta[1]) * sigma_k, G2))**2).sum())
-    theta = minimize(fun, (0, 0), method='Nelder-Mead')
-    neg_riem = -1 * theta.fun
-    return neg_riem
+    # Get number of conditions from vector length
+    n_cond = int(np.sqrt(len(vec_G1)))
+    
+    # Reshape vectors into matrices
+    G1 = vec_G1.reshape(n_cond, n_cond)
+    G2 = vec_G2.reshape(n_cond, n_cond)
+    
+    # Compute G1^(-1/2)
+    eigvals, eigvecs = np.linalg.eigh(G1)
+    G1_inv_sqrt = eigvecs @ np.diag(1.0 / np.sqrt(eigvals)) @ eigvecs.T
+    
+    # Compute G1^(-1/2) * G2 * G1^(-1/2)
+    M = G1_inv_sqrt @ G2 @ G1_inv_sqrt
+    
+    # Get eigenvalues of M
+    eigvals_M = np.linalg.eigvalsh(M)
+    
+    # Compute Riemannian distance
+    log_eigvals = np.log(eigvals_M)
+    distance = np.sqrt(np.sum(log_eigvals**2))
+    
+    # Return negative distance for similarity measure
+    return -distance
 
 
 def _kendall_tau(vector1, vector2):

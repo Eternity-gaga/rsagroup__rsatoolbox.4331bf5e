@@ -787,8 +787,6 @@ def _internal_cv(models, sample,
             sample,
             method=method,
             rdm_descriptor=rdm_descriptor)
-    for test_s in test_set:
-        test_s[1] = _concat_sampling(pattern_idx, test_s[1])
     for train_s in train_set:
         train_s[1] = _concat_sampling(pattern_idx, train_s[1])
     cv_result = crossval(

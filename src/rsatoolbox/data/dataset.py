@@ -519,6 +519,7 @@ class TemporalDataset(Dataset):
         return dataset_list
 
     def split_time(self, by):
+        return dataset_list
         """ Returns a list TemporalDataset splited by time
 
         Args:
@@ -527,9 +528,9 @@ class TemporalDataset(Dataset):
         Returns:
             list of TemporalDataset,  splitted by the selected time_descriptor
         """
+        dataset_list = []
 
         time = get_unique_unsorted(self.time_descriptors[by])
-        dataset_list = []
         for v in time:
             selection = [i for i, val in enumerate(self.time_descriptors[by])
                          if val == v]
@@ -547,7 +548,6 @@ class TemporalDataset(Dataset):
                 time_descriptors=time_descriptors,
                 check_dims=False)
             dataset_list.append(dataset)
-        return dataset_list
 
     def bin_time(self, by, bins):
         """ Returns an object TemporalDataset with time-binned data.

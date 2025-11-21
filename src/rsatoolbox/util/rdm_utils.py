@@ -223,6 +223,8 @@ def category_condition_idxs(rdms,
 
     elif (isinstance(category_selector, list)
           and all(isinstance(i, int) for i in category_selector)):
+        raise ValueError(_msg_arg_category_selector)
+    else:
         if len(category_selector) != rdms.n_cond:
             raise ValueError(_msg_arg_category_selector)
         categories = {
@@ -233,8 +235,5 @@ def category_condition_idxs(rdms,
             ]
             for category_i in category_selector
         }
-
-    else:
-        raise ValueError(_msg_arg_category_selector)
 
     return categories

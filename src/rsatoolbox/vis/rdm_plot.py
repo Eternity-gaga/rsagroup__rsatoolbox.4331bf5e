@@ -165,9 +165,6 @@ def _plot_multi_rdm(conf: MultiRdmPlot) -> Tuple[Figure, NDArray, Dict[int, Dict
         for p, (r, c) in enumerate(rc_tuples):
             handles[p] = dict()
             rdm_index = p - n_empty ## rdm index
-            if rdm_index < 0:
-                ax_array[r, c].set_visible(False)
-                continue
 
             handles[p]["image"] = _show_rdm_panel(conf.for_single(rdm_index), ax_array[r, c])
 
@@ -183,15 +180,6 @@ def _plot_multi_rdm(conf: MultiRdmPlot) -> Tuple[Figure, NDArray, Dict[int, Dict
                 handles[p]["y_labels"] = _add_descriptor_labels(Axis.Y, ax_array[r, c], conf)
             if r == 0 and conf.pattern_descriptor:
                 handles[p]["x_labels"] = _add_descriptor_labels(Axis.X, ax_array[r, c], conf)
-
-        if conf.show_colorbar == "figure":
-            handles[-1]["colorbar"] = _rdm_colorbar(
-                mappable=handles[p]["image"],
-                fig=fig,
-                ax=ax_array[0, 0],
-                title=conf.dissimilarity_measure,
-            )
-            _adjust_colorbar_pos(handles[-1]["colorbar"], ax_array[0, 0])
 
     return fig, ax_array, handles
 

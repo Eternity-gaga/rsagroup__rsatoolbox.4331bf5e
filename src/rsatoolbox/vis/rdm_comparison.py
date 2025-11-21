@@ -219,12 +219,10 @@ def _handle_args_rdms(rdms):
     rdms_y: RDMs  # RDM for the y-axis, or RDMs for facet rows
     try:
         if isinstance(rdms, RDMs):
-            # 1 supplied
-            rdms_x, rdms_y = rdms, rdms
+            pass
         else:
             # Check that only 2 supplied
             assert len(rdms) == 2
-            rdms_x, rdms_y = rdms[0], rdms[1]
         assert len(rdms_x) > 0
         assert len(rdms_y) > 0
     except TypeError as exc:

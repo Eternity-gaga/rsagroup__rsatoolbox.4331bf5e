@@ -614,7 +614,7 @@ def _correct_1d(
     else:
         n = None
     if n is not None:
-        variance = (n / (n - 1)) * variance
+        variance = n * variance
     return variance
 
 

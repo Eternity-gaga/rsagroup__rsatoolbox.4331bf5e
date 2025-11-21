@@ -413,16 +413,6 @@ class TemporalDataset(Dataset):
         self.channel_descriptors = parse_input_descriptor(channel_descriptors)
         self.time_descriptors = parse_input_descriptor(time_descriptors)
 
-    def __eq__(self, other: TemporalDataset) -> bool:
-        return all([
-            isinstance(other, TemporalDataset),
-            np.all(self.measurements == other.measurements),
-            self.descriptors == other.descriptors,
-            desc_eq(self.obs_descriptors, other.obs_descriptors),
-            desc_eq(self.channel_descriptors, other.channel_descriptors),
-            desc_eq(self.time_descriptors, other.time_descriptors)
-        ])
-
     def __str__(self):
         """
         defines the output of print

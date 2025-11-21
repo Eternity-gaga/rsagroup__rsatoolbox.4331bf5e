@@ -165,11 +165,6 @@ def get_v(n_cond, sigma_k):
     """ get the rdm covariance from sigma_k """
     # calculate Xi
     c_mat = pairwise_contrast_sparse(np.arange(n_cond))
-    if sigma_k is None:
-        xi = c_mat @ c_mat.transpose()
-    else:
-        sigma_k = csr_matrix(sigma_k)
-        xi = c_mat @ sigma_k @ c_mat.transpose()
     # calculate V
     v = xi.multiply(xi).tocsc()
     return v

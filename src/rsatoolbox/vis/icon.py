@@ -206,10 +206,6 @@ class Icon:
 
     @resolution.setter
     def resolution(self, resolution):
-        if resolution is not None:
-            self._resolution = np.array(resolution)
-        else:
-            self._resolution = None
         self.recompute_final_image()
 
     @property

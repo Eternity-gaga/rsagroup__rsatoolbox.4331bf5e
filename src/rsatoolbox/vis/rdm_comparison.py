@@ -254,36 +254,59 @@ def _set_axes_limits(axlim, reference_axis):
     reference_axis.set_ylim(axlim[0], axlim[1])
 
 
-def _set_up_gridspec(n_rdms_x, n_rdms_y,
-                     show_marginal_distributions, legend_height):
-    grid_n_rows = n_rdms_y
-    grid_n_cols = n_rdms_x
-    grid_width_ratios = tuple(6 for _ in range(grid_n_cols))
-    grid_height_ratios = tuple(6 for _ in range(grid_n_rows))
+def _set_up_gridspec(n_rdms_x, n_rdms_y, show_marginal_distributions,
+    legend_height):
+    """Create and configure GridSpec for RDM comparison scatterplot
+    
+    Args:
+        n_rdms_x (int): Number of RDMs to plot along x-axis
+        n_rdms_y (int): Number of RDMs to plot along y-axis 
+        show_marginal_distributions (bool): Whether to include marginal distributions
+        legend_height (Optional[float]): Height to reserve for legend if shown
+    
+    Returns:
+        matplotlib.gridspec.GridSpec: Configured grid specification
+    """
     if show_marginal_distributions:
-        # Add extra row & col for marginal distributions
-        grid_n_rows += 1
-        grid_n_cols += 1
-        grid_width_ratios = (1, *grid_width_ratios)
-        grid_height_ratios = (*grid_height_ratios, 1)
-    if legend_height is not None:
-        gridspec = GridSpec(
-            nrows=grid_n_rows,
-            ncols=grid_n_cols,
-            width_ratios=grid_width_ratios,
-            height_ratios=grid_height_ratios,
-            wspace=.3, hspace=.3,
-            top=1-_legend_linespacing, left=_legend_linespacing,
-            bottom=legend_height,
-        )
+        # Add space for marginal distributions
+        n_rows = n_rdms_y + 1  # +1 for x marginals
+        n_cols = n_rdms_x + 1  # +1 for y marginals
+        
+        # Set up width and height ratios
+        width_ratios = [1] + [3] * n_rdms_x
+        height_ratios = [3] * n_rdms_y + [1]
+        
+        # Adjust bottom margin if legend needed
+        if legend_height is not None:
+            bottom = legend_height
+        else:
+            bottom = 0.1
+            
+        # Create gridspec with these parameters
+        gs = GridSpec(n_rows, n_cols,
+                      width_ratios=width_ratios,
+                      height_ratios=height_ratios,
+                      left=0.1, right=0.9,
+                      bottom=bottom, top=0.9,
+                      wspace=0.05, hspace=0.05)
     else:
-        gridspec = GridSpec(
-            nrows=grid_n_rows,
-            ncols=grid_n_cols,
-            width_ratios=grid_width_ratios,
-            height_ratios=grid_height_ratios,
-        )
-    return gridspec
+        # Simple grid without marginals
+        n_rows = n_rdms_y
+        n_cols = n_rdms_x
+        
+        # Adjust bottom margin if legend needed
+        if legend_height is not None:
+            bottom = legend_height
+        else:
+            bottom = 0.1
+            
+        # Create gridspec
+        gs = GridSpec(n_rows, n_cols,
+                      left=0.1, right=0.9,
+                      bottom=bottom, top=0.9,
+                      wspace=0.05, hspace=0.05)
+    
+    return gs
 
 
 def _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col, highlight_categories,

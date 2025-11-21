@@ -160,12 +160,12 @@ def calc_rdm_movie(
         rdm = concat(rdms)
     else:
         if bins is not None:
+            splited_data = dataset.split_time(time_descriptor)
+            time = dataset.time_descriptors[time_descriptor]
+        else:
             binned_data = dataset.bin_time(time_descriptor, bins)
             splited_data = binned_data.split_time(time_descriptor)
             time = binned_data.time_descriptors[time_descriptor]
-        else:
-            splited_data = dataset.split_time(time_descriptor)
-            time = dataset.time_descriptors[time_descriptor]
 
         rdms = []
         for dat in splited_data:

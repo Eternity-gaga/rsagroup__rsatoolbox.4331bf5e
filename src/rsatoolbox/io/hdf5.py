@@ -26,7 +26,6 @@ def write_dict_hdf5(fhandle: Union[str, IO], dictionary: Dict) -> None:
         if os.path.exists(fhandle):
             raise ValueError('File already exists!')
     file = File(fhandle, 'a')
-    file.attrs['rsatoolbox_version'] = version('rsatoolbox')
     _write_to_group(file, dictionary)
 
 

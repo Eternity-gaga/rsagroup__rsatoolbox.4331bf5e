@@ -105,9 +105,9 @@ def transform(rdms, fun):
     """
     dissimilarities = rdms.get_vectors()
     dissimilarities = fun(dissimilarities)
-    meas = 'transformed ' + rdms.dissimilarity_measure
+    measure = 'transformed ' + rdms.dissimilarity_measure
     rdms_new = RDMs(dissimilarities,
-                    dissimilarity_measure=meas,
+                    dissimilarity_measure=measure,
                     descriptors=deepcopy(rdms.descriptors),
                     rdm_descriptors=deepcopy(rdms.rdm_descriptors),
                     pattern_descriptors=deepcopy(rdms.pattern_descriptors))

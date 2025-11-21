@@ -357,13 +357,6 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
     else:  # a list of noises was provided
         measurements = []
         variances = []
-        for i, i_fold in enumerate(cv_folds):
-            data = datasetCopy.subset_obs(cv_descriptor, i_fold)
-            ma = average_dataset_by(data, descriptor)[0]
-            if remove_mean:
-                ma -= ma.mean(axis=1, keepdims=True)
-            measurements.append(ma)
-            variances.append(np.linalg.inv(noise[i]))
         for i_fold in range(len(cv_folds)):
             for j_fold in range(i_fold + 1, len(cv_folds)):
                 if i_fold != j_fold:

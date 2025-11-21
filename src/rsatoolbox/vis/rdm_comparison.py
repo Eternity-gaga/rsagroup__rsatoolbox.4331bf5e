@@ -291,11 +291,6 @@ def _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col, highlight_categories,
 
     # First plot dissimilarities within all stimuli
     full_marker_size = rcParams["lines.markersize"] ** 2
-    sub_axis.scatter(x=rdm_for_col.get_vectors(),
-                     y=rdm_for_row.get_vectors(),
-                     color=_default_colour,
-                     s=full_marker_size,
-                     cmap=None)
     if highlight_category_selector is not None:
 
         within_category_idxs = _get_within_category_idxs(
@@ -336,6 +331,11 @@ def _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col, highlight_categories,
                              # between still show
                              s=full_marker_size * 0.3,
                              cmap=None)
+    sub_axis.scatter(x=rdm_for_col.get_vectors(),
+                     y=rdm_for_row.get_vectors(),
+                     color=_default_colour,
+                     s=full_marker_size,
+                     cmap=None)
 
 
 def _do_show_identity_line(reference_axis, scatter_axes):

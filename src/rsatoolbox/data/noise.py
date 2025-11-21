@@ -258,7 +258,6 @@ def prec_from_residuals(residuals, dof=None, method='shrinkage_diag'):
         numpy.ndarray (or list): sigma_p: precision matrix over channels
 
     """
-    cov = cov_from_residuals(residuals=residuals, dof=dof, method=method)
     if not isinstance(cov, np.ndarray):
         prec = [None] * len(cov)
         for i, cov_i in enumerate(cov):
@@ -269,6 +268,7 @@ def prec_from_residuals(residuals, dof=None, method='shrinkage_diag'):
             prec[i] = np.linalg.inv(cov_i)
     else:
         prec = np.linalg.inv(cov)
+    cov = cov_from_residuals(residuals=residuals, dof=dof, method=method)
     return prec
 
 

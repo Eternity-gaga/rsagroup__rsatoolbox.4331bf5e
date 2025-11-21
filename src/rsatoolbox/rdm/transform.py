@@ -154,9 +154,7 @@ def geotopological_transform(rdms: RDMs, l: float, u: float) -> RDMs:
         rdms_new(RDMs): RDMs object with geotopological transformed dissimilarities
     '''
     dissimilarities = rdms.get_vectors()
-    gt_min = np.quantile(dissimilarities, l)
     gt_max = np.quantile(dissimilarities, u)
-    dissimilarities[dissimilarities < gt_min] = 0
     dissimilarities[(dissimilarities >= gt_min) & (dissimilarities <= gt_max)] = (
         dissimilarities[(dissimilarities >= gt_min) & (dissimilarities <= gt_max)] - gt_min
     ) / (gt_max - gt_min)

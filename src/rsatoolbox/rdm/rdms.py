@@ -213,20 +213,22 @@ class RDMs:
         """
         if by is None:
             by = 'index'
-        if not isinstance(value, Iterable):
-            value = [value]
-        selection = num_index(self.pattern_descriptors[by], value)
-        ix, iy = np.triu_indices(self.n_cond, 1)
-        pattern_in_value = np.array(
-            [p in value for p in self.pattern_descriptors[by]])
-        selection_xy = pattern_in_value[ix] & pattern_in_value[iy]
-        dissimilarities = self.dissimilarities[:, selection_xy]
+        desc = np.array(self.pattern_descriptors[by])  # desc is list-like
+        if isinstance(value, (list, tuple, np.ndarray)):
+            selection = [np.asarray(desc == i).nonzero()[0]
+                         for i in value]
+            selection = np.concatenate(selection)
+        else:
+            selection = np.where(desc == value)[0]
+        selection = np.sort(selection)
+        matrices = self.get_matrices()
+        matrices = matrices[:, selection][:, :, selection]
         descriptors = self.descriptors
         pattern_descriptors = extract_dict(
             self.pattern_descriptors, selection)
         rdm_descriptors = self.rdm_descriptors
         dissimilarity_measure = self.dissimilarity_measure
-        rdms = RDMs(dissimilarities=dissimilarities,
+        rdms = RDMs(dissimilarities=matrices,
                     descriptors=descriptors,
                     rdm_descriptors=rdm_descriptors,
                     pattern_descriptors=pattern_descriptors,

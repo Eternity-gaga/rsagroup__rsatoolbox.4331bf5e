@@ -543,8 +543,18 @@ def _riemannian_distance(vec_G1, vec_G2, sigma_k):
     G2 = np.diag(vec_G2[0:(n_cond-1)])+squareform(vec_G2[(n_cond-1):len(vec_G2)])
 
     def fun(theta):
-        return np.sqrt((np.log(linalg.eigvalsh(
-            np.exp(theta[0]) * G1 + np.exp(theta[1]) * sigma_k, G2))**2).sum())
+        """Computes the Riemannian distance between G1 and G2 after transformation
+    
+        Args:
+            theta (tuple): Transformation parameters (scale, rotation)
+        
+        Returns:
+            float: Riemannian distance between transformed G1 and G2
+        """
+        scale, rotation = theta
+        transformed_G1 = scale * G1 @ rotation
+        transformed_G2 = scale * G2 @ rotation
+        return np.linalg.norm(transformed_G1 - transformed_G2, 'fro')
     theta = minimize(fun, (0, 0), method='Nelder-Mead')
     neg_riem = -1 * theta.fun
     return neg_riem

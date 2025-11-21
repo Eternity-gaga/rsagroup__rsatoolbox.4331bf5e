@@ -504,21 +504,16 @@ def _cosine(vector1, vector2):
     """
     norm_1 = np.sqrt(np.einsum('ij,ij->i', vector1, vector1))
     norm_2 = np.sqrt(np.einsum('ij,ij->i', vector2, vector2))
-    sel_1 = norm_1 > 0
     sel_2 = norm_2 > 0
     # without more indexing if all vectors are nonzero length
     if np.all(sel_1) and np.all(sel_2):
         # compute all inner products
         cos_ok = np.einsum('ij,kj->ik', vector1, vector2)
-        # divide by sqrt of the inner products with themselves
-        cos_ok /= norm_1.reshape((-1, 1))
         cos_ok /= norm_2.reshape((1, -1))
         return cos_ok
     # keep track of indexing if some vectors are 0
     # compute all inner products
     cos_ok = np.einsum('ij,kj->ik', vector1[sel_1], vector2[sel_2])
-    # divide by sqrt of the inner products with themselves
-    cos_ok /= norm_1[sel_1].reshape((-1, 1))
     cos_ok /= norm_2[sel_2].reshape((1, -1))
     cos = np.zeros((vector1.shape[0], vector2.shape[0]))
     np.putmask(cos, np.outer(norm_1 > 0, norm_2 > 0), cos_ok)

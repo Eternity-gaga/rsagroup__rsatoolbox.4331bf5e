@@ -170,8 +170,8 @@ def geotopological_transform(rdms: RDMs, l: float, u: float) -> RDMs:
     return rdms_new
 
 
-def geodesic_transform(rdms: RDMs) -> RDMs:
-    '''applies a geodesic transform to the dissimilarities and returns a 
+def geodesic_transform(rdms: RDMs) ->RDMs:
+    """applies a geodesic transform to the dissimilarities and returns a 
     new RDMs object. 
     
     Reference: Lin, B., & Kriegeskorte, N. (2023). The Topology and Geometry 
@@ -182,18 +182,33 @@ def geodesic_transform(rdms: RDMs) -> RDMs:
     
     Returns:    
         rdms_new(RDMs): RDMs object with geodesic transformed dissimilarities
-    '''
-    dissimilarities = minmax_transform(rdms).get_vectors()
+    """
+    dissimilarities = rdms.get_vectors()
+    transformed_dissimilarities = np.zeros_like(dissimilarities)
+    
     for i in range(rdms.n_rdm):
-        G = nx.from_numpy_array(squareform(dissimilarities[i]))
-        long_edges = []
-        long_edges = list(
-            filter(lambda e: e[2] == 1, (e for e in G.edges.data("weight"))))
-        le_ids = list(e[:2] for e in long_edges)
-        G.remove_edges_from(le_ids)
-        dissimilarities[i] = squareform(np.array(nx.floyd_warshall_numpy(G)))
+        # Convert to squareform
+        rdm = squareform(dissimilarities[i])
+        n = rdm.shape[0]
+        
+        # Create graph with dissimilarities as edge weights
+        G = nx.Graph()
+        for j in range(n):
+            for k in range(j+1, n):
+                G.add_edge(j, k, weight=rdm[j,k])
+        
+        # Compute all pairs shortest paths (geodesic distances)
+        geodesic_dist = np.zeros((n, n))
+        for j in range(n):
+            lengths = nx.single_source_dijkstra_path_length(G, j)
+            for k in lengths:
+                geodesic_dist[j,k] = lengths[k]
+        
+        # Convert back to vector form
+        transformed_dissimilarities[i] = squareform(geodesic_dist)
+    
     meas = 'geodesic transformed ' + rdms.dissimilarity_measure
-    rdms_new = RDMs(dissimilarities,
+    rdms_new = RDMs(transformed_dissimilarities,
                     dissimilarity_measure=meas,
                     descriptors=deepcopy(rdms.descriptors),
                     rdm_descriptors=deepcopy(rdms.rdm_descriptors),

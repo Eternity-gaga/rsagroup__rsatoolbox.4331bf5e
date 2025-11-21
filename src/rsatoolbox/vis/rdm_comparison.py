@@ -250,8 +250,14 @@ def _format_sub_axes(sub_axis, is_bottom_row: bool, is_leftmost_col: bool):
 
 
 def _set_axes_limits(axlim, reference_axis):
-    reference_axis.set_xlim(axlim[0], axlim[1])
-    reference_axis.set_ylim(axlim[0], axlim[1])
+    """Set the axis limits for the figure using the provided limits and reference axis.
+    
+    Args:
+        axlim (Tuple[float, float]): The (min, max) values for axis limits
+        reference_axis (matplotlib.axes.Axes): The reference axis to set limits on
+    """
+    reference_axis.set_xlim(axlim)
+    reference_axis.set_ylim(axlim)
 
 
 def _set_up_gridspec(n_rdms_x, n_rdms_y,

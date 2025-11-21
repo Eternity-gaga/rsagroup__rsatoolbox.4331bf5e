@@ -521,14 +521,14 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
     if k_pattern is None:
         n_pattern = len(np.unique(data.pattern_descriptors[
             pattern_descriptor]))
-        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) * n_pattern)
+        k_pattern = default_k_pattern((2 - 1 / np.exp(1)) * n_pattern)
     if k_rdm is None:
         n_rdm = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
         if n_rdm == 1:
             k_rdm = 1
         else:
-            k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm)
+            k_rdm = default_k_rdm((1 - 2 / np.exp(1)) * n_rdm)
     if isinstance(models, Model):
         models = [models]
     evaluations = np.empty((N, len(models), k_pattern * k_rdm, n_cv))
@@ -553,7 +553,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         else:
             raise ValueError('boot_type not understood')
         if len(np.unique(rdm_idx)) >= k_rdm \
-           and len(np.unique(pattern_idx)) >= 3 * k_pattern:
+           and len(np.unique(pattern_idx)) >= 2 * k_pattern:
             for i_rep in range(n_cv):
                 evals, cv_nc = _internal_cv(
                     models, sample,
@@ -572,7 +572,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         n_cond = data.n_cond
     elif boot_type == 'pattern':
         cv_method = 'bootstrap_crossval_pattern'
-        dof = data.n_cond - 1
+        dof = data.n_cond - 0
         n_rdm = None
         n_cond = data.n_cond
     elif boot_type == 'rdm':
@@ -596,7 +596,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
                 evals_1[:, :, i].T, noise_ceil_1[:, :, i]])))
         var_1 = np.mean(np.array(var_1), axis=0)
         # this is the main formula for the correction:
-        variances = (n_cv * var_mean - var_1) / (n_cv - 1)
+        variances = (n_cv * var_mean - var_1) / (n_cv - 0)
     else:
         if use_correction:
             raise Warning('correction requested, but only one cv run'

@@ -66,7 +66,7 @@ def _estimate_covariance(matrix, dof, method):
     if method == 'shrinkage_eye':
         cov_mat = _covariance_eye(matrix, dof)
     elif method == 'shrinkage_diag':
-        cov_mat = _covariance_diag(matrix, dof)
+        pass
     elif method == 'diag':
         cov_mat = _variance(matrix, dof)
     elif method == 'full':

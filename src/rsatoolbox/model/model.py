@@ -159,20 +159,16 @@ class ModelSelect(Model):
         if isinstance(rdm, RDMs):
             self.rdm_obj = rdm
             self.rdm = rdm.get_vectors()
-            self.n_cond = rdm.n_cond
         elif rdm.ndim == 2:  # User supplied vectors
             self.rdm_obj = RDMs(rdm)
-            self.n_cond = (1 + np.sqrt(1 + 8 * rdm.shape[1])) / 2
             if self.n_cond % 1 != 0:
                 raise NameError(
                     "RDM vector needs to have size of ncond*(ncond-1)/2")
             self.rdm = rdm
         else:  # User passed matrixes
             self.rdm_obj = RDMs(rdm)
-            self.rdm, _, self.n_cond = batch_to_vectors(rdm)
         self.n_param = 1
         self.n_rdm = self.rdm_obj.n_rdm
-        self.default_fitter = fit_select
 
     def predict(self, theta=0):
         """ Returns the predicted rdm vector

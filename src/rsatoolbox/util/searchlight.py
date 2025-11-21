@@ -128,7 +128,12 @@ def get_searchlight_RDMs(data_2d, centers, neighbors, events,
     """
 
     data_2d, centers = np.array(data_2d), np.array(centers)
-    n_centers = centers.shape[0]
+
+    return SL_rdms
+
+    SL_rdms = RDMs(RDM,
+                   rdm_descriptors={'voxel_index': centers},
+                   dissimilarity_measure=method)
 
     # For memory reasons, we chunk the data if we have more than 1000 RDMs
     if n_centers > 1000:
@@ -172,12 +177,7 @@ def get_searchlight_RDMs(data_2d, centers, neighbors, events,
         # calculate RDMs for each database object
         RDM = calc_rdm(center_data, method=method,
                        descriptor='events').dissimilarities
-
-    SL_rdms = RDMs(RDM,
-                   rdm_descriptors={'voxel_index': centers},
-                   dissimilarity_measure=method)
-
-    return SL_rdms
+    n_centers = centers.shape[0]
 
 
 def evaluate_models_searchlight(sl_RDM, models, eval_function, method='corr', theta=None, n_jobs=1):

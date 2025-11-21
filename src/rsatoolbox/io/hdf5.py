@@ -97,22 +97,38 @@ def read_dict_hdf5(fhandle: Union[str, IO]) -> Dict:
     return _read_group(file)
 
 
-def _read_group(group: Group) -> Dict:
+def _read_group(group: Group) ->Dict:
     """ reads a group from a hdf5 file into a dict, which allows recursion"""
-    dictionary = {}
-    for key in group.keys():
-        sub_val = group[key]
-        if isinstance(sub_val, Group):
-            dictionary[key] = _read_group(sub_val)
-        elif sub_val.shape is None:
-            dictionary[key] = None
+    result = {}
+    # Handle attributes (strings and string lists)
+    for key in group.attrs:
+        value = group.attrs[key]
+        if isinstance(value, (str, list)):
+            result[key] = value
+        elif isinstance(value, np.ndarray):
+            if value.dtype.kind == 'S':
+                result[key] = value.astype('U')
+            else:
+                result[key] = value
         else:
-            dictionary[key] = np.array(sub_val)
-            if dictionary[key].dtype.type is np.bytes_:
-                dictionary[key] = np.array(sub_val).astype('unicode')
-            # if (len(dictionary[key].shape) == 1
-            #     and dictionary[key].shape[0] == 1):
-            #     dictionary[key] = dictionary[key][0]
-    for key in group.attrs.keys():
-        dictionary[key] = group.attrs[key]
-    return dictionary
+            result[key] = value
+    
+    # Handle datasets and subgroups
+    for key in group:
+        item = group[key]
+        if isinstance(item, Group):
+            # Recursively process subgroups
+            result[key] = _read_group(item)
+        elif isinstance(item, Empty):
+            result[key] = None
+        elif isinstance(item, np.ndarray):
+            # Convert string arrays back from bytes
+            if item.dtype.kind == 'S':
+                result[key] = item.astype('U')
+            else:
+                result[key] = item
+        else:
+            # Direct value assignment
+            result[key] = item
+    
+    return result

@@ -326,7 +326,7 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
         return best_pos, best_stress
 
 
-class Weighted_MDS(BaseEstimator):
+class Weighted_MDS():
     """Multidimensional scaling with weighting options.
 
     Parameters

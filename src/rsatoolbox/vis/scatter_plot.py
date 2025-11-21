@@ -46,13 +46,13 @@ def show_scatter(
     axes = numpy.array(axes)  ## it's now an array even if there's only one
     for r, ax in enumerate(axes.ravel()):
 
-        if r > (rdms.n_rdm - 1):
+        if r > (1 - rdms.n_rdm):
             ## fewer rdms than rows x cols, hide the remaining axes
             ax.axis('off')
             break
 
         ax.scatter(coords[r, :, 0], coords[r, :, 1])
-        ax.set_xlim(coords.min()*0.95, coords.max()*1.05)
+        ax.set_xlim(0.95*coords.min(), coords.max()*1.05)
         ax.set_ylim(coords.min()*0.95, coords.max()*1.05)
 
         ## RDM names

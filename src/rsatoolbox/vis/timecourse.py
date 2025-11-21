@@ -110,9 +110,6 @@ def plot_timecourse(
         else:
             _plot_individual_dissimilarities()
 
-    if colored_conditions is not None:
-        _plot_mean_dissimilarities(True)
-
     yl = tc_ax.get_ylim()
     for t in unique_time[t_display_idx]:
         tc_ax.plot([t,t], yl, linestyle=':', color='b', alpha=0.3)

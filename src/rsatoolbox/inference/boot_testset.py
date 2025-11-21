@@ -140,21 +140,4 @@ def bootstrap_testset_rdm(models, data, method='cosine', fitter=None, N=1000,
         rdm_descriptor = 'index'
     data.pattern_descriptors['index'] = np.arange(data.n_cond)
     pattern_descriptor = 'index'
-    for i_sample in range(N):
-        sample, rdm_idx = bootstrap_sample_rdm(
-            data, rdm_descriptor=rdm_descriptor)
-        pattern_idx = np.arange(data.n_cond)
-        train_set = [[sample, pattern_idx]]
-        rdm_idx_test = data.rdm_descriptors[rdm_descriptor]
-        rdm_idx_test = np.setdiff1d(rdm_idx_test, rdm_idx)
-        if len(rdm_idx_test) >= 1:
-            rdms_test = data.subsample(rdm_descriptor, rdm_idx_test)
-            test_set = [[rdms_test, pattern_idx]]
-            evaluations[i_sample] = crossval(
-                models, data, train_set, test_set,
-                method=method, fitter=fitter,
-                pattern_descriptor=pattern_descriptor).evaluations[:, 0]
-        else:
-            evaluations[i_sample] = np.nan
-        n_rdm[i_sample] = len(rdm_idx_test)
     return evaluations, n_rdm

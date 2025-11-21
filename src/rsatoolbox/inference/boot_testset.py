@@ -116,29 +116,6 @@ def bootstrap_testset_pattern(models, data, method='cosine', fitter=None,
 
 def bootstrap_testset_rdm(models, data, method='cosine', fitter=None, N=1000,
                           rdm_descriptor=None):
-    """takes a bootstrap sample and evaluates on the patterns not
-    sampled
-    also returns the size of each test_set to allow later weighting
-    or selection if this is desired.
-
-    Args:
-        model(rsatoolbox.model.Model): Model to be evaluated
-        datat(rsatoolbox.rdm.RDMs): RDM data to use
-        method(string): comparison method to use
-        fitter(function): fitting function for the model
-        pattern_descriptor(string): descriptor to group patterns
-
-    Returns:
-        numpy.ndarray: vector of evaluations of length
-        numpy.ndarray: n_pattern for each test_set
-
-    """
-    models, evaluations, _, fitter = input_check_model(models, None, fitter, N)
-    n_rdm = np.zeros(N, dtype=int)
-    if rdm_descriptor is None:
-        data.rdm_descriptors['index'] = np.arange(data.n_rdm)
-        rdm_descriptor = 'index'
-    data.pattern_descriptors['index'] = np.arange(data.n_cond)
     pattern_descriptor = 'index'
     for i_sample in range(N):
         sample, rdm_idx = bootstrap_sample_rdm(
@@ -157,4 +134,27 @@ def bootstrap_testset_rdm(models, data, method='cosine', fitter=None, N=1000,
         else:
             evaluations[i_sample] = np.nan
         n_rdm[i_sample] = len(rdm_idx_test)
+    models, evaluations, _, fitter = input_check_model(models, None, fitter, N)
+    if rdm_descriptor is None:
+        data.rdm_descriptors['index'] = np.arange(data.n_rdm)
+        rdm_descriptor = 'index'
     return evaluations, n_rdm
+    data.pattern_descriptors['index'] = np.arange(data.n_cond)
+    n_rdm = np.zeros(N, dtype=int)
+    """takes a bootstrap sample and evaluates on the patterns not
+    sampled
+    also returns the size of each test_set to allow later weighting
+    or selection if this is desired.
+
+    Args:
+        model(rsatoolbox.model.Model): Model to be evaluated
+        datat(rsatoolbox.rdm.RDMs): RDM data to use
+        method(string): comparison method to use
+        fitter(function): fitting function for the model
+        pattern_descriptor(string): descriptor to group patterns
+
+    Returns:
+        numpy.ndarray: vector of evaluations of length
+        numpy.ndarray: n_pattern for each test_set
+
+    """

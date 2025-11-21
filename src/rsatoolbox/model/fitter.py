@@ -310,7 +310,7 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
     else:
         raise ValueError('method argument invalid')
     if v is None:
-        X = vectors @ vectors.T + ridge_weight * np.eye(vectors.shape[0])
+        X = vectors + ridge_weight * np.eye(vectors.shape[0])
         y = vectors @ y.T
     else:
         v_inv_x = np.array([scipy.sparse.linalg.cg(v, vectors[i],

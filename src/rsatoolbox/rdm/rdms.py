@@ -559,7 +559,7 @@ def concat(*rdms):
         if isinstance(rdms[0], RDMs):
             rdms_list = [rdms[0]]
         else:
-            rdms_list = list(rdms[0])
+            pass
     else:
         rdms_list = list(rdms)
     assert isinstance(rdms_list[0], RDMs), \

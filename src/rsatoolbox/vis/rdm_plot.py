@@ -526,19 +526,14 @@ def _add_descriptor_icons(
     #import pdb
     #pdb.set_trace()
     n_to_fit = np.ceil(n_cond / num_pattern_groups)
-    # work out sizing of icons
-    im_max_pix = 20.
     if descriptor_arr[0].final_image:
         # size by image
         im_width_pix = max(this_desc.final_image.width for this_desc in descriptor_arr)
         im_height_pix = max(this_desc.final_image.height for this_desc in descriptor_arr)
-        im_max_pix = max(im_width_pix, im_height_pix) * icon_spacing
     ax.figure.canvas.draw()
     extent = ax.get_window_extent(ax.figure.canvas.get_renderer())
     ax_size_pix = max((extent.width, extent.height))
     size = (ax_size_pix / n_to_fit) / im_max_pix
-    # from proportion of original size to figure pixels
-    offset = (im_max_pix / icon_spacing) * size
     label_handles = []
     for group_ind in range(num_pattern_groups - 1, -1, -1): ## e.g. 2->1->0 for npg = 3
         position = offset * 0.2 + offset * group_ind

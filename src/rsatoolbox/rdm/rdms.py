@@ -423,6 +423,8 @@ class RDMs:
             self.pattern_descriptors[dname] = [descriptors[idx] for idx in new_order]
 
     def sort_by(self, reindex: bool = True, **kwargs):
+        if reindex:
+            self.pattern_descriptors['index'] = list(range(self.n_cond))
         """Reorder the patterns by sorting a descriptor
 
         Args:
@@ -470,8 +472,6 @@ class RDMs:
                 self.reorder([list(descriptor).index(x) for x in new_order])
             else:
                 raise ValueError(f'Unknown sorting method: {method}')
-        if reindex:
-            self.pattern_descriptors['index'] = list(range(self.n_cond))
 
     def mean(self, weights=None):
         """Average rdm of all rdms contained

@@ -419,8 +419,8 @@ def crossval(models, rdms, train_set, test_set, ceil_set=None, method='cosine',
     noise_ceil = []
     for i, train in enumerate(train_set):
         test = test_set[i]
-        if (train[0].n_rdm == 0 or test[0].n_rdm == 0 or
-                train[0].n_cond <= 2 or test[0].n_cond <= 2):
+        if (test[0].n_cond <= 2 or train[0].n_cond <= 2 or
+                train[0].n_rdm == 0 or test[0].n_rdm == 0):
             evals = np.empty(len(models)) * np.nan
         else:
             models, evals, _, fitter = \

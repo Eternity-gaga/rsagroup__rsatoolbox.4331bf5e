@@ -53,20 +53,6 @@ class Dataset(DatasetBase):
             desc_eq(self.channel_descriptors, other.channel_descriptors),
         ])
 
-    def copy(self) -> Dataset:
-        """Return a copy of this object, with all properties
-        equal to the original's
-
-        Returns:
-            Dataset: Value copy
-        """
-        return Dataset(
-            measurements=self.measurements.copy(),
-            descriptors=deepcopy(self.descriptors),
-            obs_descriptors=deepcopy(self.obs_descriptors),
-            channel_descriptors=deepcopy(self.channel_descriptors)
-        )
-
     def split_obs(self, by):
         """ Returns a list Datasets splited by obs
 
@@ -85,33 +71,6 @@ class Dataset(DatasetBase):
             obs_descriptors = subset_descriptor(
                 self.obs_descriptors, selection)
             channel_descriptors = self.channel_descriptors
-            dataset = Dataset(measurements=measurements,
-                              descriptors=descriptors,
-                              obs_descriptors=obs_descriptors,
-                              channel_descriptors=channel_descriptors,
-                              check_dims=False)
-            dataset_list.append(dataset)
-        return dataset_list
-
-    def split_channel(self, by):
-        """ Returns a list Datasets splited by channels
-
-        Args:
-            by(String): the descriptor by which the split is done
-
-        Returns:
-            list of Datasets,  split by the selected channel_descriptor
-        """
-        unique_values, inverse = get_unique_inverse(self.channel_descriptors[by])
-        dataset_list = []
-        for i_v, v in enumerate(unique_values):
-            selection = np.where(inverse == i_v)[0]
-            measurements = self.measurements[:, selection]
-            descriptors = self.descriptors.copy()
-            descriptors[by] = v
-            obs_descriptors = self.obs_descriptors
-            channel_descriptors = subset_descriptor(
-                self.channel_descriptors, selection)
             dataset = Dataset(measurements=measurements,
                               descriptors=descriptors,
                               obs_descriptors=obs_descriptors,
@@ -185,10 +144,6 @@ class Dataset(DatasetBase):
         self.measurements = self.measurements[order]
         self.obs_descriptors = subset_descriptor(self.obs_descriptors, order)
 
-    def get_measurements(self):
-        "Getter function for measurements"
-        return self.measurements.copy()
-
     def get_measurements_tensor(self, by):
         """ Returns a tensor version of the measurements array, split by an
         observation descriptor. This procedure will keep the order of
@@ -249,44 +204,6 @@ class Dataset(DatasetBase):
         even_split = merge_datasets(even_list)
         return odd_split, even_split
 
-    def nested_odd_even_split(self, l1_obs_desc, l2_obs_desc):
-        """
-        Nested version of odd_even_split, where dataset is first partitioned
-        according to the l1_obs_desc and each partition is again partitioned
-        according to the l2_obs_desc (after which the actual oe-split occurs).
-
-        Useful for balancing, especially if the order of your measurements is
-        inconsistent, or if the two descriptors are not orthogonalized. It's
-        advised to apply .sort_by(l2_obs_desc) to the output of this function.
-
-        Args:
-            l1_obs_desc (str):
-                Observation descriptor, basis for level 1 partitioning
-                (must contained in keys of dataset.obs_descriptors)
-
-        Returns:
-            odd_split (Dataset):
-                subset of the Dataset with odd list-indices after partitioning
-                according to obs_desc
-            even_split (Dataset):
-                subset of the Dataset with even list-indices after partitioning
-                according to obs_desc
-
-        """
-        assert l1_obs_desc and l2_obs_desc in self.obs_descriptors.keys(), \
-            "observation descriptors must be contained in keys " \
-            + "of dataset.obs_descriptors"
-        ds_part = self.split_obs(l1_obs_desc)
-        odd_list = []
-        even_list = []
-        for partition in ds_part:
-            odd_split, even_split = partition.odd_even_split(l2_obs_desc)
-            odd_list.append(odd_split)
-            even_list.append(even_split)
-        odd_split = merge_datasets(odd_list)
-        even_split = merge_datasets(even_list)
-        return odd_split, even_split
-
     @staticmethod
     def from_df(df: DataFrame,
                 channels: Optional[List] = None,
@@ -327,31 +244,6 @@ class Dataset(DatasetBase):
             obs_descriptors=obs_descriptors,
             channel_descriptors={channel_descriptor: channels}
         )
-
-    def to_df(self, channel_descriptor: Optional[str] = None) -> DataFrame:
-        """returns a Pandas DataFrame representing this Dataset
-
-        Channels, observation descriptors and Dataset descriptors make up the
-        columns. Rows represent observations.
-
-        Note that channel descriptors beyond the one used for the column names
-        will not be represented.
-
-        Args:
-            channel_descriptor: Which channel descriptor to use to
-                label the data columns in the Dataframe. Defaults to the
-                first channel descriptor.
-
-        Returns:
-            DataFrame: A pandas DataFrame representing the Dataset
-        """
-        desc = channel_descriptor or list(self.channel_descriptors.keys())[0]
-        ch_names = self.channel_descriptors[desc]
-        df = DataFrame(self.measurements, columns=ch_names)
-        all_descriptors = {**self.obs_descriptors, **self.descriptors}
-        for dname, dval in all_descriptors.items():
-            df[dname] = dval
-        return df
 
 
 class TemporalDataset(Dataset):

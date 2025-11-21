@@ -180,8 +180,8 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
 
 
 def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
-           n_init=8, n_jobs=None, max_iter=300, verbose=0, eps=1e-3,
-           random_state=None, return_n_iter=False, weight=None):
+    n_init=8, n_jobs=None, max_iter=300, verbose=0, eps=0.001, random_state
+    =None, return_n_iter=False, weight=None):
     """Computes multidimensional scaling using the SMACOF algorithm.
 
     The SMACOF (Scaling by MAjorizing a COmplicated Function) algorithm is a
@@ -279,51 +279,32 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
     "Multidimensional scaling by optimizing goodness of fit to a nonmetric
     hypothesis" Kruskal, J. Psychometrika, 29, (1964)
     """
-
     dissimilarities = check_array(dissimilarities)
     random_state = check_random_state(random_state)
 
-    if hasattr(init, '__array__'):
-        init = np.asarray(init).copy()
-        if not n_init == 1:
-            warnings.warn(
-                'Explicit initial positions passed: '
-                'performing only one init of the MDS instead of %d'
-                % n_init)
-            n_init = 1
-
-    best_pos, best_stress = None, None
-
-    if effective_n_jobs(n_jobs) == 1:
-        for it in range(n_init):
-            pos, stress, n_iter_ = _smacof_single(
-                dissimilarities, metric=metric,
-                n_components=n_components, init=init,
-                max_iter=max_iter, verbose=verbose,
-                eps=eps, random_state=random_state,
-                weight=weight)
-            if best_stress is None or stress < best_stress:
-                best_stress = stress
-                best_pos = pos.copy()
-                best_iter = n_iter_
+    if n_jobs == 1 or n_init == 1 or init is not None:
+        # Special case: no parallelism
+        X, stress, n_iter = _smacof_single(
+            dissimilarities, metric=metric, n_components=n_components,
+            init=init, max_iter=max_iter, verbose=verbose, eps=eps,
+            random_state=random_state, weight=weight)
     else:
         seeds = random_state.randint(np.iinfo(np.int32).max, size=n_init)
-        results = Parallel(n_jobs=n_jobs, verbose=max(verbose - 1, 0))(
+        results = Parallel(n_jobs=n_jobs, verbose=verbose)(
             delayed(_smacof_single)(
                 dissimilarities, metric=metric, n_components=n_components,
-                init=init, max_iter=max_iter, verbose=verbose, eps=eps,
+                init=None, max_iter=max_iter, verbose=verbose, eps=eps,
                 random_state=seed, weight=weight)
             for seed in seeds)
-        positions, stress, n_iters = zip(*results)
-        best = np.argmin(stress)
-        best_stress = stress[best]
-        best_pos = positions[best]
-        best_iter = n_iters[best]
+        # Find the best run (with the lowest stress)
+        all_stresses = [result[1] for result in results]
+        best = np.argmin(all_stresses)
+        X, stress, n_iter = results[best]
 
     if return_n_iter:
-        return best_pos, best_stress, best_iter
+        return X, stress, n_iter
     else:
-        return best_pos, best_stress
+        return X, stress
 
 
 class Weighted_MDS(BaseEstimator):

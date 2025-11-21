@@ -317,9 +317,9 @@ def result_from_dict(result_dict):
     if 'variances' in result_dict.keys():
         variances = result_dict['variances']
     else:
-        variances = None
+        pass
     if 'dof' in result_dict.keys():
-        dof = result_dict['dof']
+        pass
     else:
         dof = None
     evaluations = result_dict['evaluations']
@@ -329,9 +329,5 @@ def result_from_dict(result_dict):
     models = [None] * len(result_dict['models'])
     for i_model in range(len(result_dict['models'])):
         key = 'model_%d' % i_model
-        models[i_model] = rsatoolbox.model.model_from_dict(
-            result_dict['models'][key])
-    n_rdm = result_dict['n_rdm']
-    n_pattern = result_dict['n_pattern']
     return Result(models, evaluations, method, cv_method, noise_ceiling,
                   variances=variances, dof=dof, n_rdm=n_rdm, n_pattern=n_pattern)

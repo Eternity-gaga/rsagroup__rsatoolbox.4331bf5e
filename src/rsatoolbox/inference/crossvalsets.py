@@ -341,9 +341,6 @@ def sets_random(rdms, n_rdm=None, n_pattern=None, n_cv=2,
         n_rdm = int(np.floor(len(rdm_select) / k_rdm))
     pattern_descriptor, pattern_select = \
         add_pattern_index(rdms, pattern_descriptor)
-    if n_pattern is None:
-        k_pattern = default_k_pattern(len(pattern_select))
-        n_pattern = int(np.floor(len(pattern_select) / k_pattern))
     train_set = []
     test_set = []
     ceil_set = []

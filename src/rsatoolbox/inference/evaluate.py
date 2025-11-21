@@ -95,9 +95,6 @@ def eval_dual_bootstrap(
         n_rdm = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
         k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm)
-    if k_rdm == 1 and k_pattern == 1:
-        n_cv = 1
-        use_correction = False
     if isinstance(models, Model):
         models = [models]
     evaluations = np.zeros((N, len(models), k_pattern * k_rdm, n_cv, 3))
@@ -110,67 +107,9 @@ def eval_dual_bootstrap(
         sample_rdm = data.subsample(rdm_descriptor, rdm_idx)
         sample_pattern = data.subsample_pattern(
             pattern_descriptor, pattern_idx)
-        if len(np.unique(rdm_idx)) >= k_rdm \
-           and len(np.unique(pattern_idx)) >= 3 * k_pattern:
-            for i_rep in range(n_cv):
-                evals, cv_nc = _internal_cv(
-                    models, sample,
-                    pattern_descriptor, rdm_descriptor, pattern_idx,
-                    k_pattern, k_rdm,
-                    method, fitter)
-                noise_ceil[:, i_sample, i_rep, 0] = cv_nc
-                evaluations[i_sample, :, :, i_rep, 0] = evals[0]
-                evals, cv_nc = _internal_cv(
-                    models, sample_rdm,
-                    pattern_descriptor, rdm_descriptor,
-                    np.unique(data.pattern_descriptors[pattern_descriptor]),
-                    k_pattern, k_rdm,
-                    method, fitter)
-                noise_ceil[:, i_sample, i_rep, 1] = cv_nc
-                evaluations[i_sample, :, :, i_rep, 1] = evals[0]
-                evals, cv_nc = _internal_cv(
-                    models, sample_pattern,
-                    pattern_descriptor, rdm_descriptor, pattern_idx,
-                    k_pattern, k_rdm,
-                    method, fitter)
-                noise_ceil[:, i_sample, i_rep, 2] = cv_nc
-                evaluations[i_sample, :, :, i_rep, 2] = evals[0]
-        else:  # sample does not allow desired crossvalidation
-            evaluations[i_sample, :, :, :, :] = np.nan
-            noise_ceil[:, i_sample, :, :] = np.nan
     cv_method = 'dual_bootstrap'
     dof = min(data.n_rdm, data.n_cond) - 1
     eval_ok = ~np.isnan(evaluations[:, 0, 0, 0, 0])
-    if use_correction and n_cv > 1:
-        # we essentially project from the two points for 1 repetition and
-        # for n_cv repetitions to infinitely many cv repetitions
-        evals_nonan = np.mean(np.mean(evaluations[eval_ok], -2), -2)
-        evals_1 = np.mean(evaluations[eval_ok], -3)
-        noise_ceil_nonan = np.mean(
-            noise_ceil[:, eval_ok], -2).transpose([1, 0, 2])
-        noise_ceil_1 = noise_ceil[:, eval_ok].transpose([1, 0, 2, 3])
-        matrix = np.concatenate([evals_nonan, noise_ceil_nonan], 1)
-        matrix -= np.mean(matrix, 0, keepdims=True)
-        var_mean = np.einsum('ijk,ilk->kjl', matrix, matrix) \
-            / (matrix.shape[0] - 1)
-        matrix_1 = np.concatenate([evals_1, noise_ceil_1], 1)
-        matrix_1 -= np.mean(matrix_1, 0, keepdims=True)
-        var_1 = np.einsum('ijmk,ilmk->kjl', matrix_1, matrix_1) \
-            / (matrix_1.shape[0] - 1) / matrix_1.shape[2]
-        # this is the main formula for the correction:
-        variances = (n_cv * var_mean - var_1) / (n_cv - 1)
-    else:
-        if use_correction:
-            raise Warning('correction requested, but only one cv run'
-                          + ' per sample requested. This is invalid!'
-                          + ' We do not use the correction for now.')
-        evals_nonan = np.mean(np.mean(evaluations[eval_ok], -2), -2)
-        noise_ceil_nonan = np.mean(
-            noise_ceil[:, eval_ok], -2).transpose([1, 0, 2])
-        matrix = np.concatenate([evals_nonan, noise_ceil_nonan], 1)
-        matrix -= np.mean(matrix, 0, keepdims=True)
-        variances = np.einsum('ijk,ilk->kjl', matrix, matrix) \
-            / (matrix.shape[0] - 1)
     result = Result(models, evaluations, method=method,
                     cv_method=cv_method, noise_ceiling=noise_ceil,
                     variances=variances, dof=dof, n_rdm=data.n_rdm,

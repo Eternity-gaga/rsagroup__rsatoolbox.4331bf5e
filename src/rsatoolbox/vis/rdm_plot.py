@@ -589,6 +589,34 @@ class MultiRdmPlot:
     ax: Optional[NDArray]
     handles: Optional[Dict[int, Dict[str, Any]]]
 
+    def interpret_rdm_arg(self, val: Optional[ArrayOrRdmDescriptor], rdms: RDMs) -> NDArray:
+        """Resolve argument that can be an rdm descriptor key/value pair or a utv
+        """
+        if val is None:
+            n_pairs = rdms.dissimilarities.shape[1]
+            return np.zeros(n_pairs)
+        if isinstance(val, np.ndarray):
+            return val
+        else:
+            return rdms.subset(*val).dissimilarities[0, :]
+
+    @classmethod
+    def init_nan_mask(
+            cls,
+            nanmask: NDArray | str | None,
+            rdms: RDMs,
+        ) -> NDArray:
+        """Interpret user's choice of nanmask
+        """
+        if nanmask is None:
+            nanmask = np.zeros((rdms.n_cond, rdms.n_cond), dtype=bool)
+        elif isinstance(nanmask, str):
+            if nanmask == "diagonal":
+                nanmask = np.eye(rdms.n_cond, dtype=bool)
+            else:
+                raise ValueError("Invalid nanmask value")
+        return nanmask
+
     @classmethod
     def from_show_rdm_args(
         cls,
@@ -665,51 +693,6 @@ class MultiRdmPlot:
         conf.contour_mask = _mask_from_vector(conf.contour, conf.contour_symmetry)
         return conf
 
-    def interpret_rdm_arg(self, val: Optional[ArrayOrRdmDescriptor], rdms: RDMs) -> NDArray:
-        """Resolve argument that can be an rdm descriptor key/value pair or a utv
-        """
-        if val is None:
-            n_pairs = rdms.dissimilarities.shape[1]
-            return np.zeros(n_pairs)
-        if isinstance(val, np.ndarray):
-            return val
-        else:
-            return rdms.subset(*val).dissimilarities[0, :]
-
-    @classmethod
-    def determine_rows_cols_panels(
-            cls,
-            n_row: Optional[int],
-            n_column: Optional[int],
-            n_panel: int
-        ) -> Tuple[int, int]:
-        """Choose the number of rows and columns of panels
-        """
-        if (n_column is None) and (n_row is None):
-            n_column = ceil(np.sqrt(n_panel))
-        if n_row is None:
-            n_row = ceil(n_panel / n_column)
-        if n_column is None:
-            n_column = ceil(n_panel / n_row)
-        return n_row, n_column
-
-    @classmethod
-    def init_nan_mask(
-            cls,
-            nanmask: NDArray | str | None,
-            rdms: RDMs,
-        ) -> NDArray:
-        """Interpret user's choice of nanmask
-        """
-        if nanmask is None:
-            nanmask = np.zeros((rdms.n_cond, rdms.n_cond), dtype=bool)
-        elif isinstance(nanmask, str):
-            if nanmask == "diagonal":
-                nanmask = np.eye(rdms.n_cond, dtype=bool)
-            else:
-                raise ValueError("Invalid nanmask value")
-        return nanmask
-
     @classmethod
     def calc_figsize(cls, n_column: int, n_row: int) -> Tuple[float, float]:
         """"
@@ -750,6 +733,12 @@ class MultiRdmPlot:
             conf.title = self.rdm_descriptor
         return conf
 
+    def addContour(self, mask: ArrayOrRdmDescriptor, color: str, triangles: Symmetry):
+        self.contour = self.interpret_rdm_arg(mask, self.rdms)
+        self.contour_color = color
+        self.contour_symmetry = triangles
+        self.contour_mask = _mask_from_vector(self.contour, triangles)
+
     def __init__(self, rdms: RDMs):
         self.rdms = rdms
         self.pattern_descriptor = None
@@ -781,11 +770,22 @@ class MultiRdmPlot:
         self.overlay_symmetry = triangles
         self.overlay_mask = _mask_from_vector(self.overlay, triangles)
 
-    def addContour(self, mask: ArrayOrRdmDescriptor, color: str, triangles: Symmetry):
-        self.contour = self.interpret_rdm_arg(mask, self.rdms)
-        self.contour_color = color
-        self.contour_symmetry = triangles
-        self.contour_mask = _mask_from_vector(self.contour, triangles)
+    @classmethod
+    def determine_rows_cols_panels(
+            cls,
+            n_row: Optional[int],
+            n_column: Optional[int],
+            n_panel: int
+        ) -> Tuple[int, int]:
+        """Choose the number of rows and columns of panels
+        """
+        if (n_column is None) and (n_row is None):
+            n_column = ceil(np.sqrt(n_panel))
+        if n_row is None:
+            n_row = ceil(n_panel / n_column)
+        if n_column is None:
+            n_column = ceil(n_panel / n_row)
+        return n_row, n_column
 
     def plot(self):
         self.fig, self.ax, self.handles = _plot_multi_rdm(self)

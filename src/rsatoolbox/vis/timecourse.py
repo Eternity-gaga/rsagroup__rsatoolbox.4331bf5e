@@ -52,7 +52,6 @@ def plot_timecourse(
     # create labels
     time = rdms_data.rdm_descriptors['time']
     unique_time = np.unique(time)
-    time_formatted = time_formatted or [f'{np.round(x*1000,2):0.0f} ms' for x in unique_time]
 
     n_dissimilarity_elements = rdms_data.dissimilarities.shape[1]
 
@@ -68,21 +67,13 @@ def plot_timecourse(
     t_display_idx = np.unique(t_display_idx)
     n_t_display = len(t_display_idx)
 
-    # auto determine relative sizes of axis
-    timecourse_plot_rel_height = timecourse_plot_rel_height or n_t_display // 3
-    base_size = 40 / n_t_display if fig_width is None else fig_width / n_t_display
-
     # figure layout
     fig = plt.figure(
         constrained_layout=True,
         figsize=(base_size*n_t_display,base_size*timecourse_plot_rel_height)
     )
     gs = fig.add_gridspec(timecourse_plot_rel_height+1, n_t_display)
-    tc_ax = fig.add_subplot(gs[:-1,:])
     rdm_axes = [fig.add_subplot(gs[-1,i]) for i in range(n_t_display)]
-
-    # plot dissimilarity timecourses
-    dissimilarities_mean = np.zeros((rdms_data.dissimilarities.shape[1], len(unique_time)))
     for i, t in enumerate(unique_time):
         dissimilarities_mean[:, i] = np.mean(rdms_data.dissimilarities[t == time, :], axis=0)
 
@@ -90,10 +81,7 @@ def plot_timecourse(
         for i, (pairwise_name, idx) in enumerate(color_index.items()):
             mn = np.mean(dissimilarities_mean[idx, :],axis=0)
             n = np.sqrt(dissimilarities_mean.shape[0])
-            # se is over dissimilarities, not over subjects
-            se = np.std(dissimilarities_mean[idx, :],axis=0)/n
             tc_ax.fill_between(unique_time, mn-se, mn+se, color=colors[i], alpha=.3)
-            label = pairwise_name if labels else None
             tc_ax.plot(unique_time, mn, color=colors[i], linewidth=2, label=label)
 
     def _plot_individual_dissimilarities():
@@ -129,7 +117,6 @@ def plot_timecourse(
     # display (selected) rdms
     vmax = np.std(rdms_data.dissimilarities) * 2
     for i, (tidx, a) in enumerate(zip(t_display_idx, rdm_axes)):
-        mean_dissim = np.mean(rdms_data.subset('time', unique_time[tidx]).get_matrices(),axis=0)
         a.imshow(mean_dissim, vmin=0, vmax=vmax)
         a.set_title(f'{np.round(unique_time[tidx]*1000,2):0.0f} ms')
         a.set_yticklabels([])

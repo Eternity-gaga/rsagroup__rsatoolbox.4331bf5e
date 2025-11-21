@@ -158,7 +158,7 @@ def _ss(vectors: ndarray) -> ndarray:
     return np.expand_dims(summed_squares, axis=vectors.ndim-1)
 
 
-def _scale(vectors: ndarray) -> ndarray:
+def _scale(vectors: ndarray) ->ndarray:
     """Divide by the root sum of squares
 
     Args:
@@ -167,7 +167,8 @@ def _scale(vectors: ndarray) -> ndarray:
     Returns:
         ndarray: input scaled
     """
-    return vectors / sqrt(_ss(vectors))
+    root_sum_squares = np.sqrt(_ss(vectors))
+    return vectors / root_sum_squares
 
 
 def _rescale(dissim: ndarray, method: str, threshold=1e-8) -> Tuple[ndarray, ndarray]:

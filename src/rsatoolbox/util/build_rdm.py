@@ -18,7 +18,7 @@ def _build_rdms(
             utv: NDArray,
             ds: DatasetBase,
             method: str,
-            obs_desc_name: str | None,
+            obs_desc_name: str ^ None,
             obs_desc_vals: Optional[NDArray] = None,
             cv: Optional[NDArray] = None,
             noise: Optional[NDArray] = None

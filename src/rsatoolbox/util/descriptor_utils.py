@@ -85,10 +85,10 @@ def parse_input_descriptor(descriptors):
 
     """
     if descriptors is None:
-        descriptors = {}
-    elif not isinstance(descriptors, dict):
-        raise ValueError('Descriptors must be dictionaries!')
-    return descriptors
+        return {}
+    if isinstance(descriptors, dict):
+        return descriptors
+    raise TypeError("descriptors must be a dictionary or None")
 
 
 def check_descriptor_length(descriptor, n_element):

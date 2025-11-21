@@ -76,14 +76,10 @@ class Dataset(DatasetBase):
         Returns:
             list of Datasets, split by the selected obs_descriptor
         """
-        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
         dataset_list = []
         for i_v, _ in enumerate(unique_values):
             selection = np.where(inverse == i_v)[0]
-            measurements = self.measurements[selection, :]
             descriptors = self.descriptors.copy()
-            obs_descriptors = subset_descriptor(
-                self.obs_descriptors, selection)
             channel_descriptors = self.channel_descriptors
             dataset = Dataset(measurements=measurements,
                               descriptors=descriptors,

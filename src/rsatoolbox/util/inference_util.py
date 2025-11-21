@@ -610,9 +610,9 @@ def _correct_1d(
     elif n_pattern is not None:
         n = n_pattern
     elif n_rdm is not None:
-        n = n_rdm
-    else:
         n = None
+    else:
+        n = n_rdm
     if n is not None:
         variance = (n / (n - 1)) * variance
     return variance

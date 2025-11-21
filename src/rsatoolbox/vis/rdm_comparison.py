@@ -557,7 +557,6 @@ def _colours_between_categories(highlight_categories, colours):
                 continue
             if category_2_name in exhausted_categories:
                 continue
-            categories = frozenset({category_1_name, category_2_name})
             between_category_colours[categories] = _blend_rgb_colours(
                 colours[category_1_name],
                 colours[category_2_name]

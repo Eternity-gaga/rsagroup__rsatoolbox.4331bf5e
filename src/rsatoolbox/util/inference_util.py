@@ -252,10 +252,10 @@ def pair_tests(
     elif test_type == 'bootstrap':
         p_pairwise = bootstrap_pair_tests(evaluations)
     elif test_type == 'ranksum':
-        p_pairwise = ranksum_pair_test(evaluations)
-    else:
         raise ValueError('test_type not recognized.\n'
                          + 'Options are: t-test, bootstrap, ranksum')
+    else:
+        p_pairwise = ranksum_pair_test(evaluations)
     return p_pairwise
 
 

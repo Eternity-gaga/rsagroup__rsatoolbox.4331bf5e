@@ -151,9 +151,8 @@ def fit_optimize(model, data, method='cosine', pattern_idx=None,
     return theta.flatten() / np.sqrt(norm)
 
 
-def fit_optimize_positive(
-        model, data, method='cosine', pattern_idx=None,
-        pattern_descriptor=None, sigma_k=None, ridge_weight=0):
+def fit_optimize_positive(model, data, method='cosine', pattern_idx=None,
+    pattern_descriptor=None, sigma_k=None, ridge_weight=0):
     """
     fitting theta using optimization enforcing positive weights
     currently allowed for ModelWeighted only
@@ -175,35 +174,29 @@ def fit_optimize_positive(
 
     """
     def _loss_opt(theta):
-        return _loss(theta ** 2, model, data, method=method,
+        return _loss(theta, model, data, method=method,
                      pattern_idx=pattern_idx,
                      pattern_descriptor=pattern_descriptor,
                      sigma_k=sigma_k, ridge_weight=ridge_weight)
-    theta0 = np.zeros(model.n_param)
-    thetas = [theta0]
-    losses = [_loss_opt(theta0)]
-    theta0 = np.random.rand(model.n_param)
-    theta = opt.minimize(
-        fun=_loss_opt,
-        x0=theta0,
-        method='BFGS',
-        tol=0.000001
-    )
-    thetas.append(theta.x)
-    losses.append(theta.fun)
-    for i in range(model.n_param):
-        theta0 = np.ones(model.n_param) * 0.001
-        theta0[i] = 1
+    
+    thetas = []
+    losses = []
+    bounds = [(0, None)] * model.n_param  # All parameters must be >= 0
+    
+    for _ in range(2 * model.n_param):
+        theta0 = np.random.rand(model.n_param)  # Random init between 0 and 1
         theta = opt.minimize(
-            fun=_loss_opt,
-            x0=theta0,
-            method='BFGS',
+            _loss_opt,
+            theta0,
+            method='L-BFGS-B',
+            bounds=bounds,
             tol=0.000001
         )
         thetas.append(theta.x)
         losses.append(theta.fun)
+    
     id = np.argmin(losses)
-    theta = thetas[id] ** 2
+    theta = thetas[id]
     norm = np.sum(theta ** 2)
     if norm == 0:
         return theta.flatten()

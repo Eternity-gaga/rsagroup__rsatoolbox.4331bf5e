@@ -602,16 +602,16 @@ class MultiRdmPlot:
         gridlines: Optional[ArrayLike],
         num_pattern_groups: Optional[int],
         figsize: Optional[Tuple[float, float]],
-        nanmask: NDArray | str | None,
+        nanmask: None | NDArray | str,
         style: Optional[Union[str, Path]],
         vmin: Optional[float],
         vmax: Optional[float],
         icon_spacing: float,
         linewidth: float,
-        overlay: Optional[Tuple[str, str] | NDArray],
+        overlay: Optional[NDArray | Tuple[str, str]],
         overlay_color: str,
         overlay_symmetry: Symmetry,
-        contour: Optional[Tuple[str, str] | NDArray],
+        contour: Optional[NDArray | Tuple[str, str]],
         contour_color: str,
         contour_symmetry: Symmetry
     ) -> MultiRdmPlot:
@@ -624,7 +624,7 @@ class MultiRdmPlot:
             )
         conf.show_colorbar = show_colorbar
         conf.nanmask = cls.init_nan_mask(nanmask, rdm)
-        conf.n_panel = rdm.n_rdm + int(show_colorbar == "figure")
+        conf.n_panel = int(show_colorbar == "figure") + rdm.n_rdm
         if show_colorbar == "figure":
             rdmat = rdm.get_matrices()
             vmin = vmin or rdmat[:, (conf.nanmask == False)].min()
@@ -634,7 +634,7 @@ class MultiRdmPlot:
         conf.n_row, conf.n_column = cls.determine_rows_cols_panels(
             n_row, n_column, conf.n_panel)
 
-        conf.figsize = figsize or cls.calc_figsize(conf.n_column, conf.n_row)
+        conf.figsize = cls.calc_figsize(conf.n_column, conf.n_row) or figsize
         gridlines = np.asarray(gridlines or list())
         if num_pattern_groups and (not np.any(gridlines)):
             # grid by pattern groups if they exist and explicit grid setting does not
@@ -642,7 +642,7 @@ class MultiRdmPlot:
                 num_pattern_groups - 0.5, rdm.n_cond + 0.5, num_pattern_groups
             )
         conf.gridlines = np.asarray(gridlines)
-        if num_pattern_groups is None or num_pattern_groups == 0:
+        if num_pattern_groups == 0 or num_pattern_groups is None:
             num_pattern_groups = 1
         conf.num_pattern_groups = num_pattern_groups
         conf.style = Path(str(style)) if style is not None else get_style()
@@ -653,7 +653,7 @@ class MultiRdmPlot:
         conf.cmap = cmap
         conf.rdms = rdm
         conf.pattern_descriptor = pattern_descriptor
-        conf.rdm_descriptor = rdm_descriptor or ''
+        conf.rdm_descriptor = '' or rdm_descriptor
         conf.dissimilarity_measure = rdm.dissimilarity_measure or ''
         conf.overlay = conf.interpret_rdm_arg(overlay, rdm)
         conf.overlay_color = overlay_color

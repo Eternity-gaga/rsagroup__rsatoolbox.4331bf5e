@@ -436,46 +436,59 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
     For other V the validation comes from fitting the same models using
     general optimization.
     """
-    assert A.shape[0] == y.shape[0]
-    assert y.ndim == 1
-    x = np.zeros(A.shape[1])
-    p = np.zeros(A.shape[1], bool)
-    if V is None:
-        w = A.T @ y
-        ATA = A.T @ A + ridge_weight * np.eye(A.shape[1])
+    if V is not None:
+        # Precompute A^T V^-1 A and A^T V^-1 y
+        V_inv_y = scipy.sparse.linalg.cg(V, y, atol=1e-9)[0]
+        V_inv_A = np.array([scipy.sparse.linalg.cg(V, A[:, i], atol=1e-9)[0] 
+                           for i in range(A.shape[1])]).T
+        X = A.T @ V_inv_A + ridge_weight * np.eye(A.shape[1])
+        y_hat = A.T @ V_inv_y
     else:
-        V_A = np.array([scipy.sparse.linalg.cg(V, A[:, i],
-                                               atol=10 ** -9)[0]
-                        for i in range(A.shape[1])])
-        y_V_A = V_A @ y
-        w = y_V_A
-        ATA = A.T @ V_A.T + ridge_weight * np.eye(A.shape[1])
-    while np.max(w) > 100 * np.finfo(float).eps:
-        p[np.argmax(w)] = True
-        if V is None:
-            s_p = np.linalg.solve(ATA[p][:, p], A[:, p].T @ y)
-        else:
-            s_p = np.linalg.solve(ATA[p][:, p], y_V_A[p])
-        while np.any(s_p < 0):
-            alphas = x[p] / (x[p] - s_p)
-            alphas[s_p > 0] = 1
-            i_alpha = np.argmin(alphas)
-            alpha = alphas[i_alpha]
-            x[p] = x[p] + alpha * (s_p - x[p])
-            i_alpha = np.where(p)[0][i_alpha]
-            x[i_alpha] = 0
-            p[i_alpha] = False
-            if V is None:
-                s_p = np.linalg.solve(ATA[p][:, p], A[:, p].T @ y)
-            else:
-                s_p = np.linalg.solve(ATA[p][:, p], y_V_A[p])
-        x[p] = s_p
-        if V is None:
-            w = A.T @ y - ATA @ x
-        else:
-            w = y_V_A - ATA @ x
-    if V is None:
-        loss = np.sum((y - A @ x) ** 2)
-    else:
-        loss = (y - A @ x).T @ V @ (y - A @ x)
-    return x, loss
+        # Standard case without V
+        X = A.T @ A + ridge_weight * np.eye(A.shape[1])
+        y_hat = A.T @ y
+    
+    # Initialize variables
+    n = A.shape[1]
+    P = np.zeros(n, dtype=bool)  # Passive set (initially empty)
+    x = np.zeros(n)
+    w = y_hat - X @ x
+    
+    # Main loop
+    while True:
+        # Check if done
+        if np.all(w <= 0) or np.all(P):
+            break
+            
+        # Add most violating constraint to P
+        j = np.argmax(w * ~P)
+        P[j] = True
+        
+        # Solve constrained problem
+        X_P = X[P][:, P]
+        y_P = y_hat[P]
+        s_P = np.linalg.solve(X_P, y_P)
+        
+        # Inner loop to handle negative steps
+        while np.any(s_P <= 0):
+            # Find limiting constraint
+            alpha = np.min(x[P][s_P <= 0] / (x[P][s_P <= 0] - s_P[s_P <= 0]))
+            x[P] += alpha * (s_P - x[P])
+            
+            # Remove constraints that hit zero
+            to_remove = P & (x <= 0)
+            P[to_remove] = False
+            
+            if np.all(P):
+                break
+                
+            # Re-solve with updated P
+            X_P = X[P][:, P]
+            y_P = y_hat[P]
+            s_P = np.linalg.solve(X_P, y_P)
+        
+        # Update solution
+        x[P] = s_P
+        w = y_hat - X @ x
+    
+    return x, np.sum((A @ x - y) ** 2)

@@ -261,13 +261,7 @@ class ModelWeighted(Model):
         """
         if theta is None:
             theta = np.ones(self.n_rdm)
-        theta = np.array(theta)
         dissimilarities = np.matmul(self.rdm.T, theta.reshape(-1))
-        rdms = RDMs(
-            dissimilarities.reshape(1, -1),
-            dissimilarity_measure=self.rdm_obj.dissimilarity_measure,
-            descriptors=self.rdm_obj.descriptors,
-            pattern_descriptors=self.rdm_obj.pattern_descriptors)
         return rdms
 
 

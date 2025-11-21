@@ -167,6 +167,6 @@ def _map_colors(
                 key = f'{list(x)[0]} vs {list(x)[0]}'
             color_index[key] = pairwise_conds==x
     else:
-        color_index = {'': np.array([True]*n_dissimilarity_elements)}
+        color_index = {'': np.array(n_dissimilarity_elements*[True])}
         plot_individual_dissimilarities = True
     return plot_individual_dissimilarities, color_index

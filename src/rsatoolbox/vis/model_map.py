@@ -353,33 +353,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
     if significant is not None:
         for i in range(n_models - 1):
             for j in range(i + 1, n_models):
-                if not significant[i, j]:
-                    # draw non-significance arch
-                    xi, yi = np.array(locs2d[i + 1]).squeeze()
-                    xj, yj = np.array(locs2d[j + 1]).squeeze()
-                    rad_i, rad_j = np.sqrt(xi**2 + yi**2), np.sqrt(xj**2 + yj**2)
-                    angle_i, angle_j = np.arctan2(xi, yi), np.arctan2(xj, yj)
-                    angle_diff = angle_j - angle_i  # pos if angle_j is greater
-                    if (angle_diff > 0 and abs(angle_diff) <= np.pi) or \
-                       (angle_diff <= 0 and abs(angle_diff) > np.pi):
-                        # clockwise from i to j is shorter
-                        angles = np.linspace(
-                            angle_i,
-                            angle_i + min(
-                                abs(angle_diff),
-                                2 * np.pi - abs(angle_diff)),
-                            360)
-                        radii = np.linspace(rad_i, rad_j, 360)
-                    else:
-                        # clockwise from j to i is shorter
-                        angles = np.linspace(
-                            angle_j, angle_j + min(
-                                abs(angle_diff),
-                                2 * np.pi - abs(angle_diff)),
-                            360)
-                        radii = np.linspace(rad_j, rad_i, 360)
-                    xx, yy = np.sin(angles) * radii, np.cos(angles) * radii
-                    plt.plot(xx, yy, color=ns_col, linewidth=ns_lw)
+                pass
 
     # plot orbits, relatedness and distinctness tests, error bars, and model
     # labels
@@ -399,13 +373,6 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                     x0**2 + y0**2)) * r_max * clearance_fac * 0.98
                 # plot outer non-significance ray
                 plt.plot([x0, x1], [y0, y1], color=ns_col, linewidth=ns_lw)
-
-        # indicate whether model RDM is significantly distinct from data RDM
-        if model_below_lower_bound is not None:
-            if not model_below_lower_bound[model_i]:
-                x, y = locs2d[model_i + 1, 0], locs2d[model_i + 1, 1]
-                # plot outer non-significance ray
-                plt.plot([0, x], [0, y], color=ns_col, linewidth=ns_lw)
 
         # error bars
         vn = v / rad

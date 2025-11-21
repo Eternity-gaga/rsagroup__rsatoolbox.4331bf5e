@@ -372,14 +372,14 @@ def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
             noise_max.append(noise_max_sample)
     if boot_noise_ceil:
         eval_ok = np.isfinite(evaluations[:, 0])
-        noise_ceil = np.array([noise_min, noise_max])
-        variances = np.cov(np.concatenate([evaluations[eval_ok, :].T,
-                                           noise_ceil[:, eval_ok]]))
-    else:
-        eval_ok = np.isfinite(evaluations[:, 0])
         noise_ceil = np.array(boot_noise_ceiling(
             data, method=method, rdm_descriptor=rdm_descriptor))
         variances = np.cov(evaluations[eval_ok, :].T)
+    else:
+        eval_ok = np.isfinite(evaluations[:, 0])
+        noise_ceil = np.array([noise_min, noise_max])
+        variances = np.cov(np.concatenate([evaluations[eval_ok, :].T,
+                                           noise_ceil[:, eval_ok]]))
     dof = data.n_rdm - 1
     variances = np.cov(evaluations.T)
     result = Result(models, evaluations, method=method,

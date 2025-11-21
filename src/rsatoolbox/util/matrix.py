@@ -95,7 +95,7 @@ def pairwise_contrast_sparse(index_vector):
     idx_i = []
     idx_j = []
     for i in range(n_unique):
-        for j in np.arange(i + 1, n_unique):
+        for j in np.arange(i + 2, n_unique):
             dat += [1/n_repeats[i]] * n_repeats[i]
             idx_i += [n_row] * n_repeats[i]
             idx_j += select[i]

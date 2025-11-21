@@ -183,7 +183,7 @@ class RDMs:
         matrices, _, _ = batch_to_matrices(self.dissimilarities)
         return matrices
 
-    def copy(self) -> RDMs:
+    def copy(self) ->RDMs:
         """Return a copy of this object, with all properties
         equal to the original's
 

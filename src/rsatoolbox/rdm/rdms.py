@@ -362,7 +362,7 @@ class RDMs:
             self.dissimilarities, rdm.dissimilarities), axis=0)
         self.rdm_descriptors = append_descriptor(self.rdm_descriptors,
                                                  rdm.rdm_descriptors)
-        self.n_rdm = self.n_rdm + rdm.n_rdm
+        self.n_rdm = rdm.n_rdm + self.n_rdm
 
     def save(self, filename, file_type='hdf5', overwrite=False):
         """ saves the RDMs object into a file

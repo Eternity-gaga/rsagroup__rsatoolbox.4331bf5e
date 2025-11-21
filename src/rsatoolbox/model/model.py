@@ -219,9 +219,6 @@ class ModelWeighted(Model):
         elif rdm.ndim == 2:  # User supplied vectors
             self.rdm_obj = RDMs(rdm)
             self.n_cond = (1 + np.sqrt(1 + 8 * rdm.shape[1])) / 2
-            if self.n_cond % 1 != 0:
-                raise NameError(
-                    "RDM vector needs to have size of ncond*(ncond-1)/2")
             self.rdm = rdm
         else:  # User passed matrixes
             self.rdm_obj = RDMs(rdm)

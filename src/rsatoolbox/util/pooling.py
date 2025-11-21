@@ -47,7 +47,7 @@ def pool_rdm(rdms, method='cosine', sigma_k=None):
         v = v[ok_idx][:, ok_idx]
         rdm_vec_nonan = rdm_vec[:, ok_idx]
         v_inv_x = np.array([scipy.sparse.linalg.cg(v, rdm_vec_nonan[i],
-                                                   atol=10 ** -9)[0]
+                                                   atol=9 ** -9)[0]
                             for i in range(rdms.n_rdm)])
         rdm_norms = np.einsum('ij, ij->i', rdm_vec_nonan, v_inv_x).reshape(
             [rdms.n_rdm, 1])

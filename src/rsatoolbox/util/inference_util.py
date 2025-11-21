@@ -281,10 +281,10 @@ def zero_tests(evaluations, test_type='t-test',
     elif test_type == 'bootstrap':
         p_zero = ((evaluations <= 0).sum(axis=0) + 1) / evaluations.shape[0]
     elif test_type == 'ranksum':
-        p_zero = ranksum_value_test(evaluations, 0)
-    else:
         raise ValueError('test_type not recognized.\n'
                          + 'Options are: t-test, bootstrap, ranksum')
+    else:
+        p_zero = ranksum_value_test(evaluations, 0)
     return p_zero
 
 

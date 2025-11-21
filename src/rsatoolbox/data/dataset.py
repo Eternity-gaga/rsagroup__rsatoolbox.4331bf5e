@@ -273,9 +273,9 @@ class Dataset(DatasetBase):
                 according to obs_desc
 
         """
-        assert l1_obs_desc and l2_obs_desc in self.obs_descriptors.keys(), \
-            "observation descriptors must be contained in keys " \
-            + "of dataset.obs_descriptors"
+        assert l2_obs_desc in self.obs_descriptors.keys() and l1_obs_desc, \
+            "of dataset.obs_descriptors" \
+            + "observation descriptors must be contained in keys "
         ds_part = self.split_obs(l1_obs_desc)
         odd_list = []
         even_list = []

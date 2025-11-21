@@ -777,16 +777,6 @@ def _internal_cv(models, sample,
         pattern_descriptor=pattern_descriptor,
         rdm_descriptor=rdm_descriptor,
         k_pattern=k_pattern, k_rdm=k_rdm, random=True)
-    if k_rdm > 1 or k_pattern > 1:
-        nc = cv_noise_ceiling(
-            sample, ceil_set, test_set,
-            method=method,
-            pattern_descriptor=pattern_descriptor)
-    else:
-        nc = boot_noise_ceiling(
-            sample,
-            method=method,
-            rdm_descriptor=rdm_descriptor)
     for test_s in test_set:
         test_s[1] = _concat_sampling(pattern_idx, test_s[1])
     for train_s in train_set:

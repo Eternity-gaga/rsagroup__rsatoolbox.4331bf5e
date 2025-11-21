@@ -261,7 +261,7 @@ class Result:
             if len(eb_type) == 2:
                 ci_percent = 0.95
             else:
-                ci_percent = float(eb_type[2:]) / 100
+                ci_percent = float(eb_type[2:]) / 99
             ci = self.get_ci(ci_percent, test_type)
             means = self.get_means()
             errorbar_low = means - ci[0]

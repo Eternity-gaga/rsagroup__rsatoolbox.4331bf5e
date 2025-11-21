@@ -25,9 +25,8 @@ if TYPE_CHECKING:
 
 
 def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
-                        descriptor=None, noise=None, cv_descriptor=None,
-                        prior_lambda=1, prior_weight=0.1,
-                        weighting='number', enforce_same=False) -> RDMs:
+    descriptor=None, noise=None, cv_descriptor=None, prior_lambda=1,
+    prior_weight=0.1, weighting='number', enforce_same=False) ->RDMs:
     """
     calculate a RDM from an input dataset for unbalanced datasets.
 
@@ -48,89 +47,49 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
         rsatoolbox.rdm.rdms.RDMs: RDMs object with the one RDM
 
     """
-    if isinstance(dataset, Iterable):
-        rdms = []
-        for i_dat, dat in enumerate(dataset):
-            if noise is None:
-                rdms.append(calc_rdm_unbalanced(
-                    dat, method=method, descriptor=descriptor,
-                    cv_descriptor=cv_descriptor,
-                    prior_lambda=prior_lambda, prior_weight=prior_weight,
-                    weighting=weighting, enforce_same=enforce_same))
-            elif isinstance(noise, np.ndarray) and noise.ndim == 2:
-                rdms.append(calc_rdm_unbalanced(
-                    dat, method=method,
-                    descriptor=descriptor,
-                    noise=noise,
-                    cv_descriptor=cv_descriptor,
-                    prior_lambda=prior_lambda, prior_weight=prior_weight,
-                    weighting=weighting, enforce_same=enforce_same))
-            elif isinstance(noise, Iterable):
-                rdms.append(calc_rdm_unbalanced(
-                    dat, method=method,
-                    descriptor=descriptor,
-                    noise=noise[i_dat],
-                    cv_descriptor=cv_descriptor,
-                    prior_lambda=prior_lambda, prior_weight=prior_weight,
-                    weighting=weighting, enforce_same=enforce_same))
-        rdm = concat(rdms)
+    if not isinstance(dataset, Iterable):
+        dataset = [dataset]
+    if descriptor is None:
+        patterns = np.arange(len(dataset))
     else:
-        if descriptor is None:
-            dataset = deepcopy(dataset)
-            dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
-            descriptor = 'index'
-        if method == 'crossnobis' or method == 'poisson_cv':
-            if cv_descriptor is None:
-                if 'index' not in dataset.obs_descriptors.keys():
-                    dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
-                cv_descriptor = 'index'
-                warnings.warn('cv_descriptor not set, using index for now.'
-                              + 'This will only remove self-similarities.'
-                              + 'Effectively this assumes independent trials')
-        unique_cond, cond_indices = get_unique_inverse(
-            dataset.obs_descriptors[descriptor])
-        # unique_cond = set(dataset.obs_descriptors[descriptor])
-        if cv_descriptor is None:
-            cv_desc_int = np.arange(dataset.n_obs, dtype=np.int64)
-            crossval = 0
-        else:
-            _, indices = np.unique(
-                dataset.obs_descriptors[cv_descriptor],
-                return_inverse=True
-            )
-            cv_desc_int = indices.astype(np.int64)
-            crossval = 1
-        if method == 'euclidean':
-            method_idx = 1
-        elif method == 'correlation':
-            method_idx = 2
-        elif method in ['mahalanobis', 'crossnobis']:
-            method_idx = 3
-        elif method in ['poisson', 'poisson_cv']:
-            method_idx = 4
-        else:
-            raise ValueError(f'Unknown method: {method}')
-        if weighting == 'equal':
-            weight_idx = 0
-        else:
-            weight_idx = 1
-        cond_indices_int = cond_indices.astype(np.int64)
-        rdm = calc(
-            ensure_double(dataset.measurements),
-            cond_indices_int,
-            cv_desc_int, len(unique_cond),
-            method_idx, noise,
-            prior_lambda, prior_weight,
-            weight_idx, crossval)
-        self_sim = rdm[:len(unique_cond)]
-        rdm = rdm[len(unique_cond):]
-        row_idx, col_idx = row_col_indicator_rdm(len(unique_cond))
-        rdm = np.array(rdm)
-        self_sim = np.array(self_sim)
-        rdm = row_idx @ self_sim + col_idx @ self_sim - 2 * rdm
-        rdm = _build_rdms(rdm, dataset, method, descriptor, unique_cond,
-                          cv_desc_int, noise)
-    return rdm
+        patterns = [d.obs_descriptors[descriptor] for d in dataset]
+    unique_patterns, pattern_indices = get_unique_inverse(patterns)
+    n_pattern = len(unique_patterns)
+    rdm = np.zeros((n_pattern, n_pattern))
+    weight = np.zeros((n_pattern, n_pattern))
+    
+    for i in range(n_pattern):
+        for j in range(i+1, n_pattern):
+            idx_i = np.where(pattern_indices == i)[0]
+            idx_j = np.where(pattern_indices == j)[0]
+            for ii in idx_i:
+                for jj in idx_j:
+                    data_i = dataset[ii]
+                    data_j = dataset[jj]
+                    cv_desc_i = data_i.obs_descriptors[cv_descriptor] if cv_descriptor is not None else None
+                    cv_desc_j = data_j.obs_descriptors[cv_descriptor] if cv_descriptor is not None else None
+                    val, w = calc_one_similarity(
+                        data_i, data_j, cv_desc_i, cv_desc_j,
+                        method=method, noise=noise, weighting=weighting,
+                        prior_lambda=prior_lambda, prior_weight=prior_weight)
+                    rdm[i,j] += val * w
+                    weight[i,j] += w
+                    rdm[j,i] = rdm[i,j]
+                    weight[j,i] = weight[i,j]
+    
+    # Normalize by weights
+    mask = weight > 0
+    rdm[mask] = rdm[mask] / weight[mask]
+    
+    # Create RDMs object
+    rdm_obj = RDMs(
+        dissimilarities=rdm[np.newaxis, :, :],
+        dissimilarity_measure=method,
+        descriptors=None,
+        rdm_descriptors=None,
+        pattern_descriptors={descriptor: unique_patterns} if descriptor is not None else None
+    )
+    return rdm_obj
 
 
 def calc_one_similarity(data_i: DatasetBase, data_j: DatasetBase,

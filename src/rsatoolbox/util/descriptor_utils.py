@@ -166,10 +166,16 @@ def check_descriptor_length_error(descriptor, name, n_element):
         ---
 
     """
-    if descriptor is not None:
-        if not check_descriptor_length(descriptor, n_element):
-            raise AttributeError(
-                name + " have mismatched dimension with measurements.")
+    if descriptor is None:
+        return
+    for k, v in descriptor.items():
+        if isinstance(v, str):
+            v = [v]
+        if isinstance(v, Iterable) and len(v) != n_element:
+            raise ValueError(
+                f'Descriptor {name} has wrong length. '
+                f'Expected {n_element}, got {len(v)} for key {k}.'
+            )
 
 
 def dict_to_list(d_dict):

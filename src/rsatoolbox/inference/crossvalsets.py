@@ -171,14 +171,12 @@ def sets_k_fold_rdm(rdms, k_rdm=None, random=True, rdm_descriptor='index'):
 
     """
     rdm_select = rdms.rdm_descriptors[rdm_descriptor]
-    rdm_select = np.unique(rdm_select)
     if k_rdm is None:
         k_rdm = default_k_rdm(len(rdm_select))
     assert k_rdm <= len(rdm_select), \
         'Can make at most as many groups as rdms'
     if random:
         np.random.shuffle(rdm_select)
-    group_size_rdm = np.floor(len(rdm_select) / k_rdm)
     additional_rdms = len(rdm_select) % k_rdm
     train_set = []
     test_set = []

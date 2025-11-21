@@ -177,12 +177,12 @@ class DatasetBase:
 
         """
         data_dict = self.to_dict()
-        if overwrite:
-            remove_file(filename)
         if file_type == 'hdf5':
-            write_dict_hdf5(filename, data_dict)
+            write_dict_hdf5(filename, data_dict, overwrite=overwrite)
         elif file_type == 'pkl':
-            write_dict_pkl(filename, data_dict)
+            write_dict_pkl(filename, data_dict, overwrite=overwrite)
+        else:
+            raise ValueError("file_type must be either 'hdf5' or 'pkl'")
 
     def to_dict(self):
         """ Generates a dictionary which contains the information to

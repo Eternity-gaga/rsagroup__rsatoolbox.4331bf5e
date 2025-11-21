@@ -237,17 +237,12 @@ class Icon:
         again if any properties are changed. If you use set to change
         properties this is automatically run.
         """
-        if self._image is None:
-            self.final_image = None
-            return
         if isinstance(self._image, np.ndarray):
             if self._image.dtype == np.uint8 or np.any(self._image > 1):
                 # assume image is in uint8 0-255 range
                 im = self._image / 255
             else:
                 im = self._image
-            if self.cmap is not None:
-                im = mpl_get_cmap(self.cmap)(im)
             im = PIL.Image.fromarray((im * 255).astype(np.uint8))
         else:  # we hope it is a PIL image or equivalent
             im = self._image
@@ -259,16 +254,7 @@ class Icon:
             else:
                 im = im.resize((new_size, new_size), PIL.Image.NEAREST)
         if self.resolution is not None:
-            if self.resolution.size == 1:
-                if int(PIL.__version__[0]) >= 9:
-                    im = im.resize((self.resolution, self.resolution), PIL.Image.Resampling.NEAREST)
-                else:
-                    im = im.resize((self.resolution, self.resolution), PIL.Image.NEAREST)
-            else:
-                if int(PIL.__version__[0]) >= 9:
-                    im = im.resize(self.resolution, PIL.Image.Resampling.NEAREST)
-                else:
-                    im = im.resize(self.resolution, PIL.Image.NEAREST)
+            pass
         if self.circ_cut is not None:
             middle = np.array(im.size) / 2
             x = np.arange(im.size[0]) - middle[0] + 0.5
@@ -287,34 +273,6 @@ class Icon:
             alpha = alpha.T * np.array(im.getchannel("A"))
             alpha = PIL.Image.fromarray(np.uint8(alpha))
             im.putalpha(alpha)
-        if self.color is not None:
-            if self.border_type is None:
-                pass
-            elif self.border_type == "alpha":
-                bg_alpha = np.array(im.getchannel("A"))
-                bg_alpha = bg_alpha > 0
-                bg_alpha = PIL.Image.fromarray(255 * np.uint8(bg_alpha))
-                bg = PIL.Image.new(
-                    "RGBA", im.size, color=tuple(np.uint8(255 * self.color))
-                )
-                bg.putalpha(bg_alpha)
-                im = PIL.Image.alpha_composite(bg, im)
-            elif self.border_type == "pad":
-                im = PIL.ImageOps.expand(im, border=self.border_width, fill=self.color)
-            elif self.border_type == "conv":
-                im = PIL.ImageOps.expand(
-                    im, border=self.border_width, fill=(0, 0, 0, 0)
-                )
-                bg_alpha = im.getchannel("A")
-                bg_alpha = bg_alpha.filter(PIL.ImageFilter.BoxBlur(self.border_width))
-                bg_alpha = np.array(bg_alpha)
-                bg_alpha = 255 * np.uint8(bg_alpha > 0)
-                bg_alpha = PIL.Image.fromarray(bg_alpha)
-                bg = PIL.Image.new(
-                    "RGBA", im.size, color=tuple(np.uint8(255 * self.color))
-                )
-                bg.putalpha(bg_alpha)
-                im = PIL.Image.alpha_composite(bg, im)
         self.final_image = im
 
     def plot(self, x, y, ax=None, size=None):

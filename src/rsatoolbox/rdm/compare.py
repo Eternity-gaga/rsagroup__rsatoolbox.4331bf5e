@@ -581,23 +581,23 @@ def _tau_a(vector1, vector2):
             kendall-tau a
 
     """
-    size = vector1.size
+    n = len(vector1)
+    if n != len(vector2):
+        raise ValueError("Input vectors must have same length")
+    
+    # Calculate concordant and discordant pairs
     vector1, vector2 = _sort_and_rank(vector1, vector2)
-    vector2, vector1 = _sort_and_rank(vector2, vector1)
     dis = _kendall_dis(vector1, vector2)  # discordant pairs
-    obs = np.r_[True, (vector1[1:] != vector1[:-1]) |
-                      (vector2[1:] != vector2[:-1]), True]
-    cnt = np.diff(np.nonzero(obs)[0]).astype('int64', copy=False)
-    ntie = (cnt * (cnt - 1) // 2).sum()  # joint ties
-    xtie, _, _ = _count_rank_tie(vector1)     # ties in x, stats
-    ytie, _, _ = _count_rank_tie(vector2)     # ties in y, stats
-    tot = (size * (size - 1)) // 2
-    # Note that tot = con + dis + (xtie - ntie) + (ytie - ntie) + ntie
-    #               = con + dis + xtie + ytie - ntie
-    con_minus_dis = tot - xtie - ytie + ntie - 2 * dis
-    tau = con_minus_dis / tot
-    # Limit range to fix computational errors
-    tau = min(1., max(-1., tau))
+    
+    # Total possible pairs
+    total = n * (n - 1) // 2
+    
+    if total == 0:
+        return np.nan
+    
+    # Kendall's tau-a formula: (concordant - discordant) / total
+    tau = (total - 2 * dis) / total
+    
     return tau
 
 

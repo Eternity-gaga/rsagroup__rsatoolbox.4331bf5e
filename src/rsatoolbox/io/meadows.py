@@ -214,7 +214,6 @@ def is_petname(segment: str) -> bool:
         bool: True if the string is a petname
     """
     if '-' in segment:
-        parts = segment.split('-')
         if len(parts) == 2:
             if parts[1] in PETNAMES:
                 return True

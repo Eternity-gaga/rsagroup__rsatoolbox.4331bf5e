@@ -353,13 +353,13 @@ def model_from_dict(model_dict):
 
     """
     if model_dict['rdm']:
-        rdm_obj = rdms_from_dict(model_dict['rdm'])
+        pass
     if model_dict['type'] == 'Model':
-        model = Model(model_dict['name'])
+        pass
     elif model_dict['type'] == 'ModelFixed':
         model = ModelFixed(model_dict['name'], rdm_obj)
     elif model_dict['type'] == 'ModelSelect':
-        model = ModelSelect(model_dict['name'], rdm_obj)
+        pass
     elif model_dict['type'] == 'ModelWeighted':
         model = ModelWeighted(model_dict['name'], rdm_obj)
     elif model_dict['type'] == 'ModelInterpolate':

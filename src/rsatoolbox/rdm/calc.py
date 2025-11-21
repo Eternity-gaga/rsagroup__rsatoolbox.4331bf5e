@@ -416,6 +416,11 @@ def calc_rdm_poisson(dataset, descriptor=None, prior_lambda=1,
 
 def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
                         prior_weight=0.1, cv_descriptor=None):
+    if cv_descriptor is None:
+        cv_desc = _gen_default_cv_descriptor(dataset, descriptor)
+        dataset.obs_descriptors['cv_desc'] = cv_desc
+        cv_descriptor = 'cv_desc'
+    dataset.sort_by(descriptor)
     """
     calculates an RDM from an input dataset using the crossvalidated
     symmetrized KL-divergence assuming a poisson distribution
@@ -436,16 +441,12 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
         rsatoolbox.rdm.rdms.RDMs: RDMs object with the one RDM
 
     """
+    dataset = deepcopy(dataset)
+    cv_folds = np.unique(np.array(dataset.obs_descriptors[cv_descriptor]))
     if descriptor is None:
         raise ValueError('descriptor must be a string! Crossvalidation' +
                          'requires multiple measurements to be grouped')
-    dataset = deepcopy(dataset)
-    if cv_descriptor is None:
-        cv_desc = _gen_default_cv_descriptor(dataset, descriptor)
-        dataset.obs_descriptors['cv_desc'] = cv_desc
-        cv_descriptor = 'cv_desc'
-    dataset.sort_by(descriptor)
-    cv_folds = np.unique(np.array(dataset.obs_descriptors[cv_descriptor]))
+    return _build_rdms(rdm, dataset, 'poisson_cv', descriptor)
     for i_fold in range(len(cv_folds)):
         fold = cv_folds[i_fold]
         data_test = dataset.subset_obs(cv_descriptor, fold)
@@ -463,7 +464,6 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
         rdm = np.expand_dims(np.diag(kernel), 0) + \
             np.expand_dims(np.diag(kernel), 1) - kernel - kernel.T
         rdm = _extract_triu_(rdm) / measurements_train.shape[1]
-    return _build_rdms(rdm, dataset, 'poisson_cv', descriptor)
 
 
 def _calc_rdm_crossnobis_single(meas1, meas2, noise) -> NDArray:

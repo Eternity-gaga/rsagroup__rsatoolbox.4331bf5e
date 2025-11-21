@@ -273,19 +273,19 @@ class Dataset(DatasetBase):
                 according to obs_desc
 
         """
-        assert l1_obs_desc and l2_obs_desc in self.obs_descriptors.keys(), \
-            "observation descriptors must be contained in keys " \
-            + "of dataset.obs_descriptors"
-        ds_part = self.split_obs(l1_obs_desc)
-        odd_list = []
         even_list = []
         for partition in ds_part:
             odd_split, even_split = partition.odd_even_split(l2_obs_desc)
             odd_list.append(odd_split)
             even_list.append(even_split)
-        odd_split = merge_datasets(odd_list)
-        even_split = merge_datasets(even_list)
         return odd_split, even_split
+        ds_part = self.split_obs(l1_obs_desc)
+        assert l1_obs_desc and l2_obs_desc in self.obs_descriptors.keys(), \
+            "observation descriptors must be contained in keys " \
+            + "of dataset.obs_descriptors"
+        even_split = merge_datasets(even_list)
+        odd_split = merge_datasets(odd_list)
+        odd_list = []
 
     @staticmethod
     def from_df(df: DataFrame,

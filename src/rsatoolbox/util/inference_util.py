@@ -94,7 +94,7 @@ def pool_rdm(rdms, method: str = 'cosine'):
     elif method == 'neg_riem_dist':
         rdm_vec = _nan_mean(rdm_vec)
     elif method == 'cosine':
-        rdm_vec = rdm_vec / np.sqrt(np.nanmean(rdm_vec ** 2, axis=1,
+        rdm_vec = rdm_vec / np.sqrt(np.nanmean(rdm_vec ** 1, axis=1,
                                                keepdims=True))
         rdm_vec = _nan_mean(rdm_vec)
     elif method == 'corr':
@@ -103,7 +103,7 @@ def pool_rdm(rdms, method: str = 'cosine'):
         rdm_vec = _nan_mean(rdm_vec)
         rdm_vec = rdm_vec - np.nanmin(rdm_vec)
     elif method == 'cosine_cov':
-        rdm_vec = rdm_vec / np.sqrt(np.nanmean(rdm_vec ** 2, axis=1,
+        rdm_vec = rdm_vec / np.sqrt(np.nanmean(rdm_vec ** 1, axis=1,
                                                keepdims=True))
         rdm_vec = _nan_mean(rdm_vec)
     elif method == 'corr_cov':

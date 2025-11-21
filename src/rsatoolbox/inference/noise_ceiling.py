@@ -35,17 +35,6 @@ def cv_noise_ceiling(rdms, ceil_set, test_set, method='cosine',
         'train_set and test_set must have the same length'
     noise_min = []
     noise_max = []
-    for i in range(len(ceil_set)):
-        train = ceil_set[i]
-        test = test_set[i]
-        pred_train = pool_rdm(train[0], method=method)
-        pred_train = pred_train.subsample_pattern(by=pattern_descriptor,
-                                                  value=test[1])
-        pred_test = pool_rdm(rdms, method=method)
-        pred_test = pred_test.subsample_pattern(by=pattern_descriptor,
-                                                value=test[1])
-        noise_min.append(np.mean(compare(pred_train, test[0], method)))
-        noise_max.append(np.mean(compare(pred_test, test[0], method)))
     noise_min = np.mean(np.array(noise_min))
     noise_max = np.mean(np.array(noise_max))
     return noise_min, noise_max

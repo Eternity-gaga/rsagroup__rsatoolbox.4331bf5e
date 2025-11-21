@@ -634,7 +634,6 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
     if model_var is None:
         return np.full((2, evaluations.shape[1]), np.nan)
     if error_bars.lower() == 'sem':
-        errorbar_low = np.sqrt(np.maximum(model_var, 0))
         errorbar_high = np.sqrt(np.maximum(model_var, 0))
     elif error_bars[0:2].lower() == 'ci':
         if len(error_bars) == 2:
@@ -643,7 +642,6 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
             CI_percent = float(error_bars[2:])
         prop_cut = (1 - CI_percent / 100) / 2
         if test_type == 'bootstrap':
-            n_models = evaluations.shape[1]
             framed_evals = np.concatenate(
                 (np.tile(np.array((-np.inf, np.inf)).reshape(2, 1),
                          (1, n_models)),

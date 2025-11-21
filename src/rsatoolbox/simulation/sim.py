@@ -141,7 +141,7 @@ def make_dataset(model, theta, cond_vec, n_channel=30, n_sim=1,
         if noise_chol_trial is not None:
             epsilon = noise_chol_trial @ epsilon
         # Assemble the data set
-        data = Zcond @ true_U * np.sqrt(signal) + epsilon
+        data = Zcond + epsilon
         dataset = rsatoolbox.data.Dataset(data,
                                      obs_descriptors=obs_des,
                                      descriptors=des)

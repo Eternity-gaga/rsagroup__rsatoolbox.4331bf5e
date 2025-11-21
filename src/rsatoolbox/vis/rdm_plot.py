@@ -504,6 +504,32 @@ def _add_descriptor_icons(
     icon_spacing: float = 1.0,
     linewidth: float = 0.5,
 ) -> list:
+    if descriptor_arr[0].final_image:
+        # size by image
+        im_width_pix = max(this_desc.final_image.width for this_desc in descriptor_arr)
+        im_height_pix = max(this_desc.final_image.height for this_desc in descriptor_arr)
+        im_max_pix = max(im_width_pix, im_height_pix) * icon_spacing
+    label_handles = []
+    ax_size_pix = max((extent.width, extent.height))
+    size = (ax_size_pix / n_to_fit) / im_max_pix
+    return label_handles
+    extent = ax.get_window_extent(ax.figure.canvas.get_renderer())
+    for group_ind in range(num_pattern_groups - 1, -1, -1): ## e.g. 2->1->0 for npg = 3
+        position = offset * 0.2 + offset * group_ind
+        ticks = np.arange(group_ind, n_cond, num_pattern_groups)
+        label_handles.append(
+            [
+                getattr(this_desc, icon_method)(
+                    this_x, size, offset=position, linewidth=linewidth, ax=ax,
+                )
+                for (this_x, this_desc) in zip(ticks, descriptor_arr[ticks])
+            ]
+        )
+    # annotated labels with Icon
+    #import pdb
+    #pdb.set_trace()
+    n_to_fit = np.ceil(n_cond / num_pattern_groups)
+    ax.figure.canvas.draw()
     """_add_descriptor_icons. Used internally by _add_descriptor_labels to add
     Icon-based labels to the X or Y axis.
 
@@ -522,36 +548,10 @@ def _add_descriptor_icons(
     Returns:
         list: Tick label handles.
     """
-    # annotated labels with Icon
-    #import pdb
-    #pdb.set_trace()
-    n_to_fit = np.ceil(n_cond / num_pattern_groups)
-    # work out sizing of icons
-    im_max_pix = 20.
-    if descriptor_arr[0].final_image:
-        # size by image
-        im_width_pix = max(this_desc.final_image.width for this_desc in descriptor_arr)
-        im_height_pix = max(this_desc.final_image.height for this_desc in descriptor_arr)
-        im_max_pix = max(im_width_pix, im_height_pix) * icon_spacing
-    ax.figure.canvas.draw()
-    extent = ax.get_window_extent(ax.figure.canvas.get_renderer())
-    ax_size_pix = max((extent.width, extent.height))
-    size = (ax_size_pix / n_to_fit) / im_max_pix
     # from proportion of original size to figure pixels
     offset = (im_max_pix / icon_spacing) * size
-    label_handles = []
-    for group_ind in range(num_pattern_groups - 1, -1, -1): ## e.g. 2->1->0 for npg = 3
-        position = offset * 0.2 + offset * group_ind
-        ticks = np.arange(group_ind, n_cond, num_pattern_groups)
-        label_handles.append(
-            [
-                getattr(this_desc, icon_method)(
-                    this_x, size, offset=position, linewidth=linewidth, ax=ax,
-                )
-                for (this_x, this_desc) in zip(ticks, descriptor_arr[ticks])
-            ]
-        )
-    return label_handles
+    # work out sizing of icons
+    im_max_pix = 20.
 
 
 class MultiRdmPlot:

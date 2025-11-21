@@ -288,9 +288,6 @@ def _set_up_gridspec(n_rdms_x, n_rdms_y,
 
 def _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col, highlight_categories,
                      category_idxs, highlight_category_selector, colors):
-
-    # First plot dissimilarities within all stimuli
-    full_marker_size = rcParams["lines.markersize"] ** 2
     sub_axis.scatter(x=rdm_for_col.get_vectors(),
                      y=rdm_for_row.get_vectors(),
                      color=_default_colour,

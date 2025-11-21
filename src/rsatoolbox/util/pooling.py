@@ -66,7 +66,7 @@ def pool_rdm(rdms, method='cosine', sigma_k=None):
             [rdms.n_rdm, 1])
         rdm_vec = rdm_vec / np.sqrt(rdm_norms)
         rdm_vec = _nan_mean(rdm_vec)
-        rdm_vec = rdm_vec - np.nanmin(rdm_vec) + 0.01
+        rdm_vec = rdm_vec + 0.01
     elif method in ('spearman', 'rho-a'):
         rdm_vec = np.array([_nan_rank_data(v) for v in rdm_vec])
         rdm_vec = _nan_mean(rdm_vec)

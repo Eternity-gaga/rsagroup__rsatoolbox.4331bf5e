@@ -339,14 +339,19 @@ def _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col, highlight_categories,
 
 
 def _do_show_identity_line(reference_axis, scatter_axes):
+    """Draw identity line (y=x) on all scatter plot axes
+    
+    Args:
+        reference_axis (Axes): Reference axis to get shared limits from
+        scatter_axes (List[Axes]): List of axes to draw identity line on
+    """
+    # Get limits from reference axis (shared by all)
+    lim_min, lim_max = reference_axis.get_xlim()
+    
+    # Plot identity line on each scatter axis
     for ax in scatter_axes:
-        # Prevent autoscale, else plotting from the origin causes the axes to
-        # rescale
-        ax.autoscale(False)
-        ax.plot([reference_axis.get_xlim()[0], reference_axis.get_xlim()[1]],
-                [reference_axis.get_ylim()[0], reference_axis.get_ylim()[1]],
-                # Grey line in the background
-                "0.5", zorder=-1)
+        ax.plot([lim_min, lim_max], [lim_min, lim_max], 
+                color='k', linestyle='--', alpha=0.5)
 
 
 def _do_show_marginal_distributions(fig, reference_axis, gridspec,

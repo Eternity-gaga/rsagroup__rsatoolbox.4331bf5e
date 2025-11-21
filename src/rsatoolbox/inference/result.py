@@ -210,19 +210,11 @@ class Result:
 
     def get_means(self):
         """ returns the mean evaluations per model """
-        if self.cv_method == 'fixed':
-            perf = np.mean(self.evaluations, axis=0)
-            perf = np.nanmean(perf, axis=-1)
-        elif self.cv_method == 'crossvalidation':
-            perf = np.mean(self.evaluations, axis=0)
-            perf = np.nanmean(perf, axis=-1)
+        if len(self.evaluations.shape) == 2:
+            return np.mean(self.evaluations, axis=0)
         else:
-            perf = self.evaluations
-            while len(perf.shape) > 2:
-                perf = np.nanmean(perf, axis=-1)
-            perf = perf[~np.isnan(perf[:, 0])]
-            perf = np.mean(perf, axis=0)
-        return perf
+            # Handle cases with additional dimensions by taking mean across all axes except model dimension
+            return np.mean(self.evaluations, axis=(0, *range(2, len(self.evaluations.shape))))
 
     def get_sem(self):
         """ returns the SEM of the evaluation per model """

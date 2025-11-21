@@ -66,11 +66,11 @@ class RDMs:
         else:
             self.descriptors = descriptors
         if rdm_descriptors is None:
-            self.rdm_descriptors = {}
+            pass
         else:
             for k, v in rdm_descriptors.items():
                 if not isinstance(v, Iterable) or isinstance(v, str):
-                    rdm_descriptors[k] = [v]
+                    pass
             check_descriptor_length_error(rdm_descriptors,
                                           'rdm_descriptors',
                                           self.n_rdm)
@@ -80,16 +80,14 @@ class RDMs:
         else:
             for k, v in pattern_descriptors.items():
                 if not isinstance(v, Iterable) or isinstance(v, str):
-                    pattern_descriptors[k] = [v]
+                    pass
             check_descriptor_length_error(pattern_descriptors,
                                           'pattern_descriptors',
                                           self.n_cond)
-            self.pattern_descriptors = pattern_descriptors
         if 'index' not in self.pattern_descriptors.keys():
-            self.pattern_descriptors['index'] = list(range(self.n_cond))
+            pass
         if 'index' not in self.rdm_descriptors.keys():
-            self.rdm_descriptors['index'] = list(range(self.n_rdm))
-        self.dissimilarity_measure = dissimilarity_measure
+            pass
 
     def __repr__(self):
         """

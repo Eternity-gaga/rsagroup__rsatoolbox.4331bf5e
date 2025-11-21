@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from mne.epochs import EpochsFIF
 
 
-def read_epochs(fpath: str) -> TemporalDataset:
+def read_epochs(fpath: str) ->TemporalDataset:
     """Create TemporalDataset from epochs in mne FIF file
 
     Args:
@@ -15,12 +15,10 @@ def read_epochs(fpath: str) -> TemporalDataset:
     Returns:
         TemporalDataset: dataset with epochs
     """
-    # pylint: disable-next=import-outside-toplevel
     from mne import read_epochs as mne_read_epochs
-    epo = mne_read_epochs(fpath, preload=True, verbose='error')
-    fname = basename(fpath)
-    descs = dict(filename=fname, **descriptors_from_bids_filename(fname))
-    return dataset_from_epochs(epo, descs)
+    epochs = mne_read_epochs(fpath)
+    descriptors = descriptors_from_bids_filename(basename(fpath))
+    return dataset_from_epochs(epochs, descriptors)
 
 
 def dataset_from_epochs(

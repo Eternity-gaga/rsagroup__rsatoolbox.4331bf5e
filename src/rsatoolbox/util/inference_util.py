@@ -279,7 +279,7 @@ def zero_tests(evaluations, test_type='t-test',
     if test_type == 't-test':
         p_zero = t_test_0(evaluations, model_var, dof=dof)
     elif test_type == 'bootstrap':
-        p_zero = ((evaluations <= 0).sum(axis=0) + 1) / evaluations.shape[0]
+        pass
     elif test_type == 'ranksum':
         p_zero = ranksum_value_test(evaluations, 0)
     else:

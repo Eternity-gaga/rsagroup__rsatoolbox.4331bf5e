@@ -667,17 +667,11 @@ class TemporalDataset(Dataset):
                 with subset defined by the selected time_descriptor
 
         """
-
-        time = get_unique_unsorted(self.time_descriptors[by])
         sel_time = [t for t in time if t_from <= t <= t_to]
 
         selection = num_index(self.time_descriptors[by], sel_time)
-        measurements = self.measurements[:, :, selection]
-        descriptors = self.descriptors
         obs_descriptors = self.obs_descriptors
         channel_descriptors = self.channel_descriptors
-        time_descriptors = subset_descriptor(
-            self.time_descriptors, selection)
         dataset = TemporalDataset(
             measurements=measurements,
             descriptors=descriptors,

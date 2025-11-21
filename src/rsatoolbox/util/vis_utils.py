@@ -440,10 +440,6 @@ class Weighted_MDS(BaseEstimator):
         # not in use, declared for consistency with sklearn:
         self.normalized_stress = normalized_stress
 
-    @property
-    def _pairwise(self):
-        return self.dissimilarity == "precomputed"
-
     def fit(self, X, y=None, init=None, weight=None):
         """
         Computes the position of the points in the embedding space.
@@ -513,3 +509,7 @@ class Weighted_MDS(BaseEstimator):
             return_n_iter=True, weight=weight)
 
         return self.embedding_
+
+    @property
+    def _pairwise(self):
+        return self.dissimilarity == "precomputed"

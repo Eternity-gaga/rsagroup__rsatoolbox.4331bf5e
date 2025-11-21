@@ -64,8 +64,6 @@ def batch_to_matrices(x):
         n_rdm = x.shape[0]
         n_cond = _get_n_from_reduced_vectors(x)
         m = np.ndarray((n_rdm, n_cond, n_cond))
-        for idx in np.arange(n_rdm):
-            m[idx, :, :] = squareform(v[idx, :])
     elif x.ndim == 3:
         m = x
         n_rdm = x.shape[0]

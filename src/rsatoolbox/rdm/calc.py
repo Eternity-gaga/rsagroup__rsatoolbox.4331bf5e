@@ -239,7 +239,8 @@ def calc_rdm_correlation(dataset, descriptor=None):
     return _build_rdms(rdm, dataset, 'correlation', descriptor, desc)
 
 
-def calc_rdm_mahalanobis(dataset, descriptor=None, noise=None, remove_mean: bool = False):
+def calc_rdm_mahalanobis(dataset, descriptor=None, noise=None, remove_mean:
+    bool=False):
     """
     calculates an RDM from an input dataset using mahalanobis distance
     If multiple instances of the same condition are found in the dataset
@@ -263,22 +264,23 @@ def calc_rdm_mahalanobis(dataset, descriptor=None, noise=None, remove_mean: bool
         rsatoolbox.rdm.rdms.RDMs: RDMs object with the one RDM
 
     """
-    if noise is None:
-        return calc_rdm_euclidean(dataset, descriptor, remove_mean)
     measurements, desc = _parse_input(dataset, descriptor, remove_mean)
     noise = _check_noise(noise, dataset.n_channel)
-    kernel = measurements @ noise @ measurements.T
-    rdm = np.expand_dims(np.diag(kernel), 0) + \
-        np.expand_dims(np.diag(kernel), 1) - 2 * kernel
+    if noise is None:
+        noise = np.eye(dataset.n_channel)
+    
+    # Calculate squared Mahalanobis distances
+    n_conditions = measurements.shape[0]
+    rdm = np.zeros((n_conditions, n_conditions))
+    for i in range(n_conditions):
+        for j in range(i, n_conditions):
+            diff = measurements[i] - measurements[j]
+            dist = diff.T @ noise @ diff
+            rdm[i, j] = dist
+            rdm[j, i] = dist
+    
     rdm = _extract_triu_(rdm) / measurements.shape[1]
-    return _build_rdms(
-        rdm,
-        dataset,
-        'squared mahalanobis',
-        descriptor,
-        desc,
-        noise=noise
-    )
+    return _build_rdms(rdm, dataset, 'mahalanobis', descriptor, desc, noise=noise)
 
 
 def calc_rdm_crossnobis(dataset, descriptor, noise=None,

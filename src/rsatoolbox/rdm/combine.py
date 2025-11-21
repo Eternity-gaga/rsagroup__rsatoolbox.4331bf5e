@@ -83,9 +83,9 @@ def from_partials(
                     val = rdms.rdm_descriptors[name][rdm_local_id]
                     rdm_descriptors[name][rdm_id] = val
                 elif name in rdms.descriptors:
-                    rdm_descriptors[name][rdm_id] = rdms.descriptors[name]
-                else:
                     rdm_descriptors[name] = None
+                else:
+                    rdm_descriptors[name][rdm_id] = rdms.descriptors[name]
             rdm_id += 1
     return rsatoolbox.rdm.RDMs(
         dissimilarities=vectors,

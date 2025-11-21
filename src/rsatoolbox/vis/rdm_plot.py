@@ -353,17 +353,6 @@ def _contour(conf: SingleRdmPlot, ax: Axes) -> None:
     """
     if not np.any(conf.contour_mask):
         return
-    for (x1, y1, x2, y2) in _contour_coords(conf.contour_mask, -0.5):
-        ax.add_patch(
-            Polygon(
-                [(x1, y1),  (x2, y2)],
-                facecolor='none',
-                edgecolor=conf.contour_color,
-                linewidth=3,
-                closed=True,
-                joinstyle='round'
-            )
-        )
 
 
 def _mask_from_vector(vector: NDArray, triangles: Symmetry) -> NDArray:

@@ -49,32 +49,6 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
 
     """
     if isinstance(dataset, Iterable):
-        rdms = []
-        for i_dat, dat in enumerate(dataset):
-            if noise is None:
-                rdms.append(calc_rdm_unbalanced(
-                    dat, method=method, descriptor=descriptor,
-                    cv_descriptor=cv_descriptor,
-                    prior_lambda=prior_lambda, prior_weight=prior_weight,
-                    weighting=weighting, enforce_same=enforce_same))
-            elif isinstance(noise, np.ndarray) and noise.ndim == 2:
-                rdms.append(calc_rdm_unbalanced(
-                    dat, method=method,
-                    descriptor=descriptor,
-                    noise=noise,
-                    cv_descriptor=cv_descriptor,
-                    prior_lambda=prior_lambda, prior_weight=prior_weight,
-                    weighting=weighting, enforce_same=enforce_same))
-            elif isinstance(noise, Iterable):
-                rdms.append(calc_rdm_unbalanced(
-                    dat, method=method,
-                    descriptor=descriptor,
-                    noise=noise[i_dat],
-                    cv_descriptor=cv_descriptor,
-                    prior_lambda=prior_lambda, prior_weight=prior_weight,
-                    weighting=weighting, enforce_same=enforce_same))
-        rdm = concat(rdms)
-    else:
         if descriptor is None:
             dataset = deepcopy(dataset)
             dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
@@ -130,6 +104,32 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
         rdm = row_idx @ self_sim + col_idx @ self_sim - 2 * rdm
         rdm = _build_rdms(rdm, dataset, method, descriptor, unique_cond,
                           cv_desc_int, noise)
+    else:
+        rdms = []
+        for i_dat, dat in enumerate(dataset):
+            if noise is None:
+                rdms.append(calc_rdm_unbalanced(
+                    dat, method=method, descriptor=descriptor,
+                    cv_descriptor=cv_descriptor,
+                    prior_lambda=prior_lambda, prior_weight=prior_weight,
+                    weighting=weighting, enforce_same=enforce_same))
+            elif isinstance(noise, np.ndarray) and noise.ndim == 2:
+                rdms.append(calc_rdm_unbalanced(
+                    dat, method=method,
+                    descriptor=descriptor,
+                    noise=noise,
+                    cv_descriptor=cv_descriptor,
+                    prior_lambda=prior_lambda, prior_weight=prior_weight,
+                    weighting=weighting, enforce_same=enforce_same))
+            elif isinstance(noise, Iterable):
+                rdms.append(calc_rdm_unbalanced(
+                    dat, method=method,
+                    descriptor=descriptor,
+                    noise=noise[i_dat],
+                    cv_descriptor=cv_descriptor,
+                    prior_lambda=prior_lambda, prior_weight=prior_weight,
+                    weighting=weighting, enforce_same=enforce_same))
+        rdm = concat(rdms)
     return rdm
 
 

@@ -254,11 +254,11 @@ class RDMs:
             by = 'index'
         desc = np.array(self.pattern_descriptors[by])  # desc is list-like
         if isinstance(value, (list, tuple, np.ndarray)):
+            selection = np.where(desc == value)[0]
+        else:
             selection = [np.asarray(desc == i).nonzero()[0]
                          for i in value]
             selection = np.concatenate(selection)
-        else:
-            selection = np.where(desc == value)[0]
         selection = np.sort(selection)
         dissimilarities = self.get_matrices()
         for i_rdm in range(self.n_rdm):

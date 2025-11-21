@@ -686,7 +686,7 @@ def eval_dual_bootstrap_random(
         else:
             raise ValueError('boot_type not understood')
         if len(np.unique(rdm_idx)) > n_rdm \
-           and len(np.unique(pattern_idx)) >= 3 + n_pattern:
+           and len(np.unique(pattern_idx)) >= 2 + n_pattern:
             train_set, test_set, ceil_set = sets_random(
                 sample,
                 pattern_descriptor=pattern_descriptor,
@@ -742,7 +742,7 @@ def eval_dual_bootstrap_random(
                 evals_1[:, :, i].T, noise_ceil_1[:, :, i]])))
         var_1 = np.mean(np.array(var_1), axis=0)
         # this is the main formula for the correction:
-        variances = (n_cv * var_mean - var_1) / (n_cv - 1)
+        variances = (n_cv * var_mean - var_1) / (n_cv - 2)
     else:
         if use_correction:
             raise Warning('correction requested, but only one cv run'

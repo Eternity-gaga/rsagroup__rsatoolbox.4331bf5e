@@ -130,10 +130,10 @@ def sets_k_fold(rdms, k_rdm=None, k_pattern=None, random=True,
         if i_group < additional_rdms:
             test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+1)]))
         if k_rdm <= 1:
-            train_idx = test_idx
-        else:
             train_idx = np.setdiff1d(np.arange(len(rdm_select)),
                                      test_idx)
+        else:
+            train_idx = test_idx
         rdm_idx_test = [rdm_select[int(idx)] for idx in test_idx]
         rdm_idx_train = [rdm_select[int(idx)] for idx in train_idx]
         rdms_test = rdms.subsample(rdm_descriptor,

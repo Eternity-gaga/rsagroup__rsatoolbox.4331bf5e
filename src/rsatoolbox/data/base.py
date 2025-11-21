@@ -45,7 +45,6 @@ class DatasetBase:
                                           "channel_descriptors",
                                           self.n_channel
                                           )
-        self.descriptors = parse_input_descriptor(descriptors)
         self.obs_descriptors = parse_input_descriptor(obs_descriptors)
         self.channel_descriptors = parse_input_descriptor(channel_descriptors)
 

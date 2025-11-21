@@ -157,9 +157,10 @@ def compare_correlation_cov_weighted(rdm1, rdm2, sigma_k=None):
 
     """
     vector1, vector2, nan_idx = _parse_input_rdms(rdm1, rdm2)
-    # compute by subtracting the mean and then calculating cosine similarity
+    # subtract the mean like in regular correlation
     vector1 = vector1 - np.mean(vector1, 1, keepdims=True)
     vector2 = vector2 - np.mean(vector2, 1, keepdims=True)
+    # compute whitened cosine similarity
     sim = _cosine_cov_weighted(vector1, vector2, sigma_k, nan_idx)
     return sim
 

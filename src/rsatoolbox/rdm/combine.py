@@ -126,7 +126,7 @@ def rescale(rdms, method: str = 'evidence', threshold=1e-8):
     )
 
 
-def _mean(vectors: ndarray, weights: ndarray = None) -> ndarray:
+def _mean(vectors: ndarray, weights: ndarray=None) ->ndarray:
     """Weighted mean of RDM vectors, ignores nans
 
     See :meth:`rsatoolbox.rdm.rdms.RDMs.mean`
@@ -139,10 +139,19 @@ def _mean(vectors: ndarray, weights: ndarray = None) -> ndarray:
         ndarray: Average vector of shape (nconds,)
     """
     if weights is None:
-        weights = np.ones(vectors.shape)
-        weights[np.isnan(vectors)] = np.nan
-    weighted_sum = np.nansum(vectors * weights, axis=0)
-    return weighted_sum / np.nansum(weights, axis=0)
+        weights = np.ones_like(vectors)
+    # Create a mask for valid (non-NaN) values
+    valid_mask = ~np.isnan(vectors)
+    # Apply mask to both vectors and weights
+    masked_vectors = np.where(valid_mask, vectors, 0)
+    masked_weights = np.where(valid_mask, weights, 0)
+    # Compute weighted sum and sum of weights
+    weighted_sum = np.sum(masked_vectors * masked_weights, axis=0)
+    sum_weights = np.sum(masked_weights, axis=0)
+    # Calculate mean, handling cases where sum_weights might be 0
+    with np.errstate(divide='ignore', invalid='ignore'):
+        mean = weighted_sum / sum_weights
+    return mean
 
 
 def _ss(vectors: ndarray) -> ndarray:

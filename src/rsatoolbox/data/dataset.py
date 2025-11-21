@@ -26,7 +26,7 @@ from rsatoolbox.io.pkl import read_dict_pkl
 from rsatoolbox.data.base import DatasetBase
 
 
-class Dataset(DatasetBase):
+class Dataset():
     """
     Dataset class is a standard version of DatasetBase.
     It contains one data set - or multiple data sets with the same structure

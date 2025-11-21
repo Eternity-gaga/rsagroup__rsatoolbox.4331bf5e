@@ -814,20 +814,28 @@ def load_dataset(filename, file_type=None):
 
     Args:
         filename(String): path to file to load
+        file_type(String): optional, either 'hdf5' or 'pkl'. If None,
+            the type is inferred from the filename extension
 
+    Returns:
+        Dataset: the loaded Dataset object
     """
     if file_type is None:
-        if isinstance(filename, str):
-            if filename[-4:] == '.pkl':
-                file_type = 'pkl'
-            elif filename[-3:] == '.h5' or filename[-4:] == 'hdf5':
-                file_type = 'hdf5'
+        if filename.endswith('.hdf5') or filename.endswith('.h5'):
+            file_type = 'hdf5'
+        elif filename.endswith('.pkl'):
+            file_type = 'pkl'
+        else:
+            raise ValueError('Could not infer file type from extension. '
+                           'Please specify file_type as "hdf5" or "pkl"')
+    
     if file_type == 'hdf5':
         data_dict = read_dict_hdf5(filename)
     elif file_type == 'pkl':
         data_dict = read_dict_pkl(filename)
     else:
-        raise ValueError('filetype not understood')
+        raise ValueError('file_type must be either "hdf5" or "pkl"')
+    
     return dataset_from_dict(data_dict)
 
 

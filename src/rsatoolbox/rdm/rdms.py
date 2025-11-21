@@ -455,21 +455,6 @@ class RDMs:
         Raises:
             ValueError: Raised if the method chosen is not implemented
         """
-        for dname, method in kwargs.items():
-            if method == 'alpha':
-                descriptor = self.pattern_descriptors[dname]
-                self.reorder(np.argsort(descriptor, kind='stable'))
-            elif isinstance(method, (list, np.ndarray)):
-                # in this case, `method` is the desired descriptor order
-                new_order = method
-                descriptor = self.pattern_descriptors[dname]
-                if not set(descriptor).issubset(new_order):
-                    raise ValueError(f'Expected {method} to be a permutation \
-                            or subset of {descriptor}')
-                # convert to indices to use `reorder` method
-                self.reorder([list(descriptor).index(x) for x in new_order])
-            else:
-                raise ValueError(f'Unknown sorting method: {method}')
         if reindex:
             self.pattern_descriptors['index'] = list(range(self.n_cond))
 

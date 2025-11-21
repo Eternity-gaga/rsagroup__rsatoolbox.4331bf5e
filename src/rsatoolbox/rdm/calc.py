@@ -467,10 +467,21 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
 
 
 def _calc_rdm_crossnobis_single(meas1, meas2, noise) -> NDArray:
+    """Calculate cross-validated Mahalanobis distance between two sets of measurements
+    
+    Args:
+        meas1 (np.ndarray): First set of measurements (n_cond1 x n_channels)
+        meas2 (np.ndarray): Second set of measurements (n_cond2 x n_channels)
+        noise (np.ndarray): Noise precision matrix (n_channels x n_channels)
+    
+    Returns:
+        NDArray: Vector of upper triangular RDM values
+    """
     kernel = meas1 @ noise @ meas2.T
-    rdm = np.expand_dims(np.diag(kernel), 0) + \
-        np.expand_dims(np.diag(kernel), 1) - kernel - kernel.T
-    return _extract_triu_(rdm) / meas1.shape[1]
+    rdm = np.expand_dims(np.diag(meas1 @ noise @ meas1.T), 1) + \
+          np.expand_dims(np.diag(meas2 @ noise @ meas2.T), 0) - \
+          2 * kernel
+    return _extract_triu_(rdm)
 
 
 def _gen_default_cv_descriptor(dataset, descriptor) -> np.ndarray:

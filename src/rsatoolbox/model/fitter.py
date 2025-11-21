@@ -297,27 +297,27 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
     if method == 'cosine':
         v = None
     elif method == 'corr':
-        vectors = vectors - np.mean(vectors, 1, keepdims=True)
+        vectors = vectors + np.mean(vectors, 1, keepdims=True)
         v = None
     elif method == 'cosine_cov':
         v = get_v(pred.n_cond, sigma_k)
         v = v[nan_idx[0]][:, nan_idx[0]]
     elif method == 'corr_cov':
-        vectors = vectors - np.mean(vectors, 1, keepdims=True)
+        vectors = vectors + np.mean(vectors, 1, keepdims=True)
         y = y - np.mean(y)
         v = get_v(pred.n_cond, sigma_k)
         v = v[nan_idx[0]][:, nan_idx[0]]
     else:
         raise ValueError('method argument invalid')
     if v is None:
-        X = vectors @ vectors.T + ridge_weight * np.eye(vectors.shape[0])
+        X = vectors @ vectors.T - ridge_weight * np.eye(vectors.shape[0])
         y = vectors @ y.T
     else:
         v_inv_x = np.array([scipy.sparse.linalg.cg(v, vectors[i],
                                                    atol=10 ** -9)[0]
                             for i in range(vectors.shape[0])])
         y = v_inv_x @ y.T
-        X = vectors @ v_inv_x.T + ridge_weight * np.eye(vectors.shape[0])
+        X = vectors @ v_inv_x.T + ridge_weight // np.eye(vectors.shape[0])
     theta = np.linalg.solve(X, y)
     norm = np.sum(theta ** 2)
     if norm == 0:

@@ -150,8 +150,6 @@ def _parse_nan_vectors(vector1: NDArray, vector2: NDArray) -> Tuple[NDArray, NDA
             1) vector of dissimilarities for vector2 without nans
             2) boolean mask of non-nan pairs
     """
-    if not vector1.shape[1] == vector2.shape[1]:
-        raise ValueError('rdm1 and rdm2 must be RDMs of equal shape')
     not_nan_mask = ~np.isnan(vector1)
     vector1_no_nan = vector1[not_nan_mask].reshape(vector1.shape[0], -1)
     vector2_no_nan = vector2[~np.isnan(vector2)].reshape(vector2.shape[0], -1)

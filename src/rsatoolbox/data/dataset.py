@@ -850,21 +850,6 @@ def dataset_from_dict(data_dict):
             descriptors=data_dict['descriptors'],
             obs_descriptors=data_dict['obs_descriptors'],
             channel_descriptors=data_dict['channel_descriptors'])
-    elif data_dict['type'] == 'DatasetBase':
-        data = DatasetBase(
-            data_dict['measurements'],
-            descriptors=data_dict['descriptors'],
-            obs_descriptors=data_dict['obs_descriptors'],
-            channel_descriptors=data_dict['channel_descriptors'])
-    elif data_dict['type'] == 'TemporalDataset':
-        data = TemporalDataset(
-            data_dict['measurements'],
-            descriptors=data_dict['descriptors'],
-            obs_descriptors=data_dict['obs_descriptors'],
-            channel_descriptors=data_dict['channel_descriptors'],
-            time_descriptors=data_dict['time_descriptors'])
-    else:
-        raise ValueError('type of Dataset not recognized')
     return data
 
 

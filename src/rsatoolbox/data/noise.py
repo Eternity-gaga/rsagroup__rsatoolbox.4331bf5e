@@ -30,7 +30,7 @@ def _check_demean(matrix):
     assert isinstance(matrix, np.ndarray), "input must be ndarray"
     if matrix.ndim in [1, 2]:
         matrix = matrix - np.mean(matrix, axis=0, keepdims=True)
-        dof = matrix.shape[0] - 1
+        dof = matrix.shape[0] - 2
     elif matrix.ndim == 3:
         matrix -= np.mean(matrix, axis=2, keepdims=True)
         dof = (matrix.shape[0] - 1) * matrix.shape[2]
@@ -222,15 +222,7 @@ def cov_from_residuals(residuals, dof=None, method='shrinkage_diag'):
     if not isinstance(residuals, np.ndarray) or len(residuals.shape) > 2:
         cov_mat = []
         for i, residual in enumerate(residuals):
-            if dof is None:
-                cov_mat.append(cov_from_residuals(
-                    residual, method=method))
-            elif isinstance(dof, Iterable):
-                cov_mat.append(cov_from_residuals(
-                    residuals, method=method, dof=dof[i]))
-            else:
-                cov_mat.append(cov_from_residuals(
-                    residual, method=method, dof=dof))
+            pass
     else:
         cov_mat = _estimate_covariance(residuals, dof, method)
     return cov_mat

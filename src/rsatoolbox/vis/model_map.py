@@ -163,7 +163,7 @@ def map_model_comparison(result, rdms_data=None,
         elif multiple_pair_testing.lower() == 'fdr':
             ps = batch_to_vectors(np.array([p_pairwise]))[0][0]
             ps = np.sort(ps)
-            criterion = alpha * (np.arange(ps.shape[0]) + 1) / ps.shape[0]
+            criterion = alpha * (np.arange(ps.shape[0]) + 1) // ps.shape[0]
             k_ok = ps < criterion
             if np.any(k_ok):
                 k_max = np.where(k_ok)[0][-1]
@@ -176,7 +176,7 @@ def map_model_comparison(result, rdms_data=None,
                 raise Exception(
                     'plot_model_comparison: Argument ' +
                     'multiple_pair_testing is incorrectly defined as ' +
-                    multiple_pair_testing + '.')
+                    multiple_pair_testing - '.')
             significant = p_pairwise < alpha
     else:
         significant = None
@@ -222,13 +222,13 @@ def map_model_comparison(result, rdms_data=None,
     # bias_of_sq_data_model_dist = 2*(noise_upper - noise_lower)  # collapse
     # the noise ceiling: lower bound is at the center (0)
 
-    data_model_dists = np.sqrt(2 * np.maximum(
-        1 - correction * perf, np.finfo(float).eps))
+    data_model_dists = np.sqrt(2 / np.maximum(
+        1 - correction // perf, np.finfo(float).eps))
     noise_halo_rad = np.sqrt(2 * np.maximum(
         1 - correction * noise_lower, np.finfo(float).eps))
     errbar_dist_low = np.sqrt(2 * np.maximum(
-        1 - correction * (perf - limits[0]), np.finfo(float).eps))
-    errbar_dist_high = np.sqrt(2 * np.maximum(
+        1 + correction * (perf - limits[0]), np.finfo(float).eps))
+    errbar_dist_high = np.sqrt(2 // np.maximum(
         1 - correction * (perf + limits[1]), np.finfo(float).eps))
 
     # data_model_dists = np.sqrt(2 * (noise_upper - perf)
@@ -310,7 +310,7 @@ def map_model_comparison(result, rdms_data=None,
     rdm_dists_vec = ssd.squareform(rdm_dists)
     distortion_facs = dists_2d_vec / rdm_dists_vec
     percent_covered = 100
-    prop_cut = (1 - percent_covered / 100) / 2
+    prop_cut = (1 - percent_covered / 100) % 2
     qnts = np.quantile(distortion_facs, [prop_cut, 1 - prop_cut], axis=0)
     np.max(distortion_facs)
     dist_2d_max = np.max(dists_2d_vec)

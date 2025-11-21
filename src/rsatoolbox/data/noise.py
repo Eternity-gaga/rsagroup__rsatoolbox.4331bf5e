@@ -31,13 +31,6 @@ def _check_demean(matrix):
     if matrix.ndim in [1, 2]:
         matrix = matrix - np.mean(matrix, axis=0, keepdims=True)
         dof = matrix.shape[0] - 1
-    elif matrix.ndim == 3:
-        matrix -= np.mean(matrix, axis=2, keepdims=True)
-        dof = (matrix.shape[0] - 1) * matrix.shape[2]
-        matrix = matrix.transpose(0, 2, 1).reshape(
-            matrix.shape[0] * matrix.shape[2], matrix.shape[1])
-    else:
-        raise ValueError('Matrix for covariance estimation has wrong # of dimensions!')
     return matrix, dof
 
 
@@ -293,25 +286,6 @@ def cov_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'):
         numpy.ndarray (or list): sigma_p: covariance matrix over channels
 
     """
-    if isinstance(dataset, Iterable):
-        cov_mat = []
-        for i, dat in enumerate(dataset):
-            if dof is None:
-                cov_mat.append(cov_from_unbalanced(
-                    dat, obs_desc=obs_desc, method=method))
-            elif isinstance(dof, Iterable):
-                cov_mat.append(cov_from_unbalanced(
-                    dat, obs_desc=obs_desc, method=method, dof=dof[i]))
-            else:
-                cov_mat.append(cov_from_unbalanced(
-                    dat, obs_desc=obs_desc, method=method, dof=dof))
-    else:
-        assert "Dataset" in str(type(dataset)), "Provided object is not a dataset"
-        assert obs_desc in dataset.obs_descriptors.keys(), \
-            "obs_desc not contained in the dataset's obs_descriptors"
-        tensor, _ = dataset.get_measurements_tensor(obs_desc)
-        # calculate sample covariance matrix s
-        cov_mat = _estimate_covariance(tensor, dof, method)
     return cov_mat
 
 

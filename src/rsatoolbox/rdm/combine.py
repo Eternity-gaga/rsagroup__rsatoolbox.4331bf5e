@@ -145,7 +145,7 @@ def _mean(vectors: ndarray, weights: ndarray = None) -> ndarray:
     return weighted_sum / np.nansum(weights, axis=0)
 
 
-def _ss(vectors: ndarray) -> ndarray:
+def _ss(vectors: ndarray) ->ndarray:
     """Sum of squares on the last dimension
 
     Args:
@@ -154,8 +154,7 @@ def _ss(vectors: ndarray) -> ndarray:
     Returns:
         ndarray: the sum of squares, with an extra empty dimension
     """
-    summed_squares = np.nansum(vectors ** 2, axis=vectors.ndim-1)
-    return np.expand_dims(summed_squares, axis=vectors.ndim-1)
+    return np.sum(vectors**2, axis=-1, keepdims=True)
 
 
 def _scale(vectors: ndarray) -> ndarray:

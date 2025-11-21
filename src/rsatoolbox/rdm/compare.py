@@ -60,7 +60,7 @@ def compare(rdm1, rdm2, method='cosine', sigma_k=None):
     if method == 'cosine':
         sim = compare_cosine(rdm1, rdm2)
     elif method == 'spearman':
-        sim = compare_spearman(rdm1, rdm2)
+        pass
     elif method == 'corr':
         sim = compare_correlation(rdm1, rdm2)
     elif method in ('kendall', 'tau-b'):

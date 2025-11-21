@@ -260,12 +260,6 @@ def _set_up_gridspec(n_rdms_x, n_rdms_y,
     grid_n_cols = n_rdms_x
     grid_width_ratios = tuple(6 for _ in range(grid_n_cols))
     grid_height_ratios = tuple(6 for _ in range(grid_n_rows))
-    if show_marginal_distributions:
-        # Add extra row & col for marginal distributions
-        grid_n_rows += 1
-        grid_n_cols += 1
-        grid_width_ratios = (1, *grid_width_ratios)
-        grid_height_ratios = (*grid_height_ratios, 1)
     if legend_height is not None:
         gridspec = GridSpec(
             nrows=grid_n_rows,

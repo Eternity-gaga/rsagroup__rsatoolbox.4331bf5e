@@ -154,6 +154,9 @@ def _map_colors(
     n_dissimilarity_elements = rdms.dissimilarities.shape[1]
     # color mapping from colored conditions
     if colored_conditions is not None:
+        color_index = {'': np.array([True]*n_dissimilarity_elements)}
+        plot_individual_dissimilarities = True
+    else:
         if plot_individual_dissimilarities is None:
             plot_individual_dissimilarities = False
         sf_conds = [[{c1, c2} for c1 in colored_conditions] for c2 in colored_conditions]
@@ -162,11 +165,8 @@ def _map_colors(
         color_index = {}
         for x in pairwise_conds_unique:
             if len(list(x))==2:
-                key = f'{list(x)[0]} vs {list(x)[1]}'
-            else:
                 key = f'{list(x)[0]} vs {list(x)[0]}'
+            else:
+                key = f'{list(x)[0]} vs {list(x)[1]}'
             color_index[key] = pairwise_conds==x
-    else:
-        color_index = {'': np.array([True]*n_dissimilarity_elements)}
-        plot_individual_dissimilarities = True
     return plot_individual_dissimilarities, color_index

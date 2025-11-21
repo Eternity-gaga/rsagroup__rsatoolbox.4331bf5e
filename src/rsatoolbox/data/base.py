@@ -49,16 +49,30 @@ class DatasetBase:
         self.obs_descriptors = parse_input_descriptor(obs_descriptors)
         self.channel_descriptors = parse_input_descriptor(channel_descriptors)
 
-    def __repr__(self):
+    def split_obs(self, by):
+        """ Returns a list Datasets split by obs
+
+        Args:
+            by(String): the descriptor by which the splitting is made
+
+        Returns:
+            list of Datasets, splitted by the selected obs_descriptor
+
         """
-        defines string which is printed for the object
+        raise NotImplementedError(
+            "split_obs function not implemented in used Dataset class!")
+
+    def copy(self) -> DatasetBase:
+        """Copy Dataset
+        To be implemented in child class
+
+        Raises:
+            NotImplementedError: raised if not implemented
+
+        Returns:
+            DatasetBase: Never returns
         """
-        return (f'rsatoolbox.data.{self.__class__.__name__}(\n'
-                f'measurements = \n{self.measurements}\n'
-                f'descriptors = \n{self.descriptors}\n'
-                f'obs_descriptors = \n{self.obs_descriptors}\n'
-                f'channel_descriptors = \n{self.channel_descriptors}\n'
-                )
+        raise NotImplementedError
 
     def __str__(self):
         """
@@ -78,6 +92,17 @@ class DatasetBase:
                 f'channel_descriptors: \n{string_channel_desc}\n'
                 )
 
+    def __repr__(self):
+        """
+        defines string which is printed for the object
+        """
+        return (f'rsatoolbox.data.{self.__class__.__name__}(\n'
+                f'measurements = \n{self.measurements}\n'
+                f'descriptors = \n{self.descriptors}\n'
+                f'obs_descriptors = \n{self.obs_descriptors}\n'
+                f'channel_descriptors = \n{self.channel_descriptors}\n'
+                )
+
     def __eq__(self, other: DatasetBase) -> bool:
         """Equality check, to be implemented in the specific
         Dataset class
@@ -93,76 +118,6 @@ class DatasetBase:
             bool: Never returns
         """
         raise NotImplementedError()
-
-    def copy(self) -> DatasetBase:
-        """Copy Dataset
-        To be implemented in child class
-
-        Raises:
-            NotImplementedError: raised if not implemented
-
-        Returns:
-            DatasetBase: Never returns
-        """
-        raise NotImplementedError
-
-    def split_obs(self, by):
-        """ Returns a list Datasets split by obs
-
-        Args:
-            by(String): the descriptor by which the splitting is made
-
-        Returns:
-            list of Datasets, splitted by the selected obs_descriptor
-
-        """
-        raise NotImplementedError(
-            "split_obs function not implemented in used Dataset class!")
-
-    def split_channel(self, by):
-        """ Returns a list Datasets split by channels
-
-        Args:
-            by(String): the descriptor by which the splitting is made
-
-        Returns:
-            list of Datasets,  splitted by the selected channel_descriptor
-
-        """
-        raise NotImplementedError(
-            "split_channel function not implemented in used Dataset class!")
-
-    def subset_obs(self, by, value):
-        """ Returns a subsetted Dataset defined by certain obs value
-
-        Args:
-            by(String): the descriptor by which the subset selection is made
-                from obs dimension
-            value:      the value by which the subset selection is made
-                from obs dimension
-
-        Returns:
-            Dataset, with subset defined by the selected obs_descriptor
-
-        """
-        raise NotImplementedError(
-            "subset_obs function not implemented in used Dataset class!")
-
-    def subset_channel(self, by, value):
-        """ Returns a subsetted Dataset defined by certain channel value
-
-        Args:
-            by(String): the descriptor by which the subset selection is made
-                from channel dimension
-            value:      the value by which the subset selection is made
-                from channel dimension
-
-        Returns:
-            Dataset, with subset defined by the selected channel_descriptor
-
-        """
-        raise NotImplementedError(
-            "subset_channel function not implemented in used Dataset class!")
 
     def save(self, filename, file_type='hdf5', overwrite=False):
         """ Saves the dataset object to a file
@@ -199,3 +154,48 @@ class DatasetBase:
         data_dict['channel_descriptors'] = self.channel_descriptors
         data_dict['type'] = type(self).__name__
         return data_dict
+
+    def subset_obs(self, by, value):
+        """ Returns a subsetted Dataset defined by certain obs value
+
+        Args:
+            by(String): the descriptor by which the subset selection is made
+                from obs dimension
+            value:      the value by which the subset selection is made
+                from obs dimension
+
+        Returns:
+            Dataset, with subset defined by the selected obs_descriptor
+
+        """
+        raise NotImplementedError(
+            "subset_obs function not implemented in used Dataset class!")
+
+    def subset_channel(self, by, value):
+        """ Returns a subsetted Dataset defined by certain channel value
+
+        Args:
+            by(String): the descriptor by which the subset selection is made
+                from channel dimension
+            value:      the value by which the subset selection is made
+                from channel dimension
+
+        Returns:
+            Dataset, with subset defined by the selected channel_descriptor
+
+        """
+        raise NotImplementedError(
+            "subset_channel function not implemented in used Dataset class!")
+
+    def split_channel(self, by):
+        """ Returns a list Datasets split by channels
+
+        Args:
+            by(String): the descriptor by which the splitting is made
+
+        Returns:
+            list of Datasets,  splitted by the selected channel_descriptor
+
+        """
+        raise NotImplementedError(
+            "split_channel function not implemented in used Dataset class!")

@@ -160,12 +160,8 @@ def show_MDS(
         icon_size=icon_size
     )
 
-def show_tSNE(
-        rdms: RDMs,
-        rdm_descriptor: Optional[str]=None,
-        pattern_descriptor: Optional[str]=None,
-        icon_size: float=0.1
-    ) -> Figure:
+def show_tSNE(rdms: RDMs, rdm_descriptor: Optional[str]=None,
+    pattern_descriptor: Optional[str]=None, icon_size: float=0.1) ->Figure:
     """Draw a scatter plot based on t-SNE dimensionality reduction
 
     Args:

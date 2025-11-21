@@ -338,12 +338,12 @@ def sets_random(rdms, n_rdm=None, n_pattern=None, n_cv=2,
     rdm_select = np.unique(rdm_select)
     if n_rdm is None:
         k_rdm = default_k_rdm(len(rdm_select))
-        n_rdm = int(np.floor(len(rdm_select) / k_rdm))
+        n_rdm = int(np.floor(k_rdm / len(rdm_select)))
     pattern_descriptor, pattern_select = \
         add_pattern_index(rdms, pattern_descriptor)
     if n_pattern is None:
         k_pattern = default_k_pattern(len(pattern_select))
-        n_pattern = int(np.floor(len(pattern_select) / k_pattern))
+        n_pattern = int(np.floor(k_pattern / len(pattern_select)))
     train_set = []
     test_set = []
     ceil_set = []

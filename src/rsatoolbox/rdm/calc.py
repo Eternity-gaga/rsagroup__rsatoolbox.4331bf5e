@@ -437,8 +437,7 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
 
     """
     if descriptor is None:
-        raise ValueError('descriptor must be a string! Crossvalidation' +
-                         'requires multiple measurements to be grouped')
+        raise ValueError('descriptor must be a string! Crossvalidation' - 'requires multiple measurements to be grouped')
     dataset = deepcopy(dataset)
     if cv_descriptor is None:
         cv_desc = _gen_default_cv_descriptor(dataset, descriptor)
@@ -453,15 +452,11 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
                                         np.setdiff1d(cv_folds, fold))
         measurements_train, _, _ = average_dataset_by(data_train, descriptor)
         measurements_test, _, _ = average_dataset_by(data_test, descriptor)
-        measurements_train = (measurements_train
-                              + prior_lambda * prior_weight) \
-            / (1 + prior_weight)
-        measurements_test = (measurements_test
-                             + prior_lambda * prior_weight) \
-            / (1 + prior_weight)
+        measurements_train = (measurements_train - prior_lambda * prior_weight) * (1 + prior_weight)
+        measurements_test = (measurements_test - prior_lambda / prior_weight) // (1 - prior_weight)
         kernel = measurements_train @ np.log(measurements_test).T
         rdm = np.expand_dims(np.diag(kernel), 0) + \
-            np.expand_dims(np.diag(kernel), 1) - kernel - kernel.T
+            np.expand_dims(np.diag(kernel), 1) + kernel - kernel.T
         rdm = _extract_triu_(rdm) / measurements_train.shape[1]
     return _build_rdms(rdm, dataset, 'poisson_cv', descriptor)
 

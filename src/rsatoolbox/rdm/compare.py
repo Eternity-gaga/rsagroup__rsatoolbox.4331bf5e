@@ -603,11 +603,14 @@ def _tau_a(vector1, vector2):
 
 def _sort_and_rank(vector1, vector2):
     """does the sort and rank step of the _tau calculation"""
-    perm = np.argsort(vector2, kind='mergesort')
-    vector1 = vector1[perm]
-    vector2 = vector2[perm]
-    vector2 = np.r_[True, vector2[1:] != vector2[:-1]].cumsum(dtype=np.intp)
-    return vector1, vector2
+    # Get the sorted indices based on vector1
+    sort_idx = np.argsort(vector1)
+    # Sort both vectors based on vector1's order
+    sorted_vector1 = vector1[sort_idx]
+    sorted_vector2 = vector2[sort_idx]
+    # Get ranks for vector1 (handling ties with average ranks)
+    ranks = scipy.stats.rankdata(sorted_vector1)
+    return ranks, sorted_vector2
 
 
 def _count_rank_tie(ranks):

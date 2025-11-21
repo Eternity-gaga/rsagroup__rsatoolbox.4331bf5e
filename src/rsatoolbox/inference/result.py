@@ -39,6 +39,44 @@ class Result:
 
     """
 
+    def get_model_var(self):
+        """ returns the variance of the evaluation per model """
+        return self.model_var
+
+    def save(self, filename, file_type='hdf5', overwrite=False):
+        """ saves the results into a file.
+
+        Args:
+            filename(String): path to the file
+                [or opened file]
+            file_type(String): Type of file to create:
+                hdf5: hdf5 file
+                pkl: pickle file
+            overwrite(Boolean): overwrites file if it already exists
+
+        """
+        result_dict = self.to_dict()
+        if overwrite:
+            remove_file(filename)
+        if file_type == 'hdf5':
+            write_dict_hdf5(filename, result_dict)
+        elif file_type == 'pkl':
+            write_dict_pkl(filename, result_dict)
+
+    def test_all(self, test_type='t-test'):
+        """ returns all p-values: p_pairwise, p_zero & p_noise
+
+        Args:
+            test_type(String):
+                What kind of tests to run.
+                See rsatoolbox.util.inference_util.all_tests for options
+        """
+        p_pairwise, p_zero, p_noise = all_tests(
+            self.evaluations, self.noise_ceiling, test_type,
+            model_var=self.model_var, diff_var=self.diff_var,
+            noise_ceil_var=self.noise_ceil_var, dof=self.dof)
+        return p_pairwise, p_zero, p_noise
+
     def __init__(self, models, evaluations, method, cv_method, noise_ceiling,
                  variances=None, dof=1, fitter=None, n_rdm=None, n_pattern=None):
         if isinstance(models, rsatoolbox.model.Model):
@@ -71,6 +109,37 @@ class Result:
             self.diff_var = None
             self.noise_ceil_var = None
 
+    def test_zero(self, test_type='t-test'):
+        """returns the p-values for the tests against 0 """
+        return zero_tests(self.evaluations, test_type, self.model_var, self.dof)
+
+    def test_pairwise(self, test_type='t-test'):
+        """returns the pairwise test p-values """
+        return pair_tests(self.evaluations, test_type, self.diff_var, self.dof)
+
+    def to_dict(self):
+        """ Converts the RDMs object into a dict, which can be used for saving
+
+        Returns:
+            results_dict(dict): A dictionary with all the information needed
+                to regenerate the object
+
+        """
+        result_dict = {}
+        result_dict['evaluations'] = self.evaluations
+        result_dict['dof'] = self.dof
+        result_dict['variances'] = self.variances
+        result_dict['noise_ceiling'] = self.noise_ceiling
+        result_dict['method'] = self.method
+        result_dict['cv_method'] = self.cv_method
+        result_dict['n_rdm'] = self.n_rdm
+        result_dict['n_pattern'] = self.n_pattern
+        result_dict['models'] = {}
+        for i_model in range(len(self.models)):
+            key = 'model_%d' % i_model
+            result_dict['models'][key] = self.models[i_model].to_dict()
+        return result_dict
+
     def __repr__(self):
         """ defines string which is printed for the object
         """
@@ -79,10 +148,31 @@ class Result:
                 f'evaluated using {self.cv_method} of {self.method}'
                 )
 
-    def __str__(self):
-        """ defines the output of print
-        """
-        return self.summary()
+    def get_means(self):
+        """ returns the mean evaluations per model """
+        if self.cv_method == 'fixed':
+            perf = np.mean(self.evaluations, axis=0)
+            perf = np.nanmean(perf, axis=-1)
+        elif self.cv_method == 'crossvalidation':
+            perf = np.mean(self.evaluations, axis=0)
+            perf = np.nanmean(perf, axis=-1)
+        else:
+            perf = self.evaluations
+            while len(perf.shape) > 2:
+                perf = np.nanmean(perf, axis=-1)
+            perf = perf[~np.isnan(perf[:, 0])]
+            perf = np.mean(perf, axis=0)
+        return perf
+
+    def get_sem(self):
+        """ returns the SEM of the evaluation per model """
+        if self.model_var is None:
+            return None
+        return np.sqrt(np.maximum(self.model_var, 0))
+
+    def get_noise_ceil(self):
+        """ returns the noise ceiling for the model evaluations """
+        return self.noise_ceiling
 
     def summary(self, test_type='t-test'):
         """
@@ -138,119 +228,15 @@ class Result:
             summary += 'p-values are based on ranksum tests'
         return summary
 
-    def save(self, filename, file_type='hdf5', overwrite=False):
-        """ saves the results into a file.
-
-        Args:
-            filename(String): path to the file
-                [or opened file]
-            file_type(String): Type of file to create:
-                hdf5: hdf5 file
-                pkl: pickle file
-            overwrite(Boolean): overwrites file if it already exists
-
+    def __str__(self):
+        """ defines the output of print
         """
-        result_dict = self.to_dict()
-        if overwrite:
-            remove_file(filename)
-        if file_type == 'hdf5':
-            write_dict_hdf5(filename, result_dict)
-        elif file_type == 'pkl':
-            write_dict_pkl(filename, result_dict)
-
-    def to_dict(self):
-        """ Converts the RDMs object into a dict, which can be used for saving
-
-        Returns:
-            results_dict(dict): A dictionary with all the information needed
-                to regenerate the object
-
-        """
-        result_dict = {}
-        result_dict['evaluations'] = self.evaluations
-        result_dict['dof'] = self.dof
-        result_dict['variances'] = self.variances
-        result_dict['noise_ceiling'] = self.noise_ceiling
-        result_dict['method'] = self.method
-        result_dict['cv_method'] = self.cv_method
-        result_dict['n_rdm'] = self.n_rdm
-        result_dict['n_pattern'] = self.n_pattern
-        result_dict['models'] = {}
-        for i_model in range(len(self.models)):
-            key = 'model_%d' % i_model
-            result_dict['models'][key] = self.models[i_model].to_dict()
-        return result_dict
-
-    def test_all(self, test_type='t-test'):
-        """ returns all p-values: p_pairwise, p_zero & p_noise
-
-        Args:
-            test_type(String):
-                What kind of tests to run.
-                See rsatoolbox.util.inference_util.all_tests for options
-        """
-        p_pairwise, p_zero, p_noise = all_tests(
-            self.evaluations, self.noise_ceiling, test_type,
-            model_var=self.model_var, diff_var=self.diff_var,
-            noise_ceil_var=self.noise_ceil_var, dof=self.dof)
-        return p_pairwise, p_zero, p_noise
-
-    def test_pairwise(self, test_type='t-test'):
-        """returns the pairwise test p-values """
-        return pair_tests(self.evaluations, test_type, self.diff_var, self.dof)
-
-    def test_zero(self, test_type='t-test'):
-        """returns the p-values for the tests against 0 """
-        return zero_tests(self.evaluations, test_type, self.model_var, self.dof)
+        return self.summary()
 
     def test_noise(self, test_type='t-test'):
         """returns the p-values for the tests against the noise ceiling"""
         return nc_tests(self.evaluations, self.noise_ceiling,
                         test_type, self.noise_ceil_var, self.dof)
-
-    def get_means(self):
-        """ returns the mean evaluations per model """
-        if self.cv_method == 'fixed':
-            perf = np.mean(self.evaluations, axis=0)
-            perf = np.nanmean(perf, axis=-1)
-        elif self.cv_method == 'crossvalidation':
-            perf = np.mean(self.evaluations, axis=0)
-            perf = np.nanmean(perf, axis=-1)
-        else:
-            perf = self.evaluations
-            while len(perf.shape) > 2:
-                perf = np.nanmean(perf, axis=-1)
-            perf = perf[~np.isnan(perf[:, 0])]
-            perf = np.mean(perf, axis=0)
-        return perf
-
-    def get_sem(self):
-        """ returns the SEM of the evaluation per model """
-        if self.model_var is None:
-            return None
-        return np.sqrt(np.maximum(self.model_var, 0))
-
-    def get_ci(self, ci_percent, test_type='t-test'):
-        """ returns confidence intervals for the evaluations"""
-        prop_cut = (1 - ci_percent) / 2
-        if test_type == 'bootstrap':
-            perf = self.evaluations
-            while len(perf.shape) > 2:
-                perf = np.nanmean(perf, axis=-1)
-            framed_evals = np.concatenate(
-                (np.tile(np.array(([-np.inf], [np.inf])),
-                         (1, self.n_model)),
-                 perf),
-                axis=0)
-            ci = [np.quantile(framed_evals, prop_cut, axis=0),
-                  np.quantile(framed_evals, 1 - prop_cut, axis=0)]
-        else:
-            tdist = scipy.stats.t
-            std_eval = self.get_sem()
-            means = self.get_means()
-            ci = [means + std_eval * tdist.ppf(prop_cut, self.dof),
-                  means - std_eval * tdist.ppf(prop_cut, self.dof)]
-        return ci
 
     def get_errorbars(self, eb_type='sem', test_type='t-test'):
         """ returns errorbars for the model evaluations"""
@@ -273,13 +259,27 @@ class Result:
                     'the requested confidence interval: ' + eb_type + '.')
         return (errorbar_low, errorbar_high)
 
-    def get_model_var(self):
-        """ returns the variance of the evaluation per model """
-        return self.model_var
-
-    def get_noise_ceil(self):
-        """ returns the noise ceiling for the model evaluations """
-        return self.noise_ceiling
+    def get_ci(self, ci_percent, test_type='t-test'):
+        """ returns confidence intervals for the evaluations"""
+        prop_cut = (1 - ci_percent) / 2
+        if test_type == 'bootstrap':
+            perf = self.evaluations
+            while len(perf.shape) > 2:
+                perf = np.nanmean(perf, axis=-1)
+            framed_evals = np.concatenate(
+                (np.tile(np.array(([-np.inf], [np.inf])),
+                         (1, self.n_model)),
+                 perf),
+                axis=0)
+            ci = [np.quantile(framed_evals, prop_cut, axis=0),
+                  np.quantile(framed_evals, 1 - prop_cut, axis=0)]
+        else:
+            tdist = scipy.stats.t
+            std_eval = self.get_sem()
+            means = self.get_means()
+            ci = [means + std_eval * tdist.ppf(prop_cut, self.dof),
+                  means - std_eval * tdist.ppf(prop_cut, self.dof)]
+        return ci
 
 
 def load_results(filename, file_type=None):

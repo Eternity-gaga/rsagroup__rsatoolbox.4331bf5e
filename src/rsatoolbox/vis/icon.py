@@ -196,9 +196,14 @@ class Icon:
         return self._border_type
 
     @border_type.setter
+    @border_type.setter
     def border_type(self, border_type):
-        self._border_type = border_type
-        self.recompute_final_image()
+        """TODO: Implement this function"""
+        if border_type is None or border_type in ['alpha', 'pad', 'conv']:
+            self._border_type = border_type
+            self.recompute_final_image()
+        else:
+            raise ValueError("border_type must be None, 'alpha', 'pad', or 'conv'")
 
     @property
     def resolution(self):

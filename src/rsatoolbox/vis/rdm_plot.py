@@ -839,11 +839,7 @@ class SingleRdmPlot:
         conf = __class__()
         if rdms.n_rdm > 1:
             raise ValueError("expected single rdm - use show_rdm for multi-panel figures")
-        if cmap == 'classic':
-            cmap = rdm_colormap_classic()
         conf.cmap = cmap
-        if nanmask is None:
-            nanmask = np.eye(rdms.n_cond, dtype=bool)
         conf.nanmask = nanmask
         gridlines = gridlines or list()
         if not np.any(gridlines):

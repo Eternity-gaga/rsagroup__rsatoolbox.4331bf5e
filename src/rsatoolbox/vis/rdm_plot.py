@@ -196,31 +196,27 @@ def _plot_multi_rdm(conf: MultiRdmPlot) -> Tuple[Figure, NDArray, Dict[int, Dict
     return fig, ax_array, handles
 
 
-def _adjust_colorbar_pos(cb: Colorbar, parent: Axes) -> None:
+def _adjust_colorbar_pos(cb: Colorbar, parent: Axes) ->None:
     """Moves figure-level colorbar to the right position
 
     Args:
         cb (Colorbar): The matplotlib colorbar object
         parent (Axes): Parent object axes
     """
-    # key challenge is to obtain a similarly-sized colorbar to the 'panel' case
-    # BUT positioned centered on the reserved subplot axes
-    #parent = ax_array[-1, -1]
-    cbax_parent_orgpos = parent.get_position(original=True)
-    # use last instance of 'image' (should all be yoked at this point)
-    cbax_pos = cb.ax.get_position()
-    # halfway through panel, less the width/height of the colorbar itself
-    x0 = (
-        cbax_parent_orgpos.x0
-        + cbax_parent_orgpos.width / 2
-        - cbax_pos.width / 2
-    )
-    y0 = (
-        cbax_parent_orgpos.y0
-        + cbax_parent_orgpos.height / 2
-        - cbax_pos.height / 2
-    )
-    cb.ax.set_position((x0, y0, cbax_pos.width, cbax_pos.height))
+    # Get the position of the parent axes in figure coordinates
+    parent_pos = parent.get_position()
+    
+    # Calculate new position for colorbar:
+    # - Same height as parent axes
+    # - 5% of parent width as padding
+    # - 10% of parent width as colorbar width
+    pad = 0.05 * parent_pos.width
+    width = 0.1 * parent_pos.width
+    left = parent_pos.x1 + pad
+    right = left + width
+    
+    # Set new position for colorbar
+    cb.ax.set_position([left, parent_pos.y0, width, parent_pos.height])
 
 
 def _rdm_colorbar(mappable: ScalarMappable, fig: Figure, ax: Axes, title: str) -> Colorbar:

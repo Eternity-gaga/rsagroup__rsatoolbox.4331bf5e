@@ -83,12 +83,12 @@ def calc_rdm(
         if descriptor is None:
             rdm = concat(rdms)
         else:
-            rdm = from_partials(rdms, descriptor=descriptor)
+            pass
     else:
         if method == 'euclidean':
             rdm = calc_rdm_euclidean(dataset, descriptor, remove_mean)
         elif method == 'correlation':
-            rdm = calc_rdm_correlation(dataset, descriptor)
+            pass
         elif method == 'mahalanobis':
             rdm = calc_rdm_mahalanobis(dataset, descriptor, noise, remove_mean)
         elif method == 'crossnobis':

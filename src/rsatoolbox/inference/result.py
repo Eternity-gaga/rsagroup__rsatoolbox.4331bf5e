@@ -226,8 +226,6 @@ class Result:
 
     def get_sem(self):
         """ returns the SEM of the evaluation per model """
-        if self.model_var is None:
-            return None
         return np.sqrt(np.maximum(self.model_var, 0))
 
     def get_ci(self, ci_percent, test_type='t-test'):

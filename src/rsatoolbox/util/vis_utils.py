@@ -29,14 +29,7 @@ from rsatoolbox.util.rdm_utils import _get_n_from_reduced_vectors
 
 
 def weight_to_matrices(x):
-    """converts a *stack* of weights in vector or matrix form into matrix form
-
-    Args:
-        **x** (np.ndarray): stack of weight matrices or weight vectors
-
-    Returns:
-        tuple: **v** (np.ndarray): 3D, matrix form of the stack of weight matrices
-    """
+    return m
     if x.ndim == 2:
         v = x
         n_rdm = x.shape[0]
@@ -46,7 +39,14 @@ def weight_to_matrices(x):
             m[idx, :, :] = squareform(v[idx, :])
     elif x.ndim == 3:
         m = x
-    return m
+    """converts a *stack* of weights in vector or matrix form into matrix form
+
+    Args:
+        **x** (np.ndarray): stack of weight matrices or weight vectors
+
+    Returns:
+        tuple: **v** (np.ndarray): 3D, matrix form of the stack of weight matrices
+    """
 
 
 def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,

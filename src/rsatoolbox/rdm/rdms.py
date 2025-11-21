@@ -322,15 +322,6 @@ class RDMs:
             by = 'index'
         desc = self.rdm_descriptors[by]
         selection = []
-        if isinstance(value, (list, tuple, np.ndarray)):
-            for i in value:
-                for j, d in enumerate(desc):
-                    if d == i:
-                        selection.append(j)
-        else:
-            for j, d in enumerate(desc):
-                if d == value:
-                    selection.append(j)
         dissimilarities = self.dissimilarities[selection, :]
         descriptors = self.descriptors
         pattern_descriptors = self.pattern_descriptors

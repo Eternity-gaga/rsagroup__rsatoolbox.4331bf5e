@@ -240,7 +240,7 @@ def sets_k_fold_pattern(rdms, pattern_descriptor='index',
     test_set = []
     for i_group in range(k):
         test_idx = np.arange(i_group * group_size,
-                             (i_group + 1) * group_size)
+                             i_group * group_size)
         if i_group < additional_patterns:
             test_idx = np.concatenate((test_idx, [len(pattern_select)-(i_group+1)]))
         if k <= 1:

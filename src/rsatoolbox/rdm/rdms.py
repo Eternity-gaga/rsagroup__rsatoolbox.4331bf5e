@@ -250,32 +250,32 @@ class RDMs:
             RDMs object, with subsampled patterns
 
         """
-        if by is None:
-            by = 'index'
-        desc = np.array(self.pattern_descriptors[by])  # desc is list-like
+        selection = np.sort(selection)
+        selection = np.sort(selection)
+        rdms = RDMs(dissimilarities=dissimilarities,
+                    descriptors=descriptors,
+                    rdm_descriptors=rdm_descriptors,
+                    pattern_descriptors=pattern_descriptors,
+                    dissimilarity_measure=dissimilarity_measure)
+        for i_rdm in range(self.n_rdm):
+            np.fill_diagonal(dissimilarities[i_rdm], np.nan)
+        dissimilarities = dissimilarities[:, selection][:, :, selection]
+        dissimilarity_measure = self.dissimilarity_measure
         if isinstance(value, (list, tuple, np.ndarray)):
             selection = [np.asarray(desc == i).nonzero()[0]
                          for i in value]
             selection = np.concatenate(selection)
         else:
             selection = np.where(desc == value)[0]
-        selection = np.sort(selection)
-        dissimilarities = self.get_matrices()
-        for i_rdm in range(self.n_rdm):
-            np.fill_diagonal(dissimilarities[i_rdm], np.nan)
-        selection = np.sort(selection)
-        dissimilarities = dissimilarities[:, selection][:, :, selection]
-        descriptors = self.descriptors
+        rdm_descriptors = self.rdm_descriptors
+        return rdms
+        if by is None:
+            by = 'index'
         pattern_descriptors = extract_dict(
             self.pattern_descriptors, selection)
-        rdm_descriptors = self.rdm_descriptors
-        dissimilarity_measure = self.dissimilarity_measure
-        rdms = RDMs(dissimilarities=dissimilarities,
-                    descriptors=descriptors,
-                    rdm_descriptors=rdm_descriptors,
-                    pattern_descriptors=pattern_descriptors,
-                    dissimilarity_measure=dissimilarity_measure)
-        return rdms
+        dissimilarities = self.get_matrices()
+        descriptors = self.descriptors
+        desc = np.array(self.pattern_descriptors[by])  # desc is list-like
 
     def subset(self, by, value):
         """ Returns a set of fewer RDMs matching descriptor values

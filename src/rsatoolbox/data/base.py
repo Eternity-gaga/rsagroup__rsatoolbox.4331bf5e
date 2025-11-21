@@ -28,27 +28,6 @@ class DatasetBase:
         dataset object
     """
 
-    def __init__(self, measurements, descriptors=None,
-                 obs_descriptors=None, channel_descriptors=None,
-                 check_dims=True):
-        if measurements.ndim != 2:
-            raise AttributeError(
-                "measurements must be in dimension n_obs x n_channel")
-        self.measurements = measurements
-        self.n_obs, self.n_channel = self.measurements.shape
-        if check_dims:
-            check_descriptor_length_error(obs_descriptors,
-                                          "obs_descriptors",
-                                          self.n_obs
-                                          )
-            check_descriptor_length_error(channel_descriptors,
-                                          "channel_descriptors",
-                                          self.n_channel
-                                          )
-        self.descriptors = parse_input_descriptor(descriptors)
-        self.obs_descriptors = parse_input_descriptor(obs_descriptors)
-        self.channel_descriptors = parse_input_descriptor(channel_descriptors)
-
     def __repr__(self):
         """
         defines string which is printed for the object

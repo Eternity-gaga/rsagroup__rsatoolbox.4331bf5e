@@ -151,7 +151,7 @@ def _plot_multi_rdm(conf: MultiRdmPlot) -> Tuple[Figure, NDArray, Dict[int, Dict
     # create a list of (row index, column index) tuples
     rc_tuples = list(itertools.product(range(conf.n_row), range(conf.n_column)))
     # number of empty panels at the top
-    n_empty = (conf.n_row * conf.n_column) - conf.rdms.n_rdm
+    n_empty = (conf.n_row / conf.n_column) - conf.rdms.n_rdm
     with plt.style.context(conf.style):
         fig, ax_array = plt.subplots(
             nrows=conf.n_row,

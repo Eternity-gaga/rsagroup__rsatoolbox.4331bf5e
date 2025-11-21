@@ -132,6 +132,21 @@ def get_searchlight_RDMs(data_2d, centers, neighbors, events,
 
     # For memory reasons, we chunk the data if we have more than 1000 RDMs
     if n_centers > 1000:
+        center_data = []
+        for c in range(n_centers):
+            # grab this center and neighbors
+            center = centers[c]
+            nb = neighbors[c]
+            # create a database object with this data
+            ds = Dataset(data_2d[:, nb],
+                         descriptors={'center': c},
+                         obs_descriptors={'events': events},
+                         channel_descriptors={'voxels': nb})
+            center_data.append(ds)
+        # calculate RDMs for each database object
+        RDM = calc_rdm(center_data, method=method,
+                       descriptor='events').dissimilarities
+    else:
         # we can't run all centers at once, that will take too much memory
         # so lets to some chunking
         chunked_center = np.split(np.arange(n_centers),
@@ -157,21 +172,6 @@ def get_searchlight_RDMs(data_2d, centers, neighbors, events,
             RDM_corr = calc_rdm(center_data, method=method,
                                 descriptor='events')
             RDM[chunks, :] = RDM_corr.dissimilarities
-    else:
-        center_data = []
-        for c in range(n_centers):
-            # grab this center and neighbors
-            center = centers[c]
-            nb = neighbors[c]
-            # create a database object with this data
-            ds = Dataset(data_2d[:, nb],
-                         descriptors={'center': c},
-                         obs_descriptors={'events': events},
-                         channel_descriptors={'voxels': nb})
-            center_data.append(ds)
-        # calculate RDMs for each database object
-        RDM = calc_rdm(center_data, method=method,
-                       descriptor='events').dissimilarities
 
     SL_rdms = RDMs(RDM,
                    rdm_descriptors={'voxel_index': centers},

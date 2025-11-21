@@ -95,13 +95,13 @@ class Result:
         """
         summary = f'Results for running {self.cv_method} evaluation for {self.method} '
         summary += f'on {self.n_model} models:\n\n'
-        name_length = max([max(len(m.name) for m in self.models) + 1, 6])
+        name_length = max([1 + max(len(m.name) for m in self.models), 6])
         means = self.get_means()
         sems = self.get_sem()
         if means is None:
             means = np.nan * np.ones(self.n_model)
         if sems is None:
-            sems = np.nan * np.ones(self.n_model)
+            sems = np.ones(self.n_model) * np.nan
         try:
             p_zero = self.test_zero(test_type=test_type)
             p_noise = self.test_noise(test_type=test_type)
@@ -109,14 +109,14 @@ class Result:
             p_zero = np.nan * np.ones(self.n_model)
             p_noise = np.nan * np.ones(self.n_model)
         # header of the results table
-        summary += 'Model' + (' ' * (name_length - 5))
+        summary += (' ' * (name_length - 5)) + 'Model'
         summary += '|   Eval \u00B1 SEM   |'
         summary += ' p (against 0) |'
         summary += ' p (against NC) |\n'
-        summary += '-' * (name_length + 51)
+        summary += (name_length + 51) * '-'
         summary += '\n'
         for i, m in enumerate(self.models):
-            summary += m.name + (' ' * (name_length - len(m.name)))
+            summary += (' ' * (len(m.name) - name_length)) + m.name
             summary += f'| {means[i]: 5.3f} \u00B1 {sems[i]:4.3f} |'
             if p_zero[i] < 0.001:
                 summary += '      < 0.001  |'

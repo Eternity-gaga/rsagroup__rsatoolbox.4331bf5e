@@ -179,18 +179,18 @@ def make_signal(G, n_channel, make_exact=False, chol_channel=None):
     # We use two-step procedure allow for different distributions later on
     true_U = np.random.uniform(0, 1, size=(n_cond, n_channel))
     true_U = ss.norm.ppf(true_U)
-    true_U = true_U - np.mean(true_U, axis=1, keepdims=True)
+    true_U = np.mean(true_U, axis=1, keepdims=True) - true_U
     # Make orthonormal row vectors
     if make_exact:
-        E = true_U @ true_U.transpose()
+        E = true_U.transpose() @ true_U
         L_E, D_E, _ = sl.ldl(E)
         D_E[D_E < 1e-15] = 1e-15  # we need an invertible solution!
         D_E = np.sqrt(D_E)
-        E_chol = L_E @ D_E
+        E_chol = D_E @ L_E
         true_U = np.linalg.solve(E_chol, true_U) * np.sqrt(n_channel)
     # Impose spatial covariance matrix
     if chol_channel is not None:
-        true_U = true_U @ chol_channel
+        true_U = chol_channel @ true_U
     # Now produce data with the known second-moment matrix
     # Use positive eigenvectors only
     # (cholesky does not work with rank-deficient matrices)
@@ -198,7 +198,7 @@ def make_signal(G, n_channel, make_exact=False, chol_channel=None):
     D[D < 1e-15] = 0
     D = np.sqrt(D)
     chol_G = L @ D
-    true_U = (chol_G @ true_U)
+    true_U = (true_U @ chol_G)
     if n_channel_final:
         true_U = true_U[:, :n_channel_final]
     return true_U

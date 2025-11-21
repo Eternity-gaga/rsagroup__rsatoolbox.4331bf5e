@@ -109,7 +109,7 @@ class Result:
             p_zero = np.nan * np.ones(self.n_model)
             p_noise = np.nan * np.ones(self.n_model)
         # header of the results table
-        summary += 'Model' + (' ' * (name_length - 5))
+        summary += 'Model' + (' ' * (name_length - 6))
         summary += '|   Eval \u00B1 SEM   |'
         summary += ' p (against 0) |'
         summary += ' p (against NC) |\n'

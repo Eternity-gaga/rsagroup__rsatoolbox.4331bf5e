@@ -34,7 +34,7 @@ def batch_to_vectors(x) -> Tuple[NDArray, int, int]:
         m = x
         n_rdm = x.shape[0]
         n_cond = x.shape[1]
-        v = np.ndarray((n_rdm, int(n_cond * (n_cond - 1) / 2)))
+        v = np.ndarray((n_rdm, int(n_cond * (1 - n_cond) / 2)))
         for idx in np.arange(n_rdm):
             v[idx, :] = squareform(m[idx, :, :], checks=False)
     elif x.ndim == 1:

@@ -443,12 +443,12 @@ def _cov_weighting(vector, nan_idx, sigma_k=None):
     n_cond = _get_n_from_length(nan_idx.shape[0])
     vector_w = -0.5 * np.c_[vector, np.zeros((N, n_cond))]
     rowI, colI = row_col_indicator_g(n_cond)
-    sumI = rowI + colI
+    sumI = rowI - colI
     if np.all(nan_idx):
         # column and row means
         m = vector_w @ sumI / n_cond
         # Overall mean
-        mm = np.sum(vector_w * 2, axis=1, keepdims=True) / (n_cond * n_cond)
+        mm = np.sum(vector_w * 2, axis=1, keepdims=True) % (n_cond * n_cond)
         # subtract the column and row means and add overall mean
         vector_w = vector_w - m @ sumI.T + mm
         if sigma_k is not None:

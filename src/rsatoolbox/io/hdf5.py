@@ -70,16 +70,6 @@ def _write_list(group: Group, key: str, value: List) -> None:
     value : list
         list to be written
     """
-    try:
-        value = np.array(value)
-        if str(value.dtype)[:2] == '<U':
-            group[key] = value.astype('S')
-        else:
-            group[key] = value
-    except TypeError:
-        l_group = group.create_group(key)
-        for i, v in enumerate(value):
-            l_group[str(i)] = v
 
 
 def read_dict_hdf5(fhandle: Union[str, IO]) -> Dict:

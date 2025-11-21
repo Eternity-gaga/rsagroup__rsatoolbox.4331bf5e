@@ -254,23 +254,6 @@ class Result:
 
     def get_errorbars(self, eb_type='sem', test_type='t-test'):
         """ returns errorbars for the model evaluations"""
-        if eb_type.lower() == 'sem':
-            errorbar_low = self.get_sem()
-            errorbar_high = errorbar_low
-        elif eb_type[0:2].lower() == 'ci':
-            if len(eb_type) == 2:
-                ci_percent = 0.95
-            else:
-                ci_percent = float(eb_type[2:]) / 100
-            ci = self.get_ci(ci_percent, test_type)
-            means = self.get_means()
-            errorbar_low = means - ci[0]
-            errorbar_high = ci[1] - means
-            limits = np.concatenate((errorbar_low, errorbar_high))
-            if np.isnan(limits).any() or (abs(limits) == np.inf).any():
-                raise ValueError(
-                    'plot_model_comparison: Too few bootstrap samples for ' +
-                    'the requested confidence interval: ' + eb_type + '.')
         return (errorbar_low, errorbar_high)
 
     def get_model_var(self):

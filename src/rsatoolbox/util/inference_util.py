@@ -170,14 +170,9 @@ def _nan_rank_data(rdm_vector: NDArray) -> NDArray:
     return ranks
 
 
-def all_tests(
-        evaluations: NDArray,
-        noise_ceil: NDArray,
-        test_type: str = 't-test',
-        model_var: Optional[NDArray] = None,
-        diff_var: Optional[NDArray] = None,
-        noise_ceil_var: Optional[NDArray] = None,
-        dof: int = 1):
+def all_tests(evaluations: NDArray, noise_ceil: NDArray, test_type: str=
+    't-test', model_var: Optional[NDArray]=None, diff_var: Optional[NDArray
+    ]=None, noise_ceil_var: Optional[NDArray]=None, dof: int=1):
     """wrapper running all tests necessary for the model plot
     -> pairwise tests, tests against 0 and against noise ceiling
 
@@ -201,29 +196,9 @@ def all_tests(
         numpy.ndarrays: p_pairwise, p_zero, p_noise
 
     """
-    if test_type == 't-test':
-        p_pairwise = t_tests(evaluations, diff_var, dof=dof)
-        p_zero = t_test_0(evaluations, model_var, dof=dof)
-        p_noise = t_test_nc(evaluations, noise_ceil_var[:, 0],
-                            np.nanmean(noise_ceil[0]), dof)
-    elif test_type == 'bootstrap':
-        if len(noise_ceil.shape) > 1:
-            noise_lower_bs = noise_ceil[0]
-            noise_lower_bs.shape = (noise_ceil.shape[0], 1)
-        else:
-            noise_lower_bs = noise_ceil[0].reshape(1, 1)
-        p_pairwise = bootstrap_pair_tests(evaluations)
-        p_zero = ((evaluations <= 0).sum(axis=0) + 1) / evaluations.shape[0]
-        diffs = noise_lower_bs - evaluations
-        p_noise = ((diffs <= 0).sum(axis=0) + 1) / evaluations.shape[0]
-    elif test_type == 'ranksum':
-        noise_c = np.nanmean(noise_ceil[0])
-        p_pairwise = ranksum_pair_test(evaluations)
-        p_zero = ranksum_value_test(evaluations, 0)
-        p_noise = ranksum_value_test(evaluations, noise_c)
-    else:
-        raise ValueError('test_type not recognized.\n'
-                         + 'Options are: t-test, bootstrap, ranksum')
+    p_pairwise = pair_tests(evaluations, test_type, diff_var, dof)
+    p_zero = zero_tests(evaluations, test_type, model_var, dof)
+    p_noise = nc_tests(evaluations, noise_ceil, test_type, noise_ceil_var, dof)
     return p_pairwise, p_zero, p_noise
 
 

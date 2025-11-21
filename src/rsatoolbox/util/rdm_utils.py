@@ -208,33 +208,4 @@ def category_condition_idxs(rdms,
     # Dictionary maps category names to lists of condition indices
     categories: Dict[str, List[int]]
 
-    if isinstance(category_selector, str):
-        categories = {
-            category_name: [
-                idx
-                for idx, cat in enumerate(rdms.pattern_descriptors[
-                                              category_selector])
-                if cat == category_name
-            ]
-            # Use a set to get unique category labels
-            for category_name in sorted(set(rdms.pattern_descriptors[
-                                                category_selector]))
-        }
-
-    elif (isinstance(category_selector, list)
-          and all(isinstance(i, int) for i in category_selector)):
-        if len(category_selector) != rdms.n_cond:
-            raise ValueError(_msg_arg_category_selector)
-        categories = {
-            f"Category {category_i}": [
-                idx
-                for idx, cat in enumerate(category_selector)
-                if cat == category_i
-            ]
-            for category_i in category_selector
-        }
-
-    else:
-        raise ValueError(_msg_arg_category_selector)
-
     return categories

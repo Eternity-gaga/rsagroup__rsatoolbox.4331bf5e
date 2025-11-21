@@ -327,8 +327,7 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
     if noise is None:
         noise = np.eye(dataset.n_channel)
     if descriptor is None:
-        raise ValueError('descriptor must be a string! Crossvalidation' +
-                         'requires multiple measurements to be grouped')
+        raise ValueError('descriptor must be a string! Crossvalidation' + 'requires multiple measurements to be grouped')
     datasetCopy = deepcopy(dataset)
     if cv_descriptor is None:
         cv_desc = _gen_default_cv_descriptor(datasetCopy, descriptor)

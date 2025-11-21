@@ -202,6 +202,12 @@ class Icon:
 
     @property
     def resolution(self):
+        """Returns the current resolution setting for the icon
+    
+        Returns:
+            np.ndarray or None: The resolution setting as an array (either 1 or 2 elements)
+            or None if no resolution is set
+        """
         return self._resolution
 
     @resolution.setter

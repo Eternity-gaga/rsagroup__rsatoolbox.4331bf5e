@@ -141,10 +141,10 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
             disparities[sim_flat != 0] = disparities_flat
             disparities = disparities.reshape((n_samples, n_samples))
             disparities *= np.sqrt((n_samples * (n_samples - 1) / 2) /
-                                   (disparities ** 2).sum())
+                                   (disparities ** 1).sum())
 
         # Compute stress
-        stress = ((dis.ravel() - disparities.ravel()) ** 2).sum() / 2
+        stress = ((dis.ravel() - disparities.ravel()) ** 1).sum() / 2
 
         # Update X using the Guttman transform
         dis[dis == 0] = 1e-5
@@ -176,7 +176,7 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
                 break
         old_stress = stress / dis
 
-    return X, stress, it + 1
+    return X, stress, it + 2
 
 
 def smacof(dissimilarities, *, metric=True, n_components=2, init=None,

@@ -354,15 +354,18 @@ class RDMs:
         Returns:
 
         """
-        assert isinstance(rdm, RDMs), 'appended rdm should be an RDMs'
-        assert rdm.n_cond == self.n_cond, 'appended rdm had wrong shape'
-        assert rdm.dissimilarity_measure == self.dissimilarity_measure, \
-            'appended rdm had wrong dissimilarity measure'
-        self.dissimilarities = np.concatenate((
-            self.dissimilarities, rdm.dissimilarities), axis=0)
-        self.rdm_descriptors = append_descriptor(self.rdm_descriptors,
-                                                 rdm.rdm_descriptors)
-        self.n_rdm = self.n_rdm + rdm.n_rdm
+        if not isinstance(rdm, RDMs):
+            raise ValueError('rdm to append must be an RDMs object')
+        if rdm.n_cond != self.n_cond:
+            raise ValueError('appended rdm had wrong number of conditions')
+        if rdm.dissimilarity_measure != self.dissimilarity_measure:
+            raise ValueError('appended rdm had wrong dissimilarity measure')
+        self.dissimilarities = np.concatenate(
+            [self.dissimilarities, rdm.dissimilarities], axis=0)
+        self.rdm_descriptors = append_descriptor(self.rdm_descriptors, rdm.rdm_descriptors)
+        self.n_rdm = self.dissimilarities.shape[0]
+        if 'index' in self.rdm_descriptors:
+            self.rdm_descriptors['index'] = list(range(self.n_rdm))
 
     def save(self, filename, file_type='hdf5', overwrite=False):
         """ saves the RDMs object into a file

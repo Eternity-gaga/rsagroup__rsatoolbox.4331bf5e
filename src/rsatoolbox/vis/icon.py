@@ -146,6 +146,11 @@ class Icon:
 
     @property
     def string(self):
+        """Returns the string associated with this icon
+    
+        Returns:
+            str or None: The string annotation for this icon, or None if no string is set
+        """
         return self._string
 
     @string.setter

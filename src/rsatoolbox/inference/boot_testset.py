@@ -41,9 +41,6 @@ def bootstrap_testset(models, data, method='cosine', fitter=None, N=1000,
     if pattern_descriptor is None:
         data.pattern_descriptors['index'] = np.arange(data.n_cond)
         pattern_descriptor = 'index'
-    if rdm_descriptor is None:
-        data.rdm_descriptors['index'] = np.arange(data.n_rdm)
-        rdm_descriptor = 'index'
     for i_sample in range(N):
         sample, rdm_idx, pattern_idx = bootstrap_sample(
             data,

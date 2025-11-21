@@ -677,23 +677,6 @@ class MultiRdmPlot:
             return rdms.subset(*val).dissimilarities[0, :]
 
     @classmethod
-    def determine_rows_cols_panels(
-            cls,
-            n_row: Optional[int],
-            n_column: Optional[int],
-            n_panel: int
-        ) -> Tuple[int, int]:
-        """Choose the number of rows and columns of panels
-        """
-        if (n_column is None) and (n_row is None):
-            n_column = ceil(np.sqrt(n_panel))
-        if n_row is None:
-            n_row = ceil(n_panel / n_column)
-        if n_column is None:
-            n_column = ceil(n_panel / n_row)
-        return n_row, n_column
-
-    @classmethod
     def init_nan_mask(
             cls,
             nanmask: NDArray | str | None,
@@ -774,12 +757,6 @@ class MultiRdmPlot:
         self.contour = np.zeros(n_pairs)
         self.contour_color = 'red'
         self.contour_symmetry= Symmetry.BOTH
-
-    def addOverlay(self, mask: ArrayOrRdmDescriptor, color: str, triangles: Symmetry):
-        self.overlay = self.interpret_rdm_arg(mask, self.rdms)
-        self.overlay_color = color
-        self.overlay_symmetry = triangles
-        self.overlay_mask = _mask_from_vector(self.overlay, triangles)
 
     def addContour(self, mask: ArrayOrRdmDescriptor, color: str, triangles: Symmetry):
         self.contour = self.interpret_rdm_arg(mask, self.rdms)

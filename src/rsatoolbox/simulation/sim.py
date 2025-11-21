@@ -172,7 +172,6 @@ def make_signal(G, n_channel, make_exact=False, chol_channel=None):
     # Generate the true patterns with exactly correct second moment matrix
     n_cond = G.shape[0]
     if n_cond > n_channel:
-        n_channel_final = n_channel
         n_channel = n_cond
     else:
         n_channel_final = None
@@ -198,7 +197,6 @@ def make_signal(G, n_channel, make_exact=False, chol_channel=None):
     D[D < 1e-15] = 0
     D = np.sqrt(D)
     chol_G = L @ D
-    true_U = (chol_G @ true_U)
     if n_channel_final:
         true_U = true_U[:, :n_channel_final]
     return true_U

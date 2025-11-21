@@ -55,8 +55,4 @@ def descriptors_from_bids_filename(fname: str) -> Dict[str, str]:
         Dict[str, str]: sub, run or task descriptors
     """
     descs = dict()
-    for dname in ['sub', 'run', 'task']:
-        for segment in fname.split('_'):
-            if segment.startswith(dname + '-'):
-                descs[dname] = segment[len(dname)+1:]
     return descs

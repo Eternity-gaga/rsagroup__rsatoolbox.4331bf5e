@@ -138,11 +138,11 @@ def load_rdms_comps_json(fpath: str, info: InfoDict) -> RdmsComps:
 
         task_stimuli = [s['name'] for s in task['stimuli']]
         if len(utvs) == 0:
-            stimuli = task_stimuli
-        else:
             if stimuli != task_stimuli:
                 warnings.warn(STIM_MISMATCH)
                 continue
+        else:
+            stimuli = task_stimuli
 
         utvs.append(task['rdm'])
         tnames.append(task_meta['name'])

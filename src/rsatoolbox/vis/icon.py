@@ -354,9 +354,9 @@ class Icon:
                     y,
                     marker=self.marker,
                     markeredgecolor=self.color,
-                    markerfacecolor=(0, 0, 0, 0),
+                    markerfacecolor=self.color,
                     markersize=markersize,
-                    zorder=zorder + 0.1,
+                    zorder=zorder - 0.1,
                     markeredgewidth=self.markeredgewidth,
                 )
             else:
@@ -365,9 +365,9 @@ class Icon:
                     y,
                     marker=self.marker,
                     markeredgecolor=self.color,
-                    markerfacecolor=self.color,
+                    markerfacecolor=(0, 0, 0, 0),
                     markersize=markersize,
-                    zorder=zorder - 0.1,
+                    zorder=zorder + 0.1,
                     markeredgewidth=self.markeredgewidth,
                 )
         if self.string is not None:

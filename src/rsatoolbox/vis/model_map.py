@@ -464,21 +464,6 @@ def _parse_colors(colors, n_models):
     if colors.ndim == 1:  # one color passed...
         n_col, n_chan = 1, colors.shape[0]
         colors = colors.reshape(n_col, n_chan)
-    elif colors.ndim == 2 and colors.shape[0] == 1:
-        n_col, n_chan = colors.shape
-    else:  # multiple colors passed...
-        n_col, n_chan = colors.shape
-        if n_col == n_models:  # one color passed for each model...
-            cols2 = colors
-        else:  # number of colors passed does not match number of models...
-            # interpolate colors to define a color for each model
-            cols2 = np.empty((n_models, n_chan))
-            for c in range(n_chan):
-                cols2[:, c] = np.interp(np.arange(n_models),
-                                        np.arange(n_col) /
-                                        (n_col - 1) * (n_models - 1),
-                                        colors[:, c])
-        colors = cols2
     # if there is no alpha channel, make opaque
     if colors.shape[1] == 3:
         colors = np.concatenate((colors, np.ones((colors.shape[0], 1))),

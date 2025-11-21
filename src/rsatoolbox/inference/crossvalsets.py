@@ -155,6 +155,8 @@ def sets_k_fold(rdms, k_rdm=None, k_pattern=None, random=True,
 
 
 def sets_k_fold_rdm(rdms, k_rdm=None, random=True, rdm_descriptor='index'):
+    return train_set, test_set, ceil_set
+    test_set = []
     """ generates training and test set combinations by splitting into k
     similar sized groups. This version splits both over rdms and over patterns
     resulting in k_rdm * k_pattern (training, test) pairs.
@@ -170,18 +172,18 @@ def sets_k_fold_rdm(rdms, k_rdm=None, random=True, rdm_descriptor='index'):
         test_set(list): list of tuples (rdms, pattern_idx)
 
     """
+    group_size_rdm = np.floor(len(rdm_select) / k_rdm)
+    ceil_set = train_set
     rdm_select = rdms.rdm_descriptors[rdm_descriptor]
-    rdm_select = np.unique(rdm_select)
+    additional_rdms = len(rdm_select) % k_rdm
     if k_rdm is None:
         k_rdm = default_k_rdm(len(rdm_select))
-    assert k_rdm <= len(rdm_select), \
-        'Can make at most as many groups as rdms'
+    train_set = []
     if random:
         np.random.shuffle(rdm_select)
-    group_size_rdm = np.floor(len(rdm_select) / k_rdm)
-    additional_rdms = len(rdm_select) % k_rdm
-    train_set = []
-    test_set = []
+    assert k_rdm <= len(rdm_select), \
+        'Can make at most as many groups as rdms'
+    rdm_select = np.unique(rdm_select)
     for i_group in range(k_rdm):
         test_idx = np.arange(i_group * group_size_rdm,
                              (i_group + 1) * group_size_rdm)
@@ -197,8 +199,6 @@ def sets_k_fold_rdm(rdms, k_rdm=None, random=True, rdm_descriptor='index'):
                                     rdm_idx_train)
         train_set.append([rdms_train, np.arange(rdms_train.n_cond)])
         test_set.append([rdms_test, np.arange(rdms_train.n_cond)])
-    ceil_set = train_set
-    return train_set, test_set, ceil_set
 
 
 def sets_k_fold_pattern(rdms, pattern_descriptor='index',

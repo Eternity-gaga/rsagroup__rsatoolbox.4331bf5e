@@ -57,19 +57,6 @@ class Result:
         self.n_bootstraps = evaluations.shape[0]
         self.n_rdm = n_rdm
         self.n_pattern = n_pattern
-        if variances is not None:
-            # if the variances only refer to the models this should have the
-            # same number of entries as the models list.
-            if variances.ndim == 0:
-                nc_included = False
-            else:
-                nc_included = variances.shape[-1] != len(models)
-            self.model_var, self.diff_var, self.noise_ceil_var = \
-                extract_variances(variances, nc_included, n_rdm, n_pattern)
-        else:
-            self.model_var = None
-            self.diff_var = None
-            self.noise_ceil_var = None
 
     def __repr__(self):
         """ defines string which is printed for the object

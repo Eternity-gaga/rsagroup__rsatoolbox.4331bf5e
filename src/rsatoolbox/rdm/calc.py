@@ -415,7 +415,7 @@ def calc_rdm_poisson(dataset, descriptor=None, prior_lambda=1,
 
 
 def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
-                        prior_weight=0.1, cv_descriptor=None):
+    prior_weight=0.1, cv_descriptor=None):
     """
     calculates an RDM from an input dataset using the crossvalidated
     symmetrized KL-divergence assuming a poisson distribution
@@ -439,31 +439,46 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
     if descriptor is None:
         raise ValueError('descriptor must be a string! Crossvalidation' +
                          'requires multiple measurements to be grouped')
-    dataset = deepcopy(dataset)
+    dataset_copy = deepcopy(dataset)
     if cv_descriptor is None:
-        cv_desc = _gen_default_cv_descriptor(dataset, descriptor)
-        dataset.obs_descriptors['cv_desc'] = cv_desc
+        cv_desc = _gen_default_cv_descriptor(dataset_copy, descriptor)
+        dataset_copy.obs_descriptors['cv_desc'] = cv_desc
         cv_descriptor = 'cv_desc'
-    dataset.sort_by(descriptor)
-    cv_folds = np.unique(np.array(dataset.obs_descriptors[cv_descriptor]))
-    for i_fold in range(len(cv_folds)):
-        fold = cv_folds[i_fold]
-        data_test = dataset.subset_obs(cv_descriptor, fold)
-        data_train = dataset.subset_obs(cv_descriptor,
-                                        np.setdiff1d(cv_folds, fold))
-        measurements_train, _, _ = average_dataset_by(data_train, descriptor)
-        measurements_test, _, _ = average_dataset_by(data_test, descriptor)
-        measurements_train = (measurements_train
-                              + prior_lambda * prior_weight) \
+    dataset_copy.sort_by(descriptor)
+    cv_folds = np.unique(np.array(dataset_copy.obs_descriptors[cv_descriptor]))
+    rdms = []
+    for i_fold, fold in enumerate(cv_folds):
+        data_test = dataset_copy.subset_obs(cv_descriptor, fold)
+        data_train = dataset_copy.subset_obs(
+            cv_descriptor,
+            np.setdiff1d(cv_folds, fold)
+        )
+        measurements_train, _, _ = \
+            average_dataset_by(data_train, descriptor)
+        measurements_test, _, _ = \
+            average_dataset_by(data_test, descriptor)
+        # Apply prior
+        measurements_train = (measurements_train + prior_lambda * prior_weight) \
             / (1 + prior_weight)
-        measurements_test = (measurements_test
-                             + prior_lambda * prior_weight) \
+        measurements_test = (measurements_test + prior_lambda * prior_weight) \
             / (1 + prior_weight)
-        kernel = measurements_train @ np.log(measurements_test).T
-        rdm = np.expand_dims(np.diag(kernel), 0) + \
-            np.expand_dims(np.diag(kernel), 1) - kernel - kernel.T
+        # Calculate KL divergence terms
+        kernel_train_test = measurements_train @ np.log(measurements_test).T
+        kernel_test_train = measurements_test @ np.log(measurements_train).T
+        rdm = np.expand_dims(np.diag(kernel_train_test), 0) + \
+            np.expand_dims(np.diag(kernel_test_train), 1) - \
+            kernel_train_test - kernel_test_train.T
         rdm = _extract_triu_(rdm) / measurements_train.shape[1]
-    return _build_rdms(rdm, dataset, 'poisson_cv', descriptor)
+        rdms.append(rdm)
+    rdms = np.array(rdms)
+    rdm = np.einsum('ij->j', rdms) / rdms.shape[0]
+    return _build_rdms(
+        rdm,
+        dataset_copy,
+        'poisson_cv',
+        descriptor,
+        cv=cv_descriptor
+    )
 
 
 def _calc_rdm_crossnobis_single(meas1, meas2, noise) -> NDArray:

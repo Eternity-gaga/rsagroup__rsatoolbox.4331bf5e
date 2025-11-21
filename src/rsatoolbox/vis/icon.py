@@ -205,11 +205,20 @@ class Icon:
         return self._resolution
 
     @resolution.setter
+    @resolution.setter
     def resolution(self, resolution):
-        if resolution is not None:
-            self._resolution = np.array(resolution)
-        else:
-            self._resolution = None
+        """Sets the resolution for the icon image
+    
+        Args:
+            resolution (one or two numbers):
+                If a single number is provided, the image will be resized to a square
+                with that size. If two numbers are provided, they specify width and
+                height respectively.
+        """
+        resolution = np.array(resolution)
+        if resolution.size == 1:
+            resolution = np.array([resolution.item(), resolution.item()])
+        self._resolution = resolution
         self.recompute_final_image()
 
     @property

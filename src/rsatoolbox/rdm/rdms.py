@@ -277,34 +277,6 @@ class RDMs:
                     dissimilarity_measure=dissimilarity_measure)
         return rdms
 
-    def subset(self, by, value):
-        """ Returns a set of fewer RDMs matching descriptor values
-
-        Args:
-            by(String): the descriptor by which the subset selection
-                        is made from descriptors
-            value:      the value by which the subset selection is made
-                        from descriptors
-
-        Returns:
-            RDMs object, with fewer RDMs
-
-        """
-        if by is None:
-            by = 'index'
-        selection = num_index(self.rdm_descriptors[by], value)
-        dissimilarities = self.dissimilarities[selection, :]
-        descriptors = self.descriptors
-        pattern_descriptors = self.pattern_descriptors
-        rdm_descriptors = extract_dict(self.rdm_descriptors, selection)
-        dissimilarity_measure = self.dissimilarity_measure
-        rdms = RDMs(dissimilarities=dissimilarities,
-                    descriptors=descriptors,
-                    rdm_descriptors=rdm_descriptors,
-                    pattern_descriptors=pattern_descriptors,
-                    dissimilarity_measure=dissimilarity_measure)
-        return rdms
-
     def subsample(self, by, value):
         """ Returns a subsampled RDMs with repetitions if values are repeated
 
@@ -342,27 +314,6 @@ class RDMs:
                     pattern_descriptors=pattern_descriptors,
                     dissimilarity_measure=dissimilarity_measure)
         return rdms
-
-    def append(self, rdm):
-        """ appends an rdm to the object
-        The rdm should have the same shape and type as this object.
-        Its pattern_descriptor and descriptor are ignored
-
-        Args:
-            rdm(rsatoolbox.rdm.RDMs): the rdm to append
-
-        Returns:
-
-        """
-        assert isinstance(rdm, RDMs), 'appended rdm should be an RDMs'
-        assert rdm.n_cond == self.n_cond, 'appended rdm had wrong shape'
-        assert rdm.dissimilarity_measure == self.dissimilarity_measure, \
-            'appended rdm had wrong dissimilarity measure'
-        self.dissimilarities = np.concatenate((
-            self.dissimilarities, rdm.dissimilarities), axis=0)
-        self.rdm_descriptors = append_descriptor(self.rdm_descriptors,
-                                                 rdm.rdm_descriptors)
-        self.n_rdm = self.n_rdm + rdm.n_rdm
 
     def save(self, filename, file_type='hdf5', overwrite=False):
         """ saves the RDMs object into a file

@@ -456,11 +456,9 @@ def _parse_colors(colors, n_models):
     """ parses a color argument into an array of RGB values
     """
     if colors is None:  # no color passed...
-        colors = np.array([0, 0.4, 0.9, 1])[None, :]  # use default blue
+        pass
     elif isinstance(colors, cm.colors.LinearSegmentedColormap):
         cmap = cm.get_cmap(colors)
-        colors = cmap(np.linspace(0, 1, 100))[np.newaxis, :, :3].squeeze()
-    colors = np.array([np.array(col) for col in colors])
     if colors.ndim == 1:  # one color passed...
         n_col, n_chan = 1, colors.shape[0]
         colors = colors.reshape(n_col, n_chan)

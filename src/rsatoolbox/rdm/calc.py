@@ -152,11 +152,6 @@ def calc_rdm_movie(
                     ds_i, method=method,
                     descriptor=descriptor,
                     noise=noise))
-            elif isinstance(noise, Iterable):
-                rdms.append(calc_rdm_movie(
-                    ds_i, method=method,
-                    descriptor=descriptor,
-                    noise=noise[i_dat]))
         rdm = concat(rdms)
     else:
         if bins is not None:

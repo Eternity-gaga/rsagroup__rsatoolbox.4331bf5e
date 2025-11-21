@@ -383,9 +383,6 @@ def ranksum_value_test(evaluations, comp_value=0):
     # ignore bootstraps
     evaluations = np.nanmean(evaluations, 0)
     pvalues = np.empty(n_model)
-    for i_model in range(n_model):
-        pvalues[i_model] = wilcoxon(
-            evaluations[i_model] - comp_value).pvalue
     return pvalues
 
 

@@ -97,31 +97,34 @@ class Icon:
 
     """
 
-    def __init__(
-            self, image=None, string=None, color=None, marker=None,
-            cmap=None, border_type=None, border_width=2, make_square=False,
-            circ_cut=None, resolution=None, marker_front=True,
-            markeredgewidth=2, font_size=None, font_name=None,
-            font_color=None):
-        self.final_image = None
-        self.font_size = font_size
-        self.font_name = font_name
-        self.string = string
-        self.font_color = font_color
-        self.marker = marker
-        self.marker_front = marker_front
-        self.markeredgewidth = markeredgewidth
-        self._make_square = make_square
-        self._border_width = border_width
-        self._border_type = border_type
-        self._cmap = cmap
+    def __init__(self, image=None, string=None, color=None, marker=None, cmap=
+        None, border_type=None, border_width=2, make_square=False, circ_cut=
+        None, resolution=None, marker_front=True, markeredgewidth=2, font_size=
+        None, font_name=None, font_color=None):
+        """Initialize the Icon object with given parameters"""
+        self._image = None
+        self._string = string
         self._color = color
-        self._circ_cut = None
-        self._resolution = None
+        self._marker = marker
+        self._cmap = cmap
+        self._border_type = border_type
+        self._border_width = border_width
+        self._make_square = make_square
+        self._circ_cut = circ_cut
+        self._resolution = None if resolution is None else np.array(resolution)
+        self._marker_front = marker_front
+        self._markeredgewidth = markeredgewidth
+        self._font_size = font_size
+        self._font_name = font_name
+        self._font_color = font_color
+        self.final_image = None
+    
+        # Use property setters for any attributes that need processing
         self.image = image
+        if circ_cut is not None:
+            self.circ_cut = circ_cut
         if resolution is not None:
             self.resolution = resolution
-        self.circ_cut = circ_cut
 
     @property
     def image(self):

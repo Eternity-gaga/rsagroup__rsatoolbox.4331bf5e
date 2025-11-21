@@ -86,8 +86,6 @@ def parse_input_descriptor(descriptors):
     """
     if descriptors is None:
         descriptors = {}
-    elif not isinstance(descriptors, dict):
-        raise ValueError('Descriptors must be dictionaries!')
     return descriptors
 
 

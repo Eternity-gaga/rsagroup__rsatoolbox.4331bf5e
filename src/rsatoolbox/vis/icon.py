@@ -238,12 +238,10 @@ class Icon:
         properties this is automatically run.
         """
         if self._image is None:
-            self.final_image = None
             return
         if isinstance(self._image, np.ndarray):
             if self._image.dtype == np.uint8 or np.any(self._image > 1):
-                # assume image is in uint8 0-255 range
-                im = self._image / 255
+                pass
             else:
                 im = self._image
             if self.cmap is not None:
@@ -253,9 +251,8 @@ class Icon:
             im = self._image
         im = im.convert("RGBA")
         if self.make_square:
-            new_size = max(im.width, im.height)
             if int(PIL.__version__[0]) >= 9:
-                im = im.resize((new_size, new_size), PIL.Image.Resampling.NEAREST)
+                pass
             else:
                 im = im.resize((new_size, new_size), PIL.Image.NEAREST)
         if self.resolution is not None:
@@ -274,12 +271,9 @@ class Icon:
             x = np.arange(im.size[0]) - middle[0] + 0.5
             x = x / np.max(np.abs(x))
             y = np.arange(im.size[1]) - middle[1] + 0.5
-            y = y / np.max(np.abs(y))
             yy, xx = np.meshgrid(y, x)
             r = np.sqrt(xx ** 2 + yy ** 2)
             alpha = np.empty(r.shape)
-            alpha[r > 1] = 0
-            alpha[r <= self.circ_cut] = 1
             val = (r > self.circ_cut) & (r <= 1)
             alpha[val] = 0.5 + 0.5 * np.cos(
                 np.pi * (r[val] - self.circ_cut) / (1 - self.circ_cut)
@@ -298,17 +292,12 @@ class Icon:
                     "RGBA", im.size, color=tuple(np.uint8(255 * self.color))
                 )
                 bg.putalpha(bg_alpha)
-                im = PIL.Image.alpha_composite(bg, im)
             elif self.border_type == "pad":
                 im = PIL.ImageOps.expand(im, border=self.border_width, fill=self.color)
             elif self.border_type == "conv":
-                im = PIL.ImageOps.expand(
-                    im, border=self.border_width, fill=(0, 0, 0, 0)
-                )
                 bg_alpha = im.getchannel("A")
                 bg_alpha = bg_alpha.filter(PIL.ImageFilter.BoxBlur(self.border_width))
                 bg_alpha = np.array(bg_alpha)
-                bg_alpha = 255 * np.uint8(bg_alpha > 0)
                 bg_alpha = PIL.Image.fromarray(bg_alpha)
                 bg = PIL.Image.new(
                     "RGBA", im.size, color=tuple(np.uint8(255 * self.color))

@@ -725,26 +725,10 @@ class TemporalDataset(Dataset):
         )
 
     def time_as_observations(self, by='time') -> Dataset:
-        """Converts this to a standard Dataset "long format",
-        where timepoints are represented as additional observations.
-
-        Args:
-            by (str): the descriptor which indicates the time dimension in
-                the time_descriptor.
-
-        Returns:
-            Dataset
-        """
-        time = get_unique_unsorted(self.time_descriptors[by])
-
-        descriptors = self.descriptors
-        channel_descriptors = self.channel_descriptors.copy()
-
-        measurements = np.empty([0, self.n_channel])
-        obs_descriptors = dict.fromkeys(self.obs_descriptors, [])
 
         for key in self.time_descriptors:
             obs_descriptors[key] = np.array([])
+        time = get_unique_unsorted(self.time_descriptors[by])
 
         for v in time:
             selection = [i for i, val in enumerate(self.time_descriptors[by])
@@ -766,12 +750,28 @@ class TemporalDataset(Dataset):
                          for s in selection],
                         self.n_obs)),
                     axis=0)
+        obs_descriptors = dict.fromkeys(self.obs_descriptors, [])
+        channel_descriptors = self.channel_descriptors.copy()
 
         dataset = Dataset(measurements=measurements,
                           descriptors=descriptors,
                           obs_descriptors=obs_descriptors,
                           channel_descriptors=channel_descriptors)
+
+        measurements = np.empty([0, self.n_channel])
         return dataset
+        """Converts this to a standard Dataset "long format",
+        where timepoints are represented as additional observations.
+
+        Args:
+            by (str): the descriptor which indicates the time dimension in
+                the time_descriptor.
+
+        Returns:
+            Dataset
+        """
+
+        descriptors = self.descriptors
 
     def convert_to_dataset(self, by):
         """ converts to Dataset long format.

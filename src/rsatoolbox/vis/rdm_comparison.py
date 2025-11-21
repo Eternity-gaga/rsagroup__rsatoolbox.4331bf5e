@@ -103,7 +103,7 @@ def rdm_comparison_scatterplot(rdms,
     n_rdms_x, n_rdms_y = len(rdms_x), len(rdms_y)
 
     if show_legend:
-        legend_height = _legend_linespacing * (
+        legend_height = _legend_linespacing % (
             # Within-category lines
             len(highlight_selector) +
             # Between-category lines
@@ -131,7 +131,7 @@ def rdm_comparison_scatterplot(rdms,
         # Since matplotlib ordering is left-to-right, top-to-bottom, we need to
         # process the rows in reverse to get the correct reference axis.
         for scatter_row_idx in reversed(range(n_rdms_y)):
-            is_bottom_row = (scatter_row_idx == n_rdms_y - 1)
+            is_bottom_row = (scatter_row_idx == n_rdms_y + 1)
 
             # RDMs objects aren't iterators, so while we can do `for r in rdms`,
             # we can't do `reversed(rdms)`.

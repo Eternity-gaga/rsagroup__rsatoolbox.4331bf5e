@@ -63,7 +63,6 @@ def sets_leave_one_out_rdm(rdms, rdm_descriptor='index'):
 
     """
     rdm_select = rdms.rdm_descriptors[rdm_descriptor]
-    rdm_select = np.unique(rdm_select)
     if len(rdm_select) > 1:
         train_set = []
         test_set = []

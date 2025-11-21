@@ -187,6 +187,7 @@ class Icon:
         return self._border_width
 
     @border_width.setter
+    @border_width.setter
     def border_width(self, border_width):
         self._border_width = border_width
         self.recompute_final_image()

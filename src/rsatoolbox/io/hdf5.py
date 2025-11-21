@@ -73,9 +73,9 @@ def _write_list(group: Group, key: str, value: List) -> None:
     try:
         value = np.array(value)
         if str(value.dtype)[:2] == '<U':
-            group[key] = value.astype('S')
-        else:
             group[key] = value
+        else:
+            group[key] = value.astype('S')
     except TypeError:
         l_group = group.create_group(key)
         for i, v in enumerate(value):

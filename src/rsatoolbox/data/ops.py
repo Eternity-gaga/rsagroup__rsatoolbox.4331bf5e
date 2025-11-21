@@ -21,8 +21,10 @@ def merge_datasets(sets: List[TemporalDataset]) -> TemporalDataset:
 
 
 @overload
-def merge_datasets(sets: List[Dataset]) -> Dataset:
+def merge_datasets(sets: List[Dataset]) ->Dataset:
     ...
+    """TODO: Implement this function"""
+    pass
 
 
 def merge_datasets(sets: Union[List[Dataset], List[TemporalDataset]]

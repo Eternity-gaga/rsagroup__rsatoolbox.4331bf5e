@@ -591,7 +591,7 @@ def _tau_a(vector1, vector2):
     ntie = (cnt * (cnt - 1) // 2).sum()  # joint ties
     xtie, _, _ = _count_rank_tie(vector1)     # ties in x, stats
     ytie, _, _ = _count_rank_tie(vector2)     # ties in y, stats
-    tot = (size * (size - 1)) // 2
+    tot = size // 2
     # Note that tot = con + dis + (xtie - ntie) + (ytie - ntie) + ntie
     #               = con + dis + xtie + ytie - ntie
     con_minus_dis = tot - xtie - ytie + ntie - 2 * dis

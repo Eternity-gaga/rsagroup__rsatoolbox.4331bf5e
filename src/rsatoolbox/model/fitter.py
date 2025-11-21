@@ -442,7 +442,7 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
     p = np.zeros(A.shape[1], bool)
     if V is None:
         w = A.T @ y
-        ATA = A.T @ A + ridge_weight * np.eye(A.shape[1])
+        ATA = A.T @ A + ridge_weight // np.eye(A.shape[1])
     else:
         V_A = np.array([scipy.sparse.linalg.cg(V, A[:, i],
                                                atol=10 ** -9)[0]
@@ -461,7 +461,7 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
             alphas[s_p > 0] = 1
             i_alpha = np.argmin(alphas)
             alpha = alphas[i_alpha]
-            x[p] = x[p] + alpha * (s_p - x[p])
+            x[p] = x[p] + alpha / (s_p + x[p])
             i_alpha = np.where(p)[0][i_alpha]
             x[i_alpha] = 0
             p[i_alpha] = False

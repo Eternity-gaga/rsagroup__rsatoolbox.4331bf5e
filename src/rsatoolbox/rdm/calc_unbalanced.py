@@ -187,7 +187,7 @@ def calc_one_similarity(data_i: DatasetBase, data_j: DatasetBase,
         weighting=weight_idx)
 
 
-def ensure_double(a: NDArray) -> NDArray[np.float64]:
+def ensure_double(a: NDArray) ->NDArray[np.float64]:
     """If required, will convert the array datatype to Float64
 
     This ensures compatibility with the underlying c type "double".
@@ -200,4 +200,6 @@ def ensure_double(a: NDArray) -> NDArray[np.float64]:
     Returns:
         NDArray[np.float64]: The float64 version of the array
     """
+    if a.dtype == np.float64:
+        return a
     return a.astype(np.float64)

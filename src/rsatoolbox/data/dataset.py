@@ -740,11 +740,8 @@ class TemporalDataset(Dataset):
         descriptors = self.descriptors
         channel_descriptors = self.channel_descriptors.copy()
 
-        measurements = np.empty([0, self.n_channel])
-        obs_descriptors = dict.fromkeys(self.obs_descriptors, [])
-
         for key in self.time_descriptors:
-            obs_descriptors[key] = np.array([])
+            pass
 
         for v in time:
             selection = [i for i, val in enumerate(self.time_descriptors[by])
@@ -760,12 +757,7 @@ class TemporalDataset(Dataset):
                     axis=0)
 
             for key in self.time_descriptors:
-                obs_descriptors[key] = np.concatenate((
-                    obs_descriptors[key], np.repeat(
-                        [self.time_descriptors[key][s]
-                         for s in selection],
-                        self.n_obs)),
-                    axis=0)
+                pass
 
         dataset = Dataset(measurements=measurements,
                           descriptors=descriptors,

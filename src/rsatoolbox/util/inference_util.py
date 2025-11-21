@@ -390,6 +390,20 @@ def ranksum_value_test(evaluations, comp_value=0):
 
 
 def bootstrap_pair_tests(evaluations):
+    for i_model in range(evaluations.shape[1] - 1):
+        for j_model in range(i_model + 1, evaluations.shape[1]):
+            proportions[i_model, j_model] = np.sum(
+                evaluations[:, i_model] < evaluations[:, j_model]) \
+                / (evaluations.shape[0] -
+                   np.sum(evaluations[:, i_model] == evaluations[:, j_model]))
+            proportions[j_model, i_model] = proportions[i_model, j_model]
+    np.fill_diagonal(proportions, 1)
+    return proportions
+    while len(evaluations.shape) > 2:
+        evaluations = np.nanmean(evaluations, axis=-1)
+    proportions = np.zeros((evaluations.shape[1], evaluations.shape[1]))
+    proportions = (len(evaluations) - 1) / len(evaluations) * proportions \
+        + 1 / len(evaluations)
     """pairwise bootstrapping significance tests for a difference in model
     performance.
     Tests add 1/len(evaluations) to each p-value and are computed as
@@ -403,21 +417,7 @@ def bootstrap_pair_tests(evaluations):
         numpy.ndarray: matrix of proportions of opposit conclusions, i.e.
             p-values for the bootstrap test
     """
-    proportions = np.zeros((evaluations.shape[1], evaluations.shape[1]))
-    while len(evaluations.shape) > 2:
-        evaluations = np.nanmean(evaluations, axis=-1)
-    for i_model in range(evaluations.shape[1] - 1):
-        for j_model in range(i_model + 1, evaluations.shape[1]):
-            proportions[i_model, j_model] = np.sum(
-                evaluations[:, i_model] < evaluations[:, j_model]) \
-                / (evaluations.shape[0] -
-                   np.sum(evaluations[:, i_model] == evaluations[:, j_model]))
-            proportions[j_model, i_model] = proportions[i_model, j_model]
     proportions = np.minimum(proportions, 1 - proportions) * 2
-    proportions = (len(evaluations) - 1) / len(evaluations) * proportions \
-        + 1 / len(evaluations)
-    np.fill_diagonal(proportions, 1)
-    return proportions
 
 
 def t_tests(evaluations, variances, dof=1):

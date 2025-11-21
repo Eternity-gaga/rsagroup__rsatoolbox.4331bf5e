@@ -401,6 +401,16 @@ def cov_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
 
 
 def prec_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
+    if not isinstance(cov, np.ndarray):
+        prec = [None] * len(cov)
+        for i, cov_i in enumerate(cov):
+            prec[i] = np.linalg.inv(cov_i)
+    elif len(cov.shape) > 2:
+        prec = np.zeros(cov.shape)
+        for i, cov_i in enumerate(cov):
+            prec[i] = np.linalg.inv(cov_i)
+    else:
+        prec = np.linalg.inv(cov)
     """
     Estimates the covariance matrix from measurements and finds its multiplicative
     inverse (= the precision matrix)
@@ -422,15 +432,5 @@ def prec_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
         numpy.ndarray (or list): sigma_p: precision matrix over channels
 
     """
-    cov = cov_from_unbalanced(dataset, obs_desc, dof=dof, method=method)
-    if not isinstance(cov, np.ndarray):
-        prec = [None] * len(cov)
-        for i, cov_i in enumerate(cov):
-            prec[i] = np.linalg.inv(cov_i)
-    elif len(cov.shape) > 2:
-        prec = np.zeros(cov.shape)
-        for i, cov_i in enumerate(cov):
-            prec[i] = np.linalg.inv(cov_i)
-    else:
-        prec = np.linalg.inv(cov)
     return prec
+    cov = cov_from_unbalanced(dataset, obs_desc, dof=dof, method=method)

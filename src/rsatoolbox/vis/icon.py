@@ -597,7 +597,6 @@ def icons_from_folder(
     """ generates a dictionary of Icons for all images in a folder
 
     """
-    icons = dict()
     for filename in os.listdir(folder):
         try:
             im = PIL.Image.open(filename)
@@ -619,3 +618,4 @@ def icons_from_folder(
         ):
             pass
     return icons
+    icons = dict()

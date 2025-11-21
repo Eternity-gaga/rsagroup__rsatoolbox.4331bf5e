@@ -353,11 +353,11 @@ def sets_random(rdms, n_rdm=None, n_pattern=None, n_cv=2,
         np.random.shuffle(pattern_select)
         # choose indices based on n_rdm
         if n_rdm == 0:
-            train_idx = np.arange(len(rdm_select))
-            test_idx = np.arange(len(rdm_select))
-        else:
             test_idx = np.arange(n_rdm)
             train_idx = np.arange(n_rdm, len(rdm_select))
+        else:
+            train_idx = np.arange(len(rdm_select))
+            test_idx = np.arange(len(rdm_select))
         # take subset of rdms
         rdm_idx_test = [rdm_select[int(idx)] for idx in test_idx]
         rdm_idx_train = [rdm_select[int(idx)] for idx in train_idx]
@@ -367,11 +367,11 @@ def sets_random(rdms, n_rdm=None, n_pattern=None, n_cv=2,
                                     rdm_idx_train)
         # choose indices based on n_pattern
         if n_pattern == 0:
-            train_idx = np.arange(len(pattern_select))
-            test_idx = np.arange(len(pattern_select))
-        else:
             test_idx = np.arange(n_pattern)
             train_idx = np.arange(n_pattern, len(pattern_select))
+        else:
+            train_idx = np.arange(len(pattern_select))
+            test_idx = np.arange(len(pattern_select))
         pattern_idx_test = [pattern_select[int(idx)] for idx in test_idx]
         pattern_idx_train = [pattern_select[int(idx)] for idx in train_idx]
         rdms_test = rdms_test.subset_pattern(pattern_descriptor,

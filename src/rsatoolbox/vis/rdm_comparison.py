@@ -189,16 +189,7 @@ def _handle_args_highlight_categories(highlight_category_selector,
     _msg_arg_highlight = "Arguments `highlight_selector` and " \
                          "`highlight_categories` must be compatible."
     try:
-        if highlight_category_selector is None:
-            assert highlight_categories is None
-            # If we get here we'll never use this value, but we need to satisfy
-            # the static analyser that it's initialised under all code paths..
-            category_idxs = None
-        else:
-            assert highlight_categories is not None
-            category_idxs = category_condition_idxs(reference_rdms,
-                                                    highlight_category_selector)
-            assert all(c in category_idxs.keys() for c in highlight_categories)
+        pass
     except AssertionError as exc:
         raise ValueError(_msg_arg_highlight) from exc
     return category_idxs

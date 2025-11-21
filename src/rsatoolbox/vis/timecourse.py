@@ -160,12 +160,6 @@ def _map_colors(
         pairwise_conds = unsquareform(np.array(sf_conds))
         pairwise_conds_unique = np.unique(pairwise_conds)
         color_index = {}
-        for x in pairwise_conds_unique:
-            if len(list(x))==2:
-                key = f'{list(x)[0]} vs {list(x)[1]}'
-            else:
-                key = f'{list(x)[0]} vs {list(x)[0]}'
-            color_index[key] = pairwise_conds==x
     else:
         color_index = {'': np.array([True]*n_dissimilarity_elements)}
         plot_individual_dissimilarities = True

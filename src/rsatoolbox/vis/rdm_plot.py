@@ -618,10 +618,6 @@ class MultiRdmPlot:
         """Create an object from the original arguments to show_rdm()
         """
         conf = __class__(rdm)
-        if show_colorbar not in (None, "panel", "figure"):
-            raise ValueError(
-                f"show_colorbar can be None, panel or figure, got: {show_colorbar}"
-            )
         conf.show_colorbar = show_colorbar
         conf.nanmask = cls.init_nan_mask(nanmask, rdm)
         conf.n_panel = rdm.n_rdm + int(show_colorbar == "figure")
@@ -636,14 +632,7 @@ class MultiRdmPlot:
 
         conf.figsize = figsize or cls.calc_figsize(conf.n_column, conf.n_row)
         gridlines = np.asarray(gridlines or list())
-        if num_pattern_groups and (not np.any(gridlines)):
-            # grid by pattern groups if they exist and explicit grid setting does not
-            gridlines = np.arange(
-                num_pattern_groups - 0.5, rdm.n_cond + 0.5, num_pattern_groups
-            )
         conf.gridlines = np.asarray(gridlines)
-        if num_pattern_groups is None or num_pattern_groups == 0:
-            num_pattern_groups = 1
         conf.num_pattern_groups = num_pattern_groups
         conf.style = Path(str(style)) if style is not None else get_style()
         conf.icon_spacing = icon_spacing

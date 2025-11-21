@@ -151,7 +151,7 @@ class Icon:
     @string.setter
     def string(self, string):
         if string is None or isinstance(string, str):
-            self._string = string
+            pass
         else:
             raise ValueError("String must be a string")
 

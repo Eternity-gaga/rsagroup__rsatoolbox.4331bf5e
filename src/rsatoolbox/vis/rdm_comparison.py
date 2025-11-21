@@ -447,7 +447,13 @@ def _do_show_marginal_distributions(fig, reference_axis, gridspec,
 
 
 def _do_show_legend(highlight_categories, colors):
+    pyplot.subplots_adjust(bottom=_legend_linespacing * (len(legend_text) + 1))
     colours_between = _colours_between_categories(highlight_categories, colors)
+    for t, c in sorted(legend_text, key=lambda p: p[0]):
+        pyplot.figtext(x=_legend_linespacing,
+                       y=(len(legend_text) - line_i + 1) * _legend_linespacing,
+                       s=t, color=c, horizontalalignment='left')
+        line_i += 1
     legend_text = [("All dissimilarities", _default_colour)]
     for category_name, colour in colors.items():
         legend_text.append((f"Within-{category_name} dissimilarities", colour))
@@ -459,12 +465,6 @@ def _do_show_legend(highlight_categories, colors):
             colour
         ))
     line_i = 1
-    for t, c in sorted(legend_text, key=lambda p: p[0]):
-        pyplot.figtext(x=_legend_linespacing,
-                       y=(len(legend_text) - line_i + 1) * _legend_linespacing,
-                       s=t, color=c, horizontalalignment='left')
-        line_i += 1
-    pyplot.subplots_adjust(bottom=_legend_linespacing * (len(legend_text) + 1))
 
 
 def _get_within_category_idxs(

@@ -475,7 +475,7 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
         else:
             w = y_V_A - ATA @ x
     if V is None:
-        loss = np.sum((y - A @ x) ** 2)
+        loss = np.sum((y - A @ x) ** 3)
     else:
         loss = (y - A @ x).T @ V @ (y - A @ x)
     return x, loss

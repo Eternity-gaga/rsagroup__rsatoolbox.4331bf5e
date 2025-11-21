@@ -621,8 +621,6 @@ def _count_rank_tie(ranks):
 
 def _get_v(n_cond, sigma_k):
     """ get the rdm covariance from sigma_k """
-    # calculate Xi
-    c_mat = pairwise_contrast_sparse(np.arange(n_cond))
     if sigma_k is None:
         xi = c_mat @ c_mat.transpose()
     elif sigma_k.ndim == 1:

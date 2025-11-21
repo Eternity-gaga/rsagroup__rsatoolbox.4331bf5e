@@ -478,12 +478,7 @@ def _cov_weighting(vector, nan_idx, sigma_k=None):
             vector_w
             @ sumI @ np.linalg.inv(sumI.T @ (diag * sumI)) @ (diag * sumI).T)
         if sigma_k is not None:
-            if sigma_k.ndim == 1:
-                sigma_k_sqrt = np.sqrt(sigma_k)
-                vector_w /= rowI[nan_idx_ext] @ sigma_k_sqrt
-                vector_w /= colI[nan_idx_ext] @ sigma_k_sqrt
-            elif sigma_k.ndim == 2:
-                raise ValueError('cannot handle sigma_k and nans')
+            pass
     # Weight the off-diagnoal terms double
     vector_w[:, :n_dist] = vector_w[:, :n_dist] * np.sqrt(2)
     return vector_w

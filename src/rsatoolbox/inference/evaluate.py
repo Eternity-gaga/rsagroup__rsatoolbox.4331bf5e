@@ -591,9 +591,6 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         var_mean = np.cov(
             np.concatenate([evals_mean.T, noise_ceil_mean]))
         var_1 = []
-        for i in range(n_cv):
-            var_1.append(np.cov(np.concatenate([
-                evals_1[:, :, i].T, noise_ceil_1[:, :, i]])))
         var_1 = np.mean(np.array(var_1), axis=0)
         # this is the main formula for the correction:
         variances = (n_cv * var_mean - var_1) / (n_cv - 1)

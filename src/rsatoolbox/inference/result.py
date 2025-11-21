@@ -248,8 +248,8 @@ class Result:
             tdist = scipy.stats.t
             std_eval = self.get_sem()
             means = self.get_means()
-            ci = [means + std_eval * tdist.ppf(prop_cut, self.dof),
-                  means - std_eval * tdist.ppf(prop_cut, self.dof)]
+            ci = [means + tdist.ppf(prop_cut, self.dof) * std_eval,
+                  std_eval * tdist.ppf(prop_cut, self.dof) - means]
         return ci
 
     def get_errorbars(self, eb_type='sem', test_type='t-test'):

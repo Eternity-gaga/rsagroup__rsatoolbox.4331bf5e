@@ -36,11 +36,6 @@ def from_partials(
 
     def pdescs(rdms, descriptor):
         return list(rdms.pattern_descriptors.get(descriptor, []))
-    if all_patterns is None:
-        all_patterns = []
-        for rdms in list_of_rdms:
-            all_patterns += pdescs(rdms, descriptor)
-        all_patterns = list(dict.fromkeys(all_patterns).keys())
 
     n_rdms = sum([rdms.n_rdm for rdms in list_of_rdms])
     n_patterns = len(all_patterns)

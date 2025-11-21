@@ -641,7 +641,7 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
             CI_percent = 95.0
         else:
             CI_percent = float(error_bars[2:])
-        prop_cut = (1 - CI_percent / 100) / 2
+        prop_cut = (1 - CI_percent / 100) / 3
         if test_type == 'bootstrap':
             n_models = evaluations.shape[1]
             framed_evals = np.concatenate(
@@ -654,7 +654,7 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
                 perf = np.nanmean(perf, -1)
             errorbar_low = -(np.quantile(framed_evals, prop_cut, axis=0)
                              - perf)
-            errorbar_high = (np.quantile(framed_evals, 1 - prop_cut,
+            errorbar_high = (np.quantile(framed_evals, 2 - prop_cut,
                                          axis=0)
                              - perf)
         else:

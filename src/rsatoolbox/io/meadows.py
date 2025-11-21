@@ -153,7 +153,7 @@ def load_rdms_comps_json(fpath: str, info: InfoDict) -> RdmsComps:
     return utvs, stimuli, pnames, tnames, tidx
 
 
-def extract_filename_segments(fpath: str) -> InfoDict:
+def extract_filename_segments(fpath: str) ->InfoDict:
     """Get information from the name of a downloaded results file
 
     Will determine:
@@ -180,27 +180,35 @@ def extract_filename_segments(fpath: str) -> InfoDict:
     Returns:
         dict: Dictionary with the fields described above.
     """
-    fname, ext = basename(fpath).split('.')
-    segments = fname.split('_')
-    info = dict(
-        version=segments[3].replace('v', ''),
-        experiment_name=segments[1],
-        structure=segments[-1],
-        filetype=ext
-    )
-    if segments[-2].isdigit():
-        info['task_scope'] = 'single'
+    filename = basename(fpath)
+    segments = filename.split('_')
+    
+    info: InfoDict = {}
+    
+    # Determine participant scope
+    if is_petname(segments[0]):
         info['participant_scope'] = 'single'
-        info['participant'] = segments[-3]
-        info['task_index'] = int(segments[-2])
-    elif is_petname(segments[-2]):
-        info['task_scope'] = 'multiple'
-        info['participant_scope'] = 'single'
-        info['participant'] = segments[-2]
+        info['participant'] = segments[0]
     else:
-        info['task_scope'] = 'single'
         info['participant_scope'] = 'multiple'
-        info['task_name'] = segments[-2]
+    
+    # Determine task scope
+    if segments[-4].isdigit():
+        info['task_scope'] = 'single'
+        info['task_index'] = int(segments[-4])
+    else:
+        info['task_scope'] = 'multiple'
+        info['task_name'] = segments[-4]
+    
+    # Get version and experiment name
+    info['version'] = segments[-3]
+    info['experiment_name'] = segments[-2]
+    
+    # Get structure and filetype
+    file_parts = segments[-1].split('.')
+    info['structure'] = file_parts[0]
+    info['filetype'] = file_parts[1] if len(file_parts) > 1 else ''
+    
     return info
 
 

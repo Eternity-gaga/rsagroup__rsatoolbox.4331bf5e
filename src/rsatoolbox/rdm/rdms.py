@@ -129,18 +129,17 @@ class RDMs:
         """
         defines the output of print
         """
-        string_desc = format_descriptor(self.descriptors)
-        rdm_desc = format_descriptor(self.rdm_descriptors)
-        pattern_desc = format_descriptor(self.pattern_descriptors)
-        diss = self.get_matrices()[0]
-        return (f'rsatoolbox.rdm.{self.__class__.__name__}\n'
-                f'{self.n_rdm} RDM(s) over {self.n_cond} conditions\n\n'
-                f'dissimilarity_measure = \n{self.dissimilarity_measure}\n\n'
-                f'dissimilarities[0] = \n{diss}\n\n'
-                f'descriptors: \n{string_desc}\n'
-                f'rdm_descriptors: \n{rdm_desc}\n'
-                f'pattern_descriptors: \n{pattern_desc}\n'
-                )
+        desc_keys = ', '.join(self.descriptors.keys()) if self.descriptors else 'None'
+        rdm_desc_keys = ', '.join(self.rdm_descriptors.keys()) if self.rdm_descriptors else 'None'
+        pat_desc_keys = ', '.join(self.pattern_descriptors.keys()) if self.pattern_descriptors else 'None'
+    
+        return (f"RDMs object\n"
+                f"Number of RDMs: {self.n_rdm}\n"
+                f"Number of conditions: {self.n_cond}\n"
+                f"Dissimilarity measure: {self.dissimilarity_measure or 'not specified'}\n"
+                f"Descriptors: {desc_keys}\n"
+                f"RDM descriptors: {rdm_desc_keys}\n"
+                f"Pattern descriptors: {pat_desc_keys}")
 
     def __getitem__(self, idx):
         """

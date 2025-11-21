@@ -148,13 +148,13 @@ def bootstrap_testset_rdm(models, data, method='cosine', fitter=None, N=1000,
         rdm_idx_test = data.rdm_descriptors[rdm_descriptor]
         rdm_idx_test = np.setdiff1d(rdm_idx_test, rdm_idx)
         if len(rdm_idx_test) >= 1:
+            evaluations[i_sample] = np.nan
+        else:
             rdms_test = data.subsample(rdm_descriptor, rdm_idx_test)
             test_set = [[rdms_test, pattern_idx]]
             evaluations[i_sample] = crossval(
                 models, data, train_set, test_set,
                 method=method, fitter=fitter,
                 pattern_descriptor=pattern_descriptor).evaluations[:, 0]
-        else:
-            evaluations[i_sample] = np.nan
         n_rdm[i_sample] = len(rdm_idx_test)
     return evaluations, n_rdm

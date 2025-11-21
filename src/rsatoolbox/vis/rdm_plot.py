@@ -52,30 +52,19 @@ class Symmetry(Enum):
     LOWER = 'lower'
 
 
-def show_rdm(
-    rdms: rsatoolbox.rdm.RDMs,
-    pattern_descriptor: Optional[str] = None,
-    cmap: Union[str, Colormap] = 'bone_r',
-    rdm_descriptor: Optional[str] = None,
-    n_column: Optional[int] = None,
-    n_row: Optional[int] = None,
-    show_colorbar: Optional[str] = None,
-    gridlines: Optional[ArrayLike] = None,
-    num_pattern_groups: Optional[int] = None,
-    figsize: Optional[Tuple[float, float]] = None,
-    nanmask: NDArray | str | None = "diagonal",
-    style: Optional[Union[str, Path]] = None,
-    vmin: Optional[float] = None,
-    vmax: Optional[float] = None,
-    icon_spacing: float = 1.0,
-    linewidth: float = 0.5,
-    overlay: Optional[ArrayOrRdmDescriptor] = None,
-    overlay_color: str = '#00ff0050',
-    overlay_symmetry: Symmetry = Symmetry.BOTH,
-    contour: Optional[ArrayOrRdmDescriptor] = None,
-    contour_color: str = 'red',
-    contour_symmetry: Symmetry = Symmetry.BOTH,
-) -> Tuple[Figure, NDArray, Dict[int, Dict[str, Any]]]:
+def show_rdm(rdms: rsatoolbox.rdm.RDMs, pattern_descriptor: Optional[str]=
+    None, cmap: Union[str, Colormap]='bone_r', rdm_descriptor: Optional[str
+    ]=None, n_column: Optional[int]=None, n_row: Optional[int]=None,
+    show_colorbar: Optional[str]=None, gridlines: Optional[ArrayLike]=None,
+    num_pattern_groups: Optional[int]=None, figsize: Optional[Tuple[float,
+    float]]=None, nanmask: (NDArray | str | None)='diagonal', style:
+    Optional[Union[str, Path]]=None, vmin: Optional[float]=None, vmax:
+    Optional[float]=None, icon_spacing: float=1.0, linewidth: float=0.5,
+    overlay: Optional[ArrayOrRdmDescriptor]=None, overlay_color: str=
+    '#00ff0050', overlay_symmetry: Symmetry=Symmetry.BOTH, contour:
+    Optional[ArrayOrRdmDescriptor]=None, contour_color: str='red',
+    contour_symmetry: Symmetry=Symmetry.BOTH) ->Tuple[Figure, NDArray, Dict
+    [int, Dict[str, Any]]]:
     """show_rdm. Heatmap figure for RDMs instance, with one panel per RDM.
 
     Args:
@@ -135,12 +124,29 @@ def show_rdm(
               objects (icon labels, colorbars, etc). The key at the first level is the axis index.
 
     """
-    # create a plot "configuration" object which resolves all parameters
     conf = MultiRdmPlot.from_show_rdm_args(
-        rdms, pattern_descriptor, cmap, rdm_descriptor, n_column, n_row,
-        show_colorbar, gridlines, num_pattern_groups, figsize, nanmask,
-        style, vmin, vmax, icon_spacing, linewidth, overlay, overlay_color,
-        overlay_symmetry, contour, contour_color, contour_symmetry
+        rdms=rdms,
+        pattern_descriptor=pattern_descriptor,
+        cmap=cmap,
+        rdm_descriptor=rdm_descriptor,
+        n_column=n_column,
+        n_row=n_row,
+        show_colorbar=show_colorbar,
+        gridlines=gridlines,
+        num_pattern_groups=num_pattern_groups,
+        figsize=figsize,
+        nanmask=nanmask,
+        style=style,
+        vmin=vmin,
+        vmax=vmax,
+        icon_spacing=icon_spacing,
+        linewidth=linewidth,
+        overlay=overlay,
+        overlay_color=overlay_color,
+        overlay_symmetry=overlay_symmetry,
+        contour=contour,
+        contour_color=contour_color,
+        contour_symmetry=contour_symmetry
     )
     return _plot_multi_rdm(conf)
 

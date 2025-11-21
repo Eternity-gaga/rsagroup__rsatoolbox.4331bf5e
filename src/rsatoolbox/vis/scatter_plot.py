@@ -188,12 +188,8 @@ def show_tSNE(
         icon_size=icon_size
     )
 
-def show_iso(
-        rdms: RDMs,
-        rdm_descriptor: Optional[str]=None,
-        pattern_descriptor: Optional[str]=None,
-        icon_size: float=0.1
-    ) -> Figure:
+def show_iso(rdms: RDMs, rdm_descriptor: Optional[str]=None,
+    pattern_descriptor: Optional[str]=None, icon_size: float=0.1) ->Figure:
     """Draw a scatter plot based on Isomap dimensionality reduction
 
     Args:

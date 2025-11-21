@@ -294,6 +294,13 @@ def cov_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'):
 
     """
     if isinstance(dataset, Iterable):
+        assert "Dataset" in str(type(dataset)), "Provided object is not a dataset"
+        assert obs_desc in dataset.obs_descriptors.keys(), \
+            "obs_desc not contained in the dataset's obs_descriptors"
+        tensor, _ = dataset.get_measurements_tensor(obs_desc)
+        # calculate sample covariance matrix s
+        cov_mat = _estimate_covariance(tensor, dof, method)
+    else:
         cov_mat = []
         for i, dat in enumerate(dataset):
             if dof is None:
@@ -305,13 +312,6 @@ def cov_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'):
             else:
                 cov_mat.append(cov_from_unbalanced(
                     dat, obs_desc=obs_desc, method=method, dof=dof))
-    else:
-        assert "Dataset" in str(type(dataset)), "Provided object is not a dataset"
-        assert obs_desc in dataset.obs_descriptors.keys(), \
-            "obs_desc not contained in the dataset's obs_descriptors"
-        tensor, _ = dataset.get_measurements_tensor(obs_desc)
-        # calculate sample covariance matrix s
-        cov_mat = _estimate_covariance(tensor, dof, method)
     return cov_mat
 
 

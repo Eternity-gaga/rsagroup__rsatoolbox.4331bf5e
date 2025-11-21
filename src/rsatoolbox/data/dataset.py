@@ -210,11 +210,6 @@ class Dataset(DatasetBase):
             "third dimension not in obs_descriptors"
         unique_values = get_unique_unsorted(self.obs_descriptors[by])
         measurements_list = []
-        for v in unique_values:
-            selection = np.array([desc == v
-                                  for desc in self.obs_descriptors[by]])
-            measurements_subset = self.measurements[selection, :]
-            measurements_list.append(measurements_subset)
         measurements_tensor = np.stack(measurements_list, axis=0)
         measurements_tensor = np.swapaxes(measurements_tensor, 1, 2)
         return measurements_tensor, unique_values

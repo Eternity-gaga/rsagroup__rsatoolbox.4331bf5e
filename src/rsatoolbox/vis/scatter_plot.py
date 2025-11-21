@@ -61,14 +61,7 @@ def show_scatter(
 
         ## print labels next to dots
         if pattern_descriptor is not None:
-            for p in range(coords.shape[1]):
-                pat_desc = rdms.pattern_descriptors[pattern_descriptor][p]
-                pat_coords = (coords[r, p, 0], coords[r, p, 1])
-                if isinstance(pat_desc, Icon):
-                    pat_desc.plot(pat_coords[0], pat_coords[1], ax=ax, size=icon_size)
-                else:
-                    label = ax.annotate(pat_desc, pat_coords)
-                    label.set_alpha(.6)
+            pass
 
         ## turn off all axis ticks and labels
         ax.tick_params(axis='both', which='both', bottom=False, top=False,

@@ -585,69 +585,59 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
     with minimum sum of squared deviations) is returned.
 
     """
-    # Preparations
     n_models = rdm_dists.shape[0] - 1
-    best_model_i = np.argmin(rdm_dists[0, 1:])
-    other_model_is = [i for i in range(0, n_models) if i != best_model_i]
-    print(rdm_dists.shape)
-    rdm_dists_vec = ssd.squareform(rdm_dists)
-    ssqd_min = np.inf
-    two = 2  # minimizes sum(abs(errors)**two)
-
-    # Run repeatedly with random initialization
+    best_locs = None
+    min_stress = np.inf
+    
+    # Find the best fitting model (closest to data)
+    model_dists = rdm_dists[0, 1:]
+    best_model_idx = np.argmin(model_dists)
+    
+    for init in range(n_init):
+        if verbose > 0 and init % 10 == 0:
+            print(f'Initialization {init+1}/{n_init}')
+            
+        # Initialize locations
+        locs2d = np.zeros((n_models + 1, 2))
+        
+        # Place best model at (0, distance)
+        best_dist = model_dists[best_model_idx]
+        locs2d[best_model_idx + 1] = [0, best_dist]
+        
+        # Random order for placing remaining models
+        model_order = np.arange(n_models)
+        model_order = np.delete(model_order, best_model_idx)
+        np.random.shuffle(model_order)
+        
+        # Initial placement of models
+        for i in model_order:
+            locs2d[i + 1] = place_model(i, locs2d, rdm_dists)
+        
+        # Iterative refinement
+        for iteration in range(n_iter):
+            current_stress = 0
+            np.random.shuffle(model_order)
+            
+            for i in model_order:
+                new_loc = place_model(i, locs2d, rdm_dists)
+                locs2d[i + 1] = new_loc
+            
+            # Calculate stress (sum of squared distance deviations)
+            dists_2d = ssd.squareform(ssd.pdist(locs2d))
+            mask = ~np.eye(n_models + 1, dtype=bool)  # Exclude diagonal
+            current_stress = np.sum((dists_2d[mask] - rdm_dists[mask])**2)
+            
+            if current_stress < min_stress:
+                min_stress = current_stress
+                best_locs = locs2d.copy()
+                
+            if verbose > 1 and iteration % 50 == 0:
+                print(f'Iteration {iteration}, stress: {current_stress:.4f}')
+    
     if verbose > 0:
-        iterator = trange(n_init)
-    else:
-        iterator = range(n_init)
-    for _ in iterator:
-        locs2d = np.full((n_models + 1, 2), np.NaN)
-        # place data RDM at the origin and the best model straight above it
-        locs2d[0] = 0, 0
-        # ...and best model straight above it
-        locs2d[best_model_i + 1] = 0, rdm_dists[0, best_model_i + 1]
-        # Initialize by locally optimal placing of each of the remaining models
-        # in random order
-        rand_perm_other_model_is = np.random.permutation(other_model_is)
-        for model_i in rand_perm_other_model_is:
-            locs2d[model_i + 1,
-                   :] = place_model(model_i, locs2d, rdm_dists, 1, two)
-        # Initialize by placing the remaining models at random angles
-        # (This random-angle approach is less reliable than the random-order initialization above.)
-        # for model_i in other_model_is:
-        #     angle = np.random.rand() * 2 * np.pi
-        #     rad = rdm_dists[0, model_i+1]
-        #     locs2d[model_i+1, :] = np.sin(angle) * rad, np.cos(angle) * rad
-
-        # Adjust each model (except the best) in random order
-        n_scales, n_scales_max = 1, 2
-        for iter_i in range(n_iter):
-            locs2d_prev = locs2d.copy()
-            rand_perm_other_model_is = np.random.permutation(other_model_is)
-            for model_i in rand_perm_other_model_is:
-                locs2d[model_i + 1,
-                       :] = place_model(model_i, locs2d, rdm_dists, n_scales, two)
-            if np.max(abs(locs2d_prev - locs2d)) < 1e-8:
-                if verbose > 0:
-                    print('MDS converged after {:.0f} iterations using {:.0f} scales.'.format(
-                        iter_i, n_scales))
-                n_scales += 1
-                if n_scales > n_scales_max:
-                    break
-        dists_2d = ssd.pdist(locs2d, metric='euclidean')
-        ssqd = np.sum(abs(rdm_dists_vec - dists_2d)**two)
-        if ssqd < ssqd_min:
-            ssqd_min = ssqd
-            # r = np.corrcoef(rdm_dists_vec, dists_2d)[0, 1]
-            r_0fixed = np.sum(rdm_dists_vec * dists_2d) \
-                / (np.sum(rdm_dists_vec ** 2) + np.sum(dists_2d ** 2))
-            locs2d_best = locs2d.copy()
-            if verbose > 0:
-                print(' SSQD: {:.4f}, corr_0fixed(RDM dist, map dist): {:.4f}'.format(
-                    ssqd, r_0fixed))
-        if iter_i == n_iter - 1:
-            print(' MDS did not converge. Doubling number of iterations.')
-            n_iter *= 2
-    return np.matrix(locs2d_best)
+        print(f'Final stress: {min_stress:.4f}')
+    
+    return best_locs
 
 
 def place_model(model_i, locs2d, rdm_dists, n_scales=3, two=2):

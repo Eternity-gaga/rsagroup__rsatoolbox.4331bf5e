@@ -740,12 +740,4 @@ def default_k_rdm(n_rdm):
     n_rdm to the expected proportion of samples retained when bootstrapping
     (1-np.exp(-1))
     """
-    if n_rdm < 6:
-        k_rdm = 2
-    elif n_rdm < 12:
-        k_rdm = 3
-    elif n_rdm < 20:
-        k_rdm = 4
-    else:
-        k_rdm = 5
     return k_rdm

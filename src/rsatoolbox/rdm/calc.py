@@ -281,8 +281,8 @@ def calc_rdm_mahalanobis(dataset, descriptor=None, noise=None, remove_mean: bool
     )
 
 
-def calc_rdm_crossnobis(dataset, descriptor, noise=None,
-                        cv_descriptor=None, remove_mean: bool = False):
+def calc_rdm_crossnobis(dataset, descriptor, noise=None, cv_descriptor=None,
+    remove_mean: bool=False):
     """
     calculates an RDM from an input dataset using Cross-nobis distance
     This performs leave one out crossvalidation over the cv_descriptor.
@@ -323,66 +323,55 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
         rsatoolbox.rdm.rdms.RDMs: RDMs object with the one RDM
 
     """
-    noise = _check_noise(noise, dataset.n_channel)
-    if noise is None:
-        noise = np.eye(dataset.n_channel)
+    dataset = deepcopy(dataset)
     if descriptor is None:
-        raise ValueError('descriptor must be a string! Crossvalidation' +
-                         'requires multiple measurements to be grouped')
-    datasetCopy = deepcopy(dataset)
+        raise ValueError('descriptor must be specified for crossnobis')
+    dataset.sort_by(descriptor)
+    
     if cv_descriptor is None:
-        cv_desc = _gen_default_cv_descriptor(datasetCopy, descriptor)
-        datasetCopy.obs_descriptors['cv_desc'] = cv_desc
+        cv_desc = _gen_default_cv_descriptor(dataset, descriptor)
+        dataset.obs_descriptors['cv_desc'] = cv_desc
         cv_descriptor = 'cv_desc'
-    datasetCopy.sort_by(descriptor)
-    cv_folds = np.unique(np.array(datasetCopy.obs_descriptors[cv_descriptor]))
-    rdms = []
-    if (noise is None) or (isinstance(noise, np.ndarray) and noise.ndim == 2):
-        for i_fold, fold in enumerate(cv_folds):
-            data_test = datasetCopy.subset_obs(cv_descriptor, fold)
-            data_train = datasetCopy.subset_obs(
-                cv_descriptor,
-                np.setdiff1d(cv_folds, fold)
-            )
-            measurements_train, _, _ = \
-                average_dataset_by(data_train, descriptor)
-            measurements_test, _, _ = \
-                average_dataset_by(data_test, descriptor)
-            if remove_mean:
-                measurements_train -= measurements_train.mean(axis=1, keepdims=True)
-                measurements_test -= measurements_test.mean(axis=1, keepdims=True)
-            rdm = _calc_rdm_crossnobis_single(
-                measurements_train, measurements_test, noise)
-            rdms.append(rdm)
-    else:  # a list of noises was provided
-        measurements = []
-        variances = []
-        for i, i_fold in enumerate(cv_folds):
-            data = datasetCopy.subset_obs(cv_descriptor, i_fold)
-            ma = average_dataset_by(data, descriptor)[0]
-            if remove_mean:
-                ma -= ma.mean(axis=1, keepdims=True)
-            measurements.append(ma)
-            variances.append(np.linalg.inv(noise[i]))
-        for i_fold in range(len(cv_folds)):
-            for j_fold in range(i_fold + 1, len(cv_folds)):
-                if i_fold != j_fold:
-                    rdm = _calc_rdm_crossnobis_single(
-                        measurements[i_fold], measurements[j_fold],
-                        np.linalg.inv(
-                            (variances[i_fold] + variances[j_fold]) / 2)
-                        )
-                    rdms.append(rdm)
-    rdms = np.array(rdms)
-    rdm = np.einsum('ij->j', rdms) / rdms.shape[0]
-    return _build_rdms(
-        rdm,
-        datasetCopy,
-        'crossnobis',
-        descriptor,
-        noise=noise,
-        cv=cv_descriptor
-    )
+    
+    cv_folds = np.unique(dataset.obs_descriptors[cv_descriptor])
+    n_folds = len(cv_folds)
+    
+    # Initialize RDM accumulator
+    rdm = None
+    
+    for i_fold in range(n_folds):
+        fold = cv_folds[i_fold]
+        # Split into train and test sets
+        test_data = dataset.subset_obs(cv_descriptor, fold)
+        train_data = dataset.subset_obs(cv_descriptor, 
+                                       np.setdiff1d(cv_folds, fold))
+        
+        # Average measurements by condition for this fold
+        test_meas, _, _ = average_dataset_by(test_data, descriptor, remove_mean=remove_mean)
+        train_meas, desc, _ = average_dataset_by(train_data, descriptor, remove_mean=remove_mean)
+        
+        # Get noise matrix for this fold if provided
+        if isinstance(noise, (list, np.ndarray)) and len(noise) == n_folds:
+            fold_noise = noise[i_fold]
+        else:
+            fold_noise = noise
+        
+        if fold_noise is None:
+            fold_noise = np.eye(dataset.n_channel)
+        
+        # Calculate cross-validated distances for this fold
+        fold_rdm = _calc_rdm_crossnobis_single(train_meas, test_meas, fold_noise)
+        
+        # Accumulate RDMs across folds
+        if rdm is None:
+            rdm = fold_rdm
+        else:
+            rdm += fold_rdm
+    
+    # Average across folds
+    rdm /= n_folds
+    
+    return _build_rdms(rdm, dataset, 'crossnobis', descriptor, desc, noise=noise)
 
 
 def calc_rdm_poisson(dataset, descriptor=None, prior_lambda=1,

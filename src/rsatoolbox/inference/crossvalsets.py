@@ -113,8 +113,6 @@ def sets_k_fold(rdms, k_rdm=None, k_pattern=None, random=True,
         k_rdm = default_k_rdm(len(rdm_select))
     pattern_descriptor, pattern_select = \
         add_pattern_index(rdms, pattern_descriptor)
-    if k_pattern is None:
-        k_pattern = default_k_pattern(len(pattern_select))
     assert k_rdm <= len(rdm_select), \
         'Can make at most as many groups as rdms'
     if random:

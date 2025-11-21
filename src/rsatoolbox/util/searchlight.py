@@ -35,8 +35,8 @@ def _get_searchlight_neighbors(mask, center, radius=3):
 
     # First mask the obvious points
     # - may actually slow down your calculation depending.
-    x = x[abs(x - cx) < radius]
-    y = y[abs(y - cy) < radius]
+    x = x[abs(cx - x) < radius]
+    y = y[abs(cy - y) < radius]
     z = z[abs(z - cz) < radius]
 
     # Generate grid of points

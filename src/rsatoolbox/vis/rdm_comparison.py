@@ -128,40 +128,6 @@ def rdm_comparison_scatterplot(rdms,
             # distributions show in the first column, so need to bump the column
             # index
             scatter_col_idx += 1
-        # Since matplotlib ordering is left-to-right, top-to-bottom, we need to
-        # process the rows in reverse to get the correct reference axis.
-        for scatter_row_idx in reversed(range(n_rdms_y)):
-            is_bottom_row = (scatter_row_idx == n_rdms_y - 1)
-
-            # RDMs objects aren't iterators, so while we can do `for r in rdms`,
-            # we can't do `reversed(rdms)`.
-            # Hence we have to pull the rdm out by its index.
-            rdm_for_row = rdms_y[scatter_row_idx]
-
-            if reference_axis is None:
-                sub_axis: Axes = fig.add_subplot(gridspec[scatter_row_idx,
-                                                          scatter_col_idx])
-                reference_axis = sub_axis
-            else:
-                sub_axis: Axes = fig.add_subplot(gridspec[scatter_row_idx,
-                                                          scatter_col_idx],
-                                                 sharex=reference_axis,
-                                                 sharey=reference_axis)
-
-            _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col,
-                             highlight_categories, category_idxs,
-                             highlight_selector, colors)
-
-            if is_bottom_row:
-                sub_axis.set_xlabel(f"{rdm_for_col.rdm_descriptors['name'][0]}"
-                                    f" dissimilarity")
-            if is_leftmost_col:
-                sub_axis.set_ylabel(f"{rdm_for_row.rdm_descriptors['name'][0]}"
-                                    f" dissimilarity")
-
-            scatter_axes.append(sub_axis)
-
-            _format_sub_axes(sub_axis, is_bottom_row, is_leftmost_col)
 
     if show_marginal_distributions:
         _do_show_marginal_distributions(fig, reference_axis, gridspec,

@@ -248,7 +248,7 @@ def pair_tests(
 
     """
     if test_type == 't-test':
-        p_pairwise = t_tests(evaluations, diff_var, dof=dof)
+        pass
     elif test_type == 'bootstrap':
         p_pairwise = bootstrap_pair_tests(evaluations)
     elif test_type == 'ranksum':

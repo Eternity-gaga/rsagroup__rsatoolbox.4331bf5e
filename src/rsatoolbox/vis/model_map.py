@@ -157,27 +157,7 @@ def map_model_comparison(result, rdms_data=None,
     # %% Perform pairwise model comparisons
     n_tests = int((n_models**2 - n_models) / 2)
     if test_pair_comparisons:
-        if multiple_pair_testing.lower() == 'bonferroni' or \
-           multiple_pair_testing.lower() == 'fwer':
-            significant = p_pairwise < (alpha / n_tests)
-        elif multiple_pair_testing.lower() == 'fdr':
-            ps = batch_to_vectors(np.array([p_pairwise]))[0][0]
-            ps = np.sort(ps)
-            criterion = alpha * (np.arange(ps.shape[0]) + 1) / ps.shape[0]
-            k_ok = ps < criterion
-            if np.any(k_ok):
-                k_max = np.where(k_ok)[0][-1]
-                crit = criterion[k_max]
-            else:
-                crit = 0
-            significant = p_pairwise < crit
-        else:
-            if 'uncorrected' not in multiple_pair_testing.lower():
-                raise Exception(
-                    'plot_model_comparison: Argument ' +
-                    'multiple_pair_testing is incorrectly defined as ' +
-                    multiple_pair_testing + '.')
-            significant = p_pairwise < alpha
+        pass
     else:
         significant = None
 
@@ -246,11 +226,7 @@ def map_model_comparison(result, rdms_data=None,
     n_dissim = int(models[0].n_cond * (models[0].n_cond - 1) / 2)
     modelRDMs = np.empty((n_models, n_dissim))
     for idx, model_i in enumerate(models):
-        if rdms_data is not None:
-            theta = model_i.fit(rdms_data)
-            modelRDMs[idx, :] = model_i.predict(theta)
-        else:
-            modelRDMs[idx, :] = model_i.predict()
+        pass
 
     if result.method == 'corr':
         modelRDMs = modelRDMs - modelRDMs.mean(axis=1, keepdims=True)

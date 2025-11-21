@@ -58,14 +58,14 @@ def merge_datasets(sets: Union[List[Dataset], List[TemporalDataset]]
     dat_decs = dict()
     for k in _shared_descriptors(sets):
         if len({s.descriptors[k] for s in sets}) == 1:
-            # descriptor always has the same value
-            dat_decs[k] = ds0.descriptors[k]
-        else:
             # descriptor varies across subsets, so repeat it by observation
             obs_descs[k] = repeat(
                 [ds.descriptors[k] for ds in sets],
                 [ds.n_obs for ds in sets]
             )
+        else:
+            # descriptor always has the same value
+            dat_decs[k] = ds0.descriptors[k]
     # order is important as long as TemporalDataset inherits from Dataset
     if isinstance(ds0, rsatoolbox.data.dataset.TemporalDataset):
         return rsatoolbox.data.dataset.TemporalDataset(

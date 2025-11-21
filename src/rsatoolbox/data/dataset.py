@@ -376,148 +376,6 @@ class TemporalDataset(Dataset):
         dataset object
     """
 
-    def __init__(self, measurements, descriptors=None,
-                 obs_descriptors=None, channel_descriptors=None,
-                 time_descriptors=None, check_dims=True):
-
-        if measurements.ndim != 3:
-            raise AttributeError(
-                "measurements must be in dimension n_obs x n_channel x time")
-
-        self.measurements = measurements
-        self.n_obs, self.n_channel, self.n_time = self.measurements.shape
-
-        if time_descriptors is None:
-            time_descriptors = {'time': np.arange(self.n_time)}
-        elif 'time' not in time_descriptors:
-            time_descriptors['time'] = np.arange(self.n_time)
-            raise Warning(
-                "there was no 'time' provided in dictionary time_descriptors"
-                "\n'time' will be set to (0, 1, ..., n_time-1)")
-
-        if check_dims:
-            check_descriptor_length_error(obs_descriptors,
-                                          "obs_descriptors",
-                                          self.n_obs
-                                          )
-            check_descriptor_length_error(channel_descriptors,
-                                          "channel_descriptors",
-                                          self.n_channel
-                                          )
-            check_descriptor_length_error(time_descriptors,
-                                          "time_descriptors",
-                                          self.n_time
-                                          )
-        self.descriptors = parse_input_descriptor(descriptors)
-        self.obs_descriptors = parse_input_descriptor(obs_descriptors)
-        self.channel_descriptors = parse_input_descriptor(channel_descriptors)
-        self.time_descriptors = parse_input_descriptor(time_descriptors)
-
-    def __eq__(self, other: TemporalDataset) -> bool:
-        return all([
-            isinstance(other, TemporalDataset),
-            np.all(self.measurements == other.measurements),
-            self.descriptors == other.descriptors,
-            desc_eq(self.obs_descriptors, other.obs_descriptors),
-            desc_eq(self.channel_descriptors, other.channel_descriptors),
-            desc_eq(self.time_descriptors, other.time_descriptors)
-        ])
-
-    def __str__(self):
-        """
-        defines the output of print
-        """
-        string_desc = format_descriptor(self.descriptors)
-        string_obs_desc = format_descriptor(self.obs_descriptors)
-        string_channel_desc = format_descriptor(self.channel_descriptors)
-        string_time_desc = format_descriptor(self.time_descriptors)
-        if self.measurements.shape[0] > 5:
-            measurements = self.measurements[:5, :, :]
-        else:
-            measurements = self.measurements
-        return (f'rsatoolbox.data.{self.__class__.__name__}\n'
-                f'measurements = \n{measurements}\n...\n\n'
-                f'descriptors: \n{string_desc}\n\n'
-                f'obs_descriptors: \n{string_obs_desc}\n\n'
-                f'channel_descriptors: \n{string_channel_desc}\n'
-                f'time_descriptors: \n{string_time_desc}\n'
-                )
-
-    def copy(self) -> TemporalDataset:
-        """Return a copy of this object, with all properties
-        equal to the original's
-
-        Returns:
-            Dataset: Value copy
-        """
-        return TemporalDataset(
-            measurements=self.measurements.copy(),
-            descriptors=deepcopy(self.descriptors),
-            obs_descriptors=deepcopy(self.obs_descriptors),
-            channel_descriptors=deepcopy(self.channel_descriptors),
-            time_descriptors=deepcopy(self.time_descriptors)
-        )
-
-    def split_obs(self, by):
-        """ Returns a list TemporalDataset splited by obs
-
-        Args:
-            by(String): the descriptor by which the splitting is made
-
-        Returns:
-            list of TemporalDataset, splitted by the selected obs_descriptor
-        """
-        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
-        dataset_list = []
-        for i_v, _ in enumerate(unique_values):
-            selection = np.where(inverse == i_v)[0]
-            measurements = self.measurements[selection, :, :]
-            descriptors = self.descriptors
-            obs_descriptors = subset_descriptor(
-                self.obs_descriptors, selection)
-            channel_descriptors = self.channel_descriptors
-            time_descriptors = self.time_descriptors
-            dataset = TemporalDataset(
-                measurements=measurements,
-                descriptors=descriptors,
-                obs_descriptors=obs_descriptors,
-                channel_descriptors=channel_descriptors,
-                time_descriptors=time_descriptors,
-                check_dims=False)
-            dataset_list.append(dataset)
-        return dataset_list
-
-    def split_channel(self, by):
-        """ Returns a list of TemporalDataset split by channels
-
-        Args:
-            by(String): the descriptor by which the splitting is made
-
-        Returns:
-            list of TemporalDataset,
-                split by the selected channel_descriptor
-        """
-        unique_values, inverse = get_unique_inverse(self.channel_descriptors[by])
-        dataset_list = []
-        for i_v, v in enumerate(unique_values):
-            selection = np.where(inverse == i_v)[0]
-            measurements = self.measurements[:, selection, :]
-            descriptors = self.descriptors.copy()
-            descriptors[by] = v
-            obs_descriptors = self.obs_descriptors
-            channel_descriptors = subset_descriptor(
-                self.channel_descriptors, selection)
-            time_descriptors = self.time_descriptors
-            dataset = TemporalDataset(
-                measurements=measurements,
-                descriptors=descriptors,
-                obs_descriptors=obs_descriptors,
-                channel_descriptors=channel_descriptors,
-                time_descriptors=time_descriptors,
-                check_dims=False)
-            dataset_list.append(dataset)
-        return dataset_list
-
     def split_time(self, by):
         """ Returns a list TemporalDataset splited by time
 
@@ -548,6 +406,181 @@ class TemporalDataset(Dataset):
                 check_dims=False)
             dataset_list.append(dataset)
         return dataset_list
+
+    def __str__(self):
+        """
+        defines the output of print
+        """
+        string_desc = format_descriptor(self.descriptors)
+        string_obs_desc = format_descriptor(self.obs_descriptors)
+        string_channel_desc = format_descriptor(self.channel_descriptors)
+        string_time_desc = format_descriptor(self.time_descriptors)
+        if self.measurements.shape[0] > 5:
+            measurements = self.measurements[:5, :, :]
+        else:
+            measurements = self.measurements
+        return (f'rsatoolbox.data.{self.__class__.__name__}\n'
+                f'measurements = \n{measurements}\n...\n\n'
+                f'descriptors: \n{string_desc}\n\n'
+                f'obs_descriptors: \n{string_obs_desc}\n\n'
+                f'channel_descriptors: \n{string_channel_desc}\n'
+                f'time_descriptors: \n{string_time_desc}\n'
+                )
+
+    def __eq__(self, other: TemporalDataset) -> bool:
+        return all([
+            isinstance(other, TemporalDataset),
+            np.all(self.measurements == other.measurements),
+            self.descriptors == other.descriptors,
+            desc_eq(self.obs_descriptors, other.obs_descriptors),
+            desc_eq(self.channel_descriptors, other.channel_descriptors),
+            desc_eq(self.time_descriptors, other.time_descriptors)
+        ])
+
+    def split_obs(self, by):
+        """ Returns a list TemporalDataset splited by obs
+
+        Args:
+            by(String): the descriptor by which the splitting is made
+
+        Returns:
+            list of TemporalDataset, splitted by the selected obs_descriptor
+        """
+        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
+        dataset_list = []
+        for i_v, _ in enumerate(unique_values):
+            selection = np.where(inverse == i_v)[0]
+            measurements = self.measurements[selection, :, :]
+            descriptors = self.descriptors
+            obs_descriptors = subset_descriptor(
+                self.obs_descriptors, selection)
+            channel_descriptors = self.channel_descriptors
+            time_descriptors = self.time_descriptors
+            dataset = TemporalDataset(
+                measurements=measurements,
+                descriptors=descriptors,
+                obs_descriptors=obs_descriptors,
+                channel_descriptors=channel_descriptors,
+                time_descriptors=time_descriptors,
+                check_dims=False)
+            dataset_list.append(dataset)
+        return dataset_list
+
+    def subset_obs(self, by, value):
+        """ Returns a subsetted TemporalDataset defined by certain obs value
+
+        Args:
+            by(String): the descriptor by which the subset selection
+                is made from obs dimension
+            value:      the value by which the subset selection is made
+                from obs dimension
+
+        Returns:
+            TemporalDataset, with subset defined by the selected obs_descriptor
+
+        """
+        selection = num_index(self.obs_descriptors[by], value)
+        measurements = self.measurements[selection, :, :]
+        descriptors = self.descriptors
+        obs_descriptors = subset_descriptor(
+            self.obs_descriptors, selection)
+        channel_descriptors = self.channel_descriptors
+        time_descriptors = self.time_descriptors
+        dataset = TemporalDataset(
+            measurements=measurements,
+            descriptors=descriptors,
+            obs_descriptors=obs_descriptors,
+            channel_descriptors=channel_descriptors,
+            time_descriptors=time_descriptors)
+        return dataset
+
+    def to_dict(self):
+        """ Generates a dictionary which contains the information to
+        recreate the TemporalDataset object. Used for saving to disc
+
+        Returns:
+            data_dict(dict): dictionary with TemporalDataset information
+
+        """
+        data_dict = {}
+        data_dict['measurements'] = self.measurements
+        data_dict['descriptors'] = self.descriptors
+        data_dict['obs_descriptors'] = self.obs_descriptors
+        data_dict['channel_descriptors'] = self.channel_descriptors
+        data_dict['time_descriptors'] = self.channel_descriptors
+        data_dict['type'] = type(self).__name__
+        return data_dict
+
+    def convert_to_dataset(self, by):
+        """ converts to Dataset long format.
+            time dimension is absorbed into observation dimension
+
+        Deprecated: Use `TemporalDataset.time_as_observations()` instead.
+
+        Args:
+            by(String): the descriptor which indicates the time dimension in
+                the time_descriptor
+
+        Returns:
+            Dataset
+
+        """
+        warn('Deprecated: [TemporalDataset.convert_to_dataset()]. Replace by '
+            '[TemporalDataset.time_as_observations()]', DeprecationWarning)
+        return self.time_as_observations(by)
+
+    def subset_channel(self, by, value):
+        """ Returns a subsetted TemporalDataset defined by
+        a certain channel descriptor value
+
+        Args:
+            by(String): the descriptor by which the subset selection is
+                made from channel dimension
+            value:      the value by which the subset selection is made
+                from channel dimension
+
+        Returns:
+            TemporalDataset,
+            with subset defined by the selected channel_descriptor
+
+        """
+        selection = num_index(self.channel_descriptors[by], value)
+        measurements = self.measurements[:, selection]
+        descriptors = self.descriptors
+        obs_descriptors = self.obs_descriptors
+        channel_descriptors = subset_descriptor(
+            self.channel_descriptors, selection)
+        time_descriptors = self.time_descriptors
+        dataset = TemporalDataset(
+            measurements=measurements,
+            descriptors=descriptors,
+            obs_descriptors=obs_descriptors,
+            channel_descriptors=channel_descriptors,
+            time_descriptors=time_descriptors)
+        return dataset
+
+    def time_as_channels(self) -> Dataset:
+        """Converts this to a standard Dataset "long format",
+        where timepoints are represented as additional channels.
+
+        Args:
+            by (str): the descriptor which indicates the time dimension in
+                the time_descriptor.
+
+        Returns:
+            Dataset
+        """
+        n_obs, n_chans, n_tps = self.measurements.shape
+        old_chn_des = self.channel_descriptors
+        chn_des = {k: np.repeat(v, n_tps) for (k, v) in old_chn_des.items()}
+        for k, v in self.time_descriptors.items():
+            chn_des[k] = np.tile(v, n_chans)
+        return Dataset(
+            measurements=self.measurements.reshape(n_obs, -1),
+            descriptors=deepcopy(self.descriptors),
+            obs_descriptors=deepcopy(self.obs_descriptors),
+            channel_descriptors=chn_des
+        )
 
     def bin_time(self, by, bins):
         """ Returns an object TemporalDataset with time-binned data.
@@ -594,98 +627,6 @@ class TemporalDataset(Dataset):
             time_descriptors=time_descriptors)
         return dataset
 
-    def subset_obs(self, by, value):
-        """ Returns a subsetted TemporalDataset defined by certain obs value
-
-        Args:
-            by(String): the descriptor by which the subset selection
-                is made from obs dimension
-            value:      the value by which the subset selection is made
-                from obs dimension
-
-        Returns:
-            TemporalDataset, with subset defined by the selected obs_descriptor
-
-        """
-        selection = num_index(self.obs_descriptors[by], value)
-        measurements = self.measurements[selection, :, :]
-        descriptors = self.descriptors
-        obs_descriptors = subset_descriptor(
-            self.obs_descriptors, selection)
-        channel_descriptors = self.channel_descriptors
-        time_descriptors = self.time_descriptors
-        dataset = TemporalDataset(
-            measurements=measurements,
-            descriptors=descriptors,
-            obs_descriptors=obs_descriptors,
-            channel_descriptors=channel_descriptors,
-            time_descriptors=time_descriptors)
-        return dataset
-
-    def subset_channel(self, by, value):
-        """ Returns a subsetted TemporalDataset defined by
-        a certain channel descriptor value
-
-        Args:
-            by(String): the descriptor by which the subset selection is
-                made from channel dimension
-            value:      the value by which the subset selection is made
-                from channel dimension
-
-        Returns:
-            TemporalDataset,
-            with subset defined by the selected channel_descriptor
-
-        """
-        selection = num_index(self.channel_descriptors[by], value)
-        measurements = self.measurements[:, selection]
-        descriptors = self.descriptors
-        obs_descriptors = self.obs_descriptors
-        channel_descriptors = subset_descriptor(
-            self.channel_descriptors, selection)
-        time_descriptors = self.time_descriptors
-        dataset = TemporalDataset(
-            measurements=measurements,
-            descriptors=descriptors,
-            obs_descriptors=obs_descriptors,
-            channel_descriptors=channel_descriptors,
-            time_descriptors=time_descriptors)
-        return dataset
-
-    def subset_time(self, by, t_from, t_to):
-        """ Returns a subsetted TemporalDataset
-        with time between t_from and t_to
-
-        Args:
-            by(String): the descriptor by which the subset selection is
-                made from channel dimension
-            t_from: time-point from which onwards data should be subsetted
-            t_to: time-point until which data should be subsetted
-
-        Returns:
-            TemporalDataset
-                with subset defined by the selected time_descriptor
-
-        """
-
-        time = get_unique_unsorted(self.time_descriptors[by])
-        sel_time = [t for t in time if t_from <= t <= t_to]
-
-        selection = num_index(self.time_descriptors[by], sel_time)
-        measurements = self.measurements[:, :, selection]
-        descriptors = self.descriptors
-        obs_descriptors = self.obs_descriptors
-        channel_descriptors = self.channel_descriptors
-        time_descriptors = subset_descriptor(
-            self.time_descriptors, selection)
-        dataset = TemporalDataset(
-            measurements=measurements,
-            descriptors=descriptors,
-            obs_descriptors=obs_descriptors,
-            channel_descriptors=channel_descriptors,
-            time_descriptors=time_descriptors)
-        return dataset
-
     def sort_by(self, by):
         """ sorts the dataset by a given observation descriptor
 
@@ -701,27 +642,87 @@ class TemporalDataset(Dataset):
         self.measurements = self.measurements[order]
         self.obs_descriptors = subset_descriptor(self.obs_descriptors, order)
 
-    def time_as_channels(self) -> Dataset:
-        """Converts this to a standard Dataset "long format",
-        where timepoints are represented as additional channels.
+    def __init__(self, measurements, descriptors=None,
+                 obs_descriptors=None, channel_descriptors=None,
+                 time_descriptors=None, check_dims=True):
+
+        if measurements.ndim != 3:
+            raise AttributeError(
+                "measurements must be in dimension n_obs x n_channel x time")
+
+        self.measurements = measurements
+        self.n_obs, self.n_channel, self.n_time = self.measurements.shape
+
+        if time_descriptors is None:
+            time_descriptors = {'time': np.arange(self.n_time)}
+        elif 'time' not in time_descriptors:
+            time_descriptors['time'] = np.arange(self.n_time)
+            raise Warning(
+                "there was no 'time' provided in dictionary time_descriptors"
+                "\n'time' will be set to (0, 1, ..., n_time-1)")
+
+        if check_dims:
+            check_descriptor_length_error(obs_descriptors,
+                                          "obs_descriptors",
+                                          self.n_obs
+                                          )
+            check_descriptor_length_error(channel_descriptors,
+                                          "channel_descriptors",
+                                          self.n_channel
+                                          )
+            check_descriptor_length_error(time_descriptors,
+                                          "time_descriptors",
+                                          self.n_time
+                                          )
+        self.descriptors = parse_input_descriptor(descriptors)
+        self.obs_descriptors = parse_input_descriptor(obs_descriptors)
+        self.channel_descriptors = parse_input_descriptor(channel_descriptors)
+        self.time_descriptors = parse_input_descriptor(time_descriptors)
+
+    def split_channel(self, by):
+        """ Returns a list of TemporalDataset split by channels
 
         Args:
-            by (str): the descriptor which indicates the time dimension in
-                the time_descriptor.
+            by(String): the descriptor by which the splitting is made
 
         Returns:
-            Dataset
+            list of TemporalDataset,
+                split by the selected channel_descriptor
         """
-        n_obs, n_chans, n_tps = self.measurements.shape
-        old_chn_des = self.channel_descriptors
-        chn_des = {k: np.repeat(v, n_tps) for (k, v) in old_chn_des.items()}
-        for k, v in self.time_descriptors.items():
-            chn_des[k] = np.tile(v, n_chans)
-        return Dataset(
-            measurements=self.measurements.reshape(n_obs, -1),
+        unique_values, inverse = get_unique_inverse(self.channel_descriptors[by])
+        dataset_list = []
+        for i_v, v in enumerate(unique_values):
+            selection = np.where(inverse == i_v)[0]
+            measurements = self.measurements[:, selection, :]
+            descriptors = self.descriptors.copy()
+            descriptors[by] = v
+            obs_descriptors = self.obs_descriptors
+            channel_descriptors = subset_descriptor(
+                self.channel_descriptors, selection)
+            time_descriptors = self.time_descriptors
+            dataset = TemporalDataset(
+                measurements=measurements,
+                descriptors=descriptors,
+                obs_descriptors=obs_descriptors,
+                channel_descriptors=channel_descriptors,
+                time_descriptors=time_descriptors,
+                check_dims=False)
+            dataset_list.append(dataset)
+        return dataset_list
+
+    def copy(self) -> TemporalDataset:
+        """Return a copy of this object, with all properties
+        equal to the original's
+
+        Returns:
+            Dataset: Value copy
+        """
+        return TemporalDataset(
+            measurements=self.measurements.copy(),
             descriptors=deepcopy(self.descriptors),
             obs_descriptors=deepcopy(self.obs_descriptors),
-            channel_descriptors=chn_des
+            channel_descriptors=deepcopy(self.channel_descriptors),
+            time_descriptors=deepcopy(self.time_descriptors)
         )
 
     def time_as_observations(self, by='time') -> Dataset:
@@ -773,40 +774,39 @@ class TemporalDataset(Dataset):
                           channel_descriptors=channel_descriptors)
         return dataset
 
-    def convert_to_dataset(self, by):
-        """ converts to Dataset long format.
-            time dimension is absorbed into observation dimension
-
-        Deprecated: Use `TemporalDataset.time_as_observations()` instead.
+    def subset_time(self, by, t_from, t_to):
+        """ Returns a subsetted TemporalDataset
+        with time between t_from and t_to
 
         Args:
-            by(String): the descriptor which indicates the time dimension in
-                the time_descriptor
+            by(String): the descriptor by which the subset selection is
+                made from channel dimension
+            t_from: time-point from which onwards data should be subsetted
+            t_to: time-point until which data should be subsetted
 
         Returns:
-            Dataset
+            TemporalDataset
+                with subset defined by the selected time_descriptor
 
         """
-        warn('Deprecated: [TemporalDataset.convert_to_dataset()]. Replace by '
-            '[TemporalDataset.time_as_observations()]', DeprecationWarning)
-        return self.time_as_observations(by)
 
-    def to_dict(self):
-        """ Generates a dictionary which contains the information to
-        recreate the TemporalDataset object. Used for saving to disc
+        time = get_unique_unsorted(self.time_descriptors[by])
+        sel_time = [t for t in time if t_from <= t <= t_to]
 
-        Returns:
-            data_dict(dict): dictionary with TemporalDataset information
-
-        """
-        data_dict = {}
-        data_dict['measurements'] = self.measurements
-        data_dict['descriptors'] = self.descriptors
-        data_dict['obs_descriptors'] = self.obs_descriptors
-        data_dict['channel_descriptors'] = self.channel_descriptors
-        data_dict['time_descriptors'] = self.channel_descriptors
-        data_dict['type'] = type(self).__name__
-        return data_dict
+        selection = num_index(self.time_descriptors[by], sel_time)
+        measurements = self.measurements[:, :, selection]
+        descriptors = self.descriptors
+        obs_descriptors = self.obs_descriptors
+        channel_descriptors = self.channel_descriptors
+        time_descriptors = subset_descriptor(
+            self.time_descriptors, selection)
+        dataset = TemporalDataset(
+            measurements=measurements,
+            descriptors=descriptors,
+            obs_descriptors=obs_descriptors,
+            channel_descriptors=channel_descriptors,
+            time_descriptors=time_descriptors)
+        return dataset
 
 
 def load_dataset(filename, file_type=None):

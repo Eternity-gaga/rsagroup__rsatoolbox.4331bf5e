@@ -103,12 +103,12 @@ def plot_timecourse(
 
     if plot_individual_dissimilarities:
         if colored_conditions is not None:
+            _plot_individual_dissimilarities()
+        else:
             _plot_mean_dissimilarities()
             yl = tc_ax.get_ylim()
             _plot_individual_dissimilarities()
             tc_ax.set_ylim(yl)
-        else:
-            _plot_individual_dissimilarities()
 
     if colored_conditions is not None:
         _plot_mean_dissimilarities(True)

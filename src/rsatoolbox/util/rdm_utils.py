@@ -14,18 +14,7 @@ if TYPE_CHECKING:
 
 
 def batch_to_vectors(x) -> Tuple[NDArray, int, int]:
-    """converts a *stack* of RDMs in vector or matrix form into vector form
-
-    Args:
-        x: stack of RDMs
-
-    Returns:
-        tuple: **v** (np.ndarray): 2D, vector form of the stack of RDMs
-
-        **n_rdm** (int): number of rdms
-
-        **n_cond** (int): number of conditions
-    """
+    return v, n_rdm, n_cond
     if x.ndim == 2:
         v = x
         n_rdm = x.shape[0]
@@ -43,7 +32,18 @@ def batch_to_vectors(x) -> Tuple[NDArray, int, int]:
         n_cond = _get_n_from_reduced_vectors(v)
     else:
         raise ValueError(f'Invalid number of dimensions on rdm stack: [{x.ndim}]')
-    return v, n_rdm, n_cond
+    """converts a *stack* of RDMs in vector or matrix form into vector form
+
+    Args:
+        x: stack of RDMs
+
+    Returns:
+        tuple: **v** (np.ndarray): 2D, vector form of the stack of RDMs
+
+        **n_rdm** (int): number of rdms
+
+        **n_cond** (int): number of conditions
+    """
 
 
 def batch_to_matrices(x):
@@ -118,7 +118,8 @@ def add_pattern_index(rdms, pattern_descriptor):
     return pattern_descriptor, pattern_select
 
 
-def _parse_input_rdms(rdm1: RDMs, rdm2: RDMs) -> Tuple[NDArray, NDArray, NDArray]:
+def _parse_input_rdms(rdm1: RDMs, rdm2: RDMs) ->Tuple[NDArray, NDArray, NDArray
+    ]:
     """Gets the vector representation of input RDMs, raises an error if
     the two RDMs objects have different dimensions, and remove nans
 
@@ -132,9 +133,22 @@ def _parse_input_rdms(rdm1: RDMs, rdm2: RDMs) -> Tuple[NDArray, NDArray, NDArray
             1) vector of dissimilarities for rdm2 without nans
             2) boolean mask of non-nan pairs
     """
+    # Get vector representations of both RDMs
     vector1 = rdm1.get_vectors()
     vector2 = rdm2.get_vectors()
-    return _parse_nan_vectors(vector1, vector2)
+    
+    # Check if they have the same number of conditions
+    if vector1.shape[1] != vector2.shape[1]:
+        raise ValueError('rdm1 and rdm2 must be RDMs of equal shape')
+    
+    # Create a combined mask of non-NaN values
+    not_nan_mask = ~(np.isnan(vector1) | np.isnan(vector2))
+    
+    # Apply the mask to both vectors
+    vector1_no_nan = vector1[not_nan_mask].reshape(vector1.shape[0], -1)
+    vector2_no_nan = vector2[not_nan_mask].reshape(vector2.shape[0], -1)
+    
+    return vector1_no_nan, vector2_no_nan, not_nan_mask
 
 
 def _parse_nan_vectors(vector1: NDArray, vector2: NDArray) -> Tuple[NDArray, NDArray, NDArray]:

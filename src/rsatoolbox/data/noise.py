@@ -60,17 +60,9 @@ def _estimate_covariance(matrix, dof, method):
 
     """
     matrix, dof_nat = _check_demean(matrix)
-    if dof is None:
-        dof = dof_nat
     # calculate sample covariance matrix s
     if method == 'shrinkage_eye':
         cov_mat = _covariance_eye(matrix, dof)
-    elif method == 'shrinkage_diag':
-        cov_mat = _covariance_diag(matrix, dof)
-    elif method == 'diag':
-        cov_mat = _variance(matrix, dof)
-    elif method == 'full':
-        cov_mat = _covariance_full(matrix, dof)
     return cov_mat
 
 

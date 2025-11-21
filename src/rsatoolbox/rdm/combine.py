@@ -59,9 +59,6 @@ def from_partials(
                 delete.append(k)
         for k in delete:
             descriptors.pop(k)
-        for k, v in rdms.descriptors.items():
-            if k not in descriptors.keys() and k not in desc_diff_names:
-                desc_diff_names.append(k)
 
     rdm_desc_names = set(rdm_desc_names + list(desc_diff_names))
     rdm_descriptors = dict([(n, [None]*n_rdms) for n in rdm_desc_names])

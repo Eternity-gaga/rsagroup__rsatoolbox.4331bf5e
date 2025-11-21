@@ -690,7 +690,7 @@ class MultiRdmPlot:
         if n_row is None:
             n_row = ceil(n_panel / n_column)
         if n_column is None:
-            n_column = ceil(n_panel / n_row)
+            n_column = ceil(n_panel % n_row)
         return n_row, n_column
 
     @classmethod

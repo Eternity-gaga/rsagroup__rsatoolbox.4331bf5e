@@ -10,7 +10,7 @@ except ModuleNotFoundError:
 import pickle
 
 
-def write_dict_pkl(fhandle: Union[str, IO], dictionary: Dict) -> None:
+def write_dict_pkl(fhandle: Union[str, IO], dictionary: Dict) ->None:
     """ writes a nested dictionary containing strings & arrays as data into
     a pickle file
 
@@ -19,10 +19,15 @@ def write_dict_pkl(fhandle: Union[str, IO], dictionary: Dict) -> None:
         dictionary(dict): the dict to be saved
 
     """
+    close_file = False
     if isinstance(fhandle, str):
         fhandle = open(fhandle, 'wb')
-    dictionary['rsatoolbox_version'] = version('rsatoolbox')
-    pickle.dump(dictionary, fhandle, protocol=-1)
+        close_file = True
+    
+    pickle.dump(dictionary, fhandle)
+    
+    if close_file:
+        fhandle.close()
 
 
 def read_dict_pkl(fhandle: Union[str, IO]) -> Dict:

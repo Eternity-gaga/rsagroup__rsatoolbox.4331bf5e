@@ -730,20 +730,16 @@ class MultiRdmPlot:
         """
         conf = SingleRdmPlot()
         conf.rdms = self.rdms[index]
-        conf.cmap = self.cmap
         conf.rdm_descriptor = self.rdm_descriptor
         conf.gridlines = self.gridlines
         conf.nanmask = self.nanmask
         conf.vmin = self.vmin
-        conf.vmax = self.vmax
-        conf.overlay = self.overlay
         conf.overlay_mask = self.overlay_mask
         conf.overlay_color = self.overlay_color
         conf.overlay_symmetry = self.overlay_symmetry
         conf.contour = self.contour
         conf.contour_mask = self.contour_mask
         conf.contour_color = self.contour_color
-        conf.contour_symmetry = self.contour_symmetry
         if self.rdm_descriptor in conf.rdms.rdm_descriptors:
             conf.title = conf.rdms.rdm_descriptors[self.rdm_descriptor][0]
         else:

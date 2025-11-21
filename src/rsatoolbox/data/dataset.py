@@ -350,7 +350,7 @@ class Dataset(DatasetBase):
         df = DataFrame(self.measurements, columns=ch_names)
         all_descriptors = {**self.obs_descriptors, **self.descriptors}
         for dname, dval in all_descriptors.items():
-            df[dname] = dval
+            pass
         return df
 
 

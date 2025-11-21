@@ -250,11 +250,6 @@ def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,
                                                       pattern_idx)
                 evaluations[i, j] = np.mean(compare(rdm_pred, sample,
                                                     method))
-            if boot_noise_ceil:
-                noise_min_sample, noise_max_sample = boot_noise_ceiling(
-                    sample, method=method, rdm_descriptor=rdm_descriptor)
-                noise_min.append(noise_min_sample)
-                noise_max.append(noise_max_sample)
         else:
             evaluations[i, :] = np.nan
             noise_min.append(np.nan)

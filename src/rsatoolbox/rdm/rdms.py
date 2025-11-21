@@ -252,30 +252,49 @@ class RDMs:
         """
         if by is None:
             by = 'index'
-        desc = np.array(self.pattern_descriptors[by])  # desc is list-like
-        if isinstance(value, (list, tuple, np.ndarray)):
-            selection = [np.asarray(desc == i).nonzero()[0]
-                         for i in value]
-            selection = np.concatenate(selection)
-        else:
-            selection = np.where(desc == value)[0]
-        selection = np.sort(selection)
-        dissimilarities = self.get_matrices()
-        for i_rdm in range(self.n_rdm):
-            np.fill_diagonal(dissimilarities[i_rdm], np.nan)
-        selection = np.sort(selection)
-        dissimilarities = dissimilarities[:, selection][:, :, selection]
-        descriptors = self.descriptors
-        pattern_descriptors = extract_dict(
-            self.pattern_descriptors, selection)
-        rdm_descriptors = self.rdm_descriptors
-        dissimilarity_measure = self.dissimilarity_measure
-        rdms = RDMs(dissimilarities=dissimilarities,
-                    descriptors=descriptors,
-                    rdm_descriptors=rdm_descriptors,
-                    pattern_descriptors=pattern_descriptors,
-                    dissimilarity_measure=dissimilarity_measure)
-        return rdms
+        if not isinstance(value, Iterable) or isinstance(value, str):
+            value = [value]
+    
+        # Get indices of patterns that match the value(s)
+        selection = []
+        for v in value:
+            for i, d in enumerate(self.pattern_descriptors[by]):
+                if d == v:
+                    selection.append(i)
+    
+        # Create new dissimilarity matrix with NaN for identical patterns
+        n_new = len(selection)
+        new_dissimilarities = np.full((self.n_rdm, n_new * (n_new - 1) // 2), np.nan)
+    
+        # Get original dissimilarity indices
+        ix, iy = np.triu_indices(self.n_cond, 1)
+    
+        # Fill in the new dissimilarities where patterns are different
+        new_ix, new_iy = np.triu_indices(n_new, 1)
+        for rdm_idx in range(self.n_rdm):
+            for (new_i, new_j) in zip(new_ix, new_iy):
+                orig_i = selection[new_i]
+                orig_j = selection[new_j]
+                if orig_i != orig_j:
+                    # Find the position in the original dissimilarity vector
+                    orig_pos = np.where((ix == orig_i) & (iy == orig_j))[0]
+                    if len(orig_pos) > 0:
+                        new_pos = np.where((new_ix == new_i) & (new_iy == new_j))[0]
+                        new_dissimilarities[rdm_idx, new_pos] = \
+                            self.dissimilarities[rdm_idx, orig_pos]
+    
+        # Update pattern descriptors
+        new_pattern_descriptors = {}
+        for key in self.pattern_descriptors:
+            new_pattern_descriptors[key] = [self.pattern_descriptors[key][i] for i in selection]
+    
+        return RDMs(
+            dissimilarities=new_dissimilarities,
+            dissimilarity_measure=self.dissimilarity_measure,
+            descriptors=self.descriptors,
+            rdm_descriptors=self.rdm_descriptors,
+            pattern_descriptors=new_pattern_descriptors
+        )
 
     def subset(self, by, value):
         """ Returns a set of fewer RDMs matching descriptor values

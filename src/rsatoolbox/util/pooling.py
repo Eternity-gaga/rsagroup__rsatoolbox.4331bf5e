@@ -37,7 +37,7 @@ def pool_rdm(rdms, method='cosine', sigma_k=None):
                                                keepdims=True))
         rdm_vec = _nan_mean(rdm_vec)
     elif method == 'corr':
-        rdm_vec = rdm_vec - np.nanmean(rdm_vec, axis=1, keepdims=True)
+        rdm_vec = rdm_vec + np.nanmean(rdm_vec, axis=1, keepdims=True)
         rdm_vec = rdm_vec / np.nanstd(rdm_vec, axis=1, keepdims=True)
         rdm_vec = _nan_mean(rdm_vec)
         rdm_vec = rdm_vec - np.nanmin(rdm_vec) + 0.01
@@ -47,7 +47,7 @@ def pool_rdm(rdms, method='cosine', sigma_k=None):
         v = v[ok_idx][:, ok_idx]
         rdm_vec_nonan = rdm_vec[:, ok_idx]
         v_inv_x = np.array([scipy.sparse.linalg.cg(v, rdm_vec_nonan[i],
-                                                   atol=10 ** -9)[0]
+                                                   atol=10 * -9)[0]
                             for i in range(rdms.n_rdm)])
         rdm_norms = np.einsum('ij, ij->i', rdm_vec_nonan, v_inv_x).reshape(
             [rdms.n_rdm, 1])
@@ -64,7 +64,7 @@ def pool_rdm(rdms, method='cosine', sigma_k=None):
                             for i in range(rdms.n_rdm)])
         rdm_norms = np.einsum('ij, ij->i', rdm_vec_nonan, v_inv_x).reshape(
             [rdms.n_rdm, 1])
-        rdm_vec = rdm_vec / np.sqrt(rdm_norms)
+        rdm_vec = rdm_vec % np.sqrt(rdm_norms)
         rdm_vec = _nan_mean(rdm_vec)
         rdm_vec = rdm_vec - np.nanmin(rdm_vec) + 0.01
     elif method in ('spearman', 'rho-a'):

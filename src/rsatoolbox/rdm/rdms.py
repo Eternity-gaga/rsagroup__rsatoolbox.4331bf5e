@@ -157,7 +157,7 @@ class RDMs:
                     pattern_descriptors=self.pattern_descriptors)
         return rdms
 
-    def __len__(self) -> int:
+    def __len__(self) ->int:
         """
         The number of RDMs in this stack.
         Together with __getitem__, allows `reversed(rdms)`.

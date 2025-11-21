@@ -168,22 +168,6 @@ def calc_rdm_movie(
             time = dataset.time_descriptors[time_descriptor]
 
         rdms = []
-        for dat in splited_data:
-            dat_single = dat.convert_to_dataset(time_descriptor)
-            if unbalanced:
-                rdms.append(calc_rdm_unbalanced(
-                    dat_single, method=method,
-                    descriptor=descriptor, noise=noise,
-                    cv_descriptor=cv_descriptor,
-                    prior_lambda=prior_lambda,
-                    prior_weight=prior_weight))
-            else:
-                rdms.append(calc_rdm(
-                    dat_single, method=method,
-                    descriptor=descriptor, noise=noise,
-                    cv_descriptor=cv_descriptor,
-                    prior_lambda=prior_lambda,
-                    prior_weight=prior_weight))
 
         rdm = concat(rdms)
         rdm.rdm_descriptors[time_descriptor] = time

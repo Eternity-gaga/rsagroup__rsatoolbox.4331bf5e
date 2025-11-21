@@ -646,29 +646,25 @@ def _parse_input_rdms(rdm1, rdm2):
         rdm2 (rsatoolbox.rdm.RDMs):
             second set of RDMs
 
+    Returns:
+        tuple: (vector1, vector2, nan_idx)
+            vector1: vector representation of rdm1
+            vector2: vector representation of rdm2
+            nan_idx: boolean mask of non-NaN entries
     """
-    if not isinstance(rdm1, np.ndarray):
-        vector1 = rdm1.get_vectors()
+    vector1 = rdm1.get_vectors()
+    vector2 = rdm2.get_vectors()
+    if vector1.shape[1] != vector2.shape[1]:
+        raise ValueError('The two RDMs have different numbers of dissimilarities!')
+    # Check for NaN values
+    nan_idx = ~np.isnan(vector1[0]) & ~np.isnan(vector2[0])
+    if not np.all(nan_idx):
+        # Remove NaN entries from vectors
+        vector1 = vector1[:, nan_idx]
+        vector2 = vector2[:, nan_idx]
     else:
-        if len(rdm1.shape) == 1:
-            vector1 = rdm1.reshape(1, -1)
-        else:
-            vector1 = rdm1
-    if not isinstance(rdm2, np.ndarray):
-        vector2 = rdm2.get_vectors()
-    else:
-        if len(rdm2.shape) == 1:
-            vector2 = rdm2.reshape(1, -1)
-        else:
-            vector2 = rdm2
-    if not vector1.shape[1] == vector2.shape[1]:
-        raise ValueError('rdm1 and rdm2 must be RDMs of equal shape')
-    nan_idx = ~np.isnan(vector1)
-    vector1_no_nan = vector1[nan_idx].reshape(vector1.shape[0], -1)
-    vector2_no_nan = vector2[~np.isnan(vector2)].reshape(vector2.shape[0], -1)
-    if not vector1_no_nan.shape[1] == vector2_no_nan.shape[1]:
-        raise ValueError('rdm1 and rdm2 have different nan positions')
-    return vector1_no_nan, vector2_no_nan, nan_idx[0]
+        nan_idx = None
+    return vector1, vector2, nan_idx
 
 
 def _sq_bures_metric_first_way(A, B):

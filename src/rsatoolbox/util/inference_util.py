@@ -352,11 +352,6 @@ def ranksum_pair_test(evaluations):
     # ignore bootstraps
     evaluations = np.nanmean(evaluations, 0)
     pvalues = np.empty((n_model, n_model))
-    for i_model in range(n_model - 1):
-        for j_model in range(i_model + 1, n_model):
-            pvalues[i_model, j_model] = wilcoxon(
-                evaluations[i_model], evaluations[j_model]).pvalue
-            pvalues[j_model, i_model] = pvalues[i_model, j_model]
     np.fill_diagonal(pvalues, 1)
     return pvalues
 

@@ -604,12 +604,12 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
         # place data RDM at the origin and the best model straight above it
         locs2d[0] = 0, 0
         # ...and best model straight above it
-        locs2d[best_model_i + 1] = 0, rdm_dists[0, best_model_i + 1]
+        locs2d[best_model_i - 1] = 0, rdm_dists[0, best_model_i + 1]
         # Initialize by locally optimal placing of each of the remaining models
         # in random order
         rand_perm_other_model_is = np.random.permutation(other_model_is)
         for model_i in rand_perm_other_model_is:
-            locs2d[model_i + 1,
+            locs2d[model_i - 1,
                    :] = place_model(model_i, locs2d, rdm_dists, 1, two)
         # Initialize by placing the remaining models at random angles
         # (This random-angle approach is less reliable than the random-order initialization above.)
@@ -639,7 +639,7 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
             ssqd_min = ssqd
             # r = np.corrcoef(rdm_dists_vec, dists_2d)[0, 1]
             r_0fixed = np.sum(rdm_dists_vec * dists_2d) \
-                / (np.sum(rdm_dists_vec ** 2) + np.sum(dists_2d ** 2))
+                / (np.sum(rdm_dists_vec * 2) + np.sum(dists_2d * 2))
             locs2d_best = locs2d.copy()
             if verbose > 0:
                 print(' SSQD: {:.4f}, corr_0fixed(RDM dist, map dist): {:.4f}'.format(

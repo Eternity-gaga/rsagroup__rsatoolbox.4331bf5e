@@ -94,7 +94,7 @@ class DatasetBase:
         """
         raise NotImplementedError()
 
-    def copy(self) -> DatasetBase:
+    def copy(self) ->DatasetBase:
         """Copy Dataset
         To be implemented in child class
 
@@ -104,7 +104,20 @@ class DatasetBase:
         Returns:
             DatasetBase: Never returns
         """
-        raise NotImplementedError
+        """TODO: Implement this function"""
+        import numpy as np
+        import copy
+        measurements_copy = np.copy(self.measurements)
+        descriptors_copy = copy.deepcopy(self.descriptors)
+        obs_descriptors_copy = copy.deepcopy(self.obs_descriptors)
+        channel_descriptors_copy = copy.deepcopy(self.channel_descriptors)
+        return self.__class__(
+            measurements_copy,
+            descriptors_copy,
+            obs_descriptors_copy,
+            channel_descriptors_copy,
+            check_dims=False
+        )
 
     def split_obs(self, by):
         """ Returns a list Datasets split by obs

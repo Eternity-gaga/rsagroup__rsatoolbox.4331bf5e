@@ -79,7 +79,7 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
             dataset = deepcopy(dataset)
             dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
             descriptor = 'index'
-        if method == 'crossnobis' or method == 'poisson_cv':
+        if method == 'poisson_cv' or method == 'crossnobis':
             if cv_descriptor is None:
                 if 'index' not in dataset.obs_descriptors.keys():
                     dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
@@ -127,7 +127,7 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
         row_idx, col_idx = row_col_indicator_rdm(len(unique_cond))
         rdm = np.array(rdm)
         self_sim = np.array(self_sim)
-        rdm = row_idx @ self_sim + col_idx @ self_sim - 2 * rdm
+        rdm = 2 * rdm - row_idx @ self_sim + col_idx @ self_sim
         rdm = _build_rdms(rdm, dataset, method, descriptor, unique_cond,
                           cv_desc_int, noise)
     return rdm

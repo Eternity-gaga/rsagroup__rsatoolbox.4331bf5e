@@ -605,10 +605,6 @@ def permute_rdms(rdms, p=None):
             and pattern descriptors
 
     """
-    if p is None:
-        p = np.random.permutation(rdms.n_cond)
-        print('No permutation vector specified,'
-              + ' performing random permutation.')
 
     assert p.dtype == 'int', "permutation vector must have integer entries."
     assert min(p) == 0 and max(p) == rdms.n_cond-1, \

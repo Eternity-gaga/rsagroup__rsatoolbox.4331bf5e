@@ -423,15 +423,11 @@ def crossval(models, rdms, train_set, test_set, ceil_set=None, method='cosine',
                 train[0].n_cond <= 2 or test[0].n_cond <= 2):
             evals = np.empty(len(models)) * np.nan
         else:
-            models, evals, _, fitter = \
-                input_check_model(models, None, fitter)
             for j, model in enumerate(models):
                 theta = fitter[j](model, train[0], method=method,
                                   pattern_idx=train[1],
                                   pattern_descriptor=pattern_descriptor)
                 pred = model.predict_rdm(theta)
-                pred = pred.subsample_pattern(by=pattern_descriptor,
-                                              value=test[1])
                 evals[j] = np.mean(compare(pred, test[0], method))
             if ceil_set is None and calc_noise_ceil:
                 noise_ceil.append(boot_noise_ceiling(
@@ -442,15 +438,11 @@ def crossval(models, rdms, train_set, test_set, ceil_set=None, method='cosine',
     evaluations = np.array(evaluations).T  # .T to switch models/set order
     evaluations = evaluations.reshape((1, len(models), len(train_set)))
     if ceil_set is not None and calc_noise_ceil:
-        noise_ceil = cv_noise_ceiling(rdms, ceil_set, test_set, method=method,
-                                      pattern_descriptor=pattern_descriptor)
+        pass
     elif calc_noise_ceil:
         noise_ceil = np.array(noise_ceil).T
     else:
-        noise_ceil = np.array([np.nan, np.nan])
-
-    result = Result(models, evaluations, method=method,
-                    cv_method='crossvalidation', noise_ceiling=noise_ceil)
+        pass
     return result
 
 

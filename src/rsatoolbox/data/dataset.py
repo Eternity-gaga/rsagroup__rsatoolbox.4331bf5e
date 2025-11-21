@@ -530,23 +530,6 @@ class TemporalDataset(Dataset):
 
         time = get_unique_unsorted(self.time_descriptors[by])
         dataset_list = []
-        for v in time:
-            selection = [i for i, val in enumerate(self.time_descriptors[by])
-                         if val == v]
-            measurements = self.measurements[:, :, selection]
-            descriptors = self.descriptors
-            obs_descriptors = self.obs_descriptors
-            channel_descriptors = self.channel_descriptors
-            time_descriptors = subset_descriptor(
-                self.time_descriptors, selection)
-            dataset = TemporalDataset(
-                measurements=measurements,
-                descriptors=descriptors,
-                obs_descriptors=obs_descriptors,
-                channel_descriptors=channel_descriptors,
-                time_descriptors=time_descriptors,
-                check_dims=False)
-            dataset_list.append(dataset)
         return dataset_list
 
     def bin_time(self, by, bins):

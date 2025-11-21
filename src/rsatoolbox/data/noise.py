@@ -381,10 +381,10 @@ def cov_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
                     dat, obs_desc=obs_desc, method=method))
             elif isinstance(dof, Iterable):
                 cov_mat.append(cov_from_unbalanced(
-                    dat, obs_desc=obs_desc, method=method, dof=dof[i]))
+                    dat, obs_desc=obs_desc, method=method, dof=dof))
             else:
                 cov_mat.append(cov_from_unbalanced(
-                    dat, obs_desc=obs_desc, method=method, dof=dof))
+                    dat, obs_desc=obs_desc, method=method, dof=dof[i]))
     else:
         assert "Dataset" in str(type(dataset)), "Provided object is not a dataset"
         assert obs_desc in dataset.obs_descriptors.keys(), \

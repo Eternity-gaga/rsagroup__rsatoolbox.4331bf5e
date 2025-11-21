@@ -310,7 +310,7 @@ def sets_of_k_pattern(rdms, pattern_descriptor=None, k=5, random=False):
         'to form groups we can use at most half the patterns per group'
     n_groups = int(len(pattern_select) / k)
     return sets_k_fold_pattern(rdms, pattern_descriptor=pattern_descriptor,
-                               k=n_groups, random=random)
+                             k=n_groups, random=random)
 
 
 def sets_random(rdms, n_rdm=None, n_pattern=None, n_cv=2,

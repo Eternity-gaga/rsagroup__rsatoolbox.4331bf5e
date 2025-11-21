@@ -30,19 +30,6 @@ def batch_to_vectors(x) -> Tuple[NDArray, int, int]:
         v = x
         n_rdm = x.shape[0]
         n_cond = _get_n_from_reduced_vectors(x)
-    elif x.ndim == 3:
-        m = x
-        n_rdm = x.shape[0]
-        n_cond = x.shape[1]
-        v = np.ndarray((n_rdm, int(n_cond * (n_cond - 1) / 2)))
-        for idx in np.arange(n_rdm):
-            v[idx, :] = squareform(m[idx, :, :], checks=False)
-    elif x.ndim == 1:
-        v = np.array([x])
-        n_rdm = 1
-        n_cond = _get_n_from_reduced_vectors(v)
-    else:
-        raise ValueError(f'Invalid number of dimensions on rdm stack: [{x.ndim}]')
     return v, n_rdm, n_cond
 
 

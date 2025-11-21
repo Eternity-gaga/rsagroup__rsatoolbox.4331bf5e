@@ -65,7 +65,7 @@ def load_rdms(fpath: str, sort: bool=True) -> RDMs:
     return rdms
 
 
-def load_rdms_comps_mat(fpath: str, info: InfoDict) -> RdmsComps:
+def load_rdms_comps_mat(fpath: str, info: InfoDict) ->RdmsComps:
     """Load rdms components from a Meadows mat file
 
     Args:
@@ -79,23 +79,32 @@ def load_rdms_comps_mat(fpath: str, info: InfoDict) -> RdmsComps:
         Tuple[NDArray, List[str], List[str], List[str], List[int]]: tuple of rdms components
     """
     data = loadmat(fpath)
-    tidx = None
+    
+    # Check for required variables
+    required_vars = ['rdm', 'stimuli']
+    for var in required_vars:
+        if var not in data:
+            raise ValueError(f'File missing variable: {var}')
+    
+    # Extract RDMs (upper triangular vector form)
+    utvs = data['rdm']
+    if len(utvs.shape) == 2:
+        utvs = utvs[numpy.newaxis, :]
+    
+    # Extract stimuli names
+    stimuli = [str(s[0]) for s in data['stimuli'].flatten()]
+    
+    # Participant names (from info dictionary)
+    pnames = [info['participant']] * utvs.shape[0]
+    
+    # Task names and indices (may not be present)
     tnames = None
-    if info['participant_scope'] == 'single':
-        for var in ('stimuli', 'rdmutv'):
-            if var not in data:
-                raise ValueError(f'File missing variable: {var}')
-        utvs = data['rdmutv']
-        stimuli = data['stimuli']
-        pnames = [info['participant']]
-        tidx = [int(info['task_index'])]
-    else:
-        stim_vars = [v for v in data.keys() if v[:7] == 'stimuli']
-        stimuli = data[stim_vars[0]]
-        pnames = ['-'.join(v.split('_')[1:]) for v in stim_vars]
-        utv_vars = ['rdmutv_' + p.replace('-', '_') for p in pnames]
-        utvs = numpy.squeeze(numpy.stack([data[v] for v in utv_vars]))
-        tnames = [info['task_name']] * len(pnames)
+    tidx = None
+    if 'task_names' in data:
+        tnames = [str(t[0]) for t in data['task_names'].flatten()]
+    if 'task_indices' in data:
+        tidx = [int(t[0]) for t in data['task_indices'].flatten()]
+    
     return utvs, stimuli, pnames, tnames, tidx
 
 

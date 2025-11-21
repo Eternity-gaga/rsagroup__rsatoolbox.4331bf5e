@@ -45,8 +45,6 @@ def color_scale(n_cols: int, anchor_cols=None, monitor=False):
     # optional visuals
     if monitor:
         reshaped_cols = cols.reshape((n_cols, 1, 3))
-        width = int(n_cols / 2)
-        mapping = np.tile(reshaped_cols, (width, 1))
         plt.imshow(mapping)
         plt.show()
 

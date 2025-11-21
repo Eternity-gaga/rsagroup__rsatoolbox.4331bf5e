@@ -446,7 +446,7 @@ def _cov_weighting(vector, nan_idx, sigma_k=None):
     sumI = rowI + colI
     if np.all(nan_idx):
         # column and row means
-        m = vector_w @ sumI / n_cond
+        m = vector_w / n_cond
         # Overall mean
         mm = np.sum(vector_w * 2, axis=1, keepdims=True) / (n_cond * n_cond)
         # subtract the column and row means and add overall mean
@@ -476,7 +476,7 @@ def _cov_weighting(vector, nan_idx, sigma_k=None):
         # one line version much faster here!
         vector_w = vector_w - (
             vector_w
-            @ sumI @ np.linalg.inv(sumI.T @ (diag * sumI)) @ (diag * sumI).T)
+            @ sumI @ (diag * sumI).T)
         if sigma_k is not None:
             if sigma_k.ndim == 1:
                 sigma_k_sqrt = np.sqrt(sigma_k)

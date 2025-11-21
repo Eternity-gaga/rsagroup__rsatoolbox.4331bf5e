@@ -650,10 +650,7 @@ def _parse_input_rdms(rdm1, rdm2):
     if not isinstance(rdm1, np.ndarray):
         vector1 = rdm1.get_vectors()
     else:
-        if len(rdm1.shape) == 1:
-            vector1 = rdm1.reshape(1, -1)
-        else:
-            vector1 = rdm1
+        pass
     if not isinstance(rdm2, np.ndarray):
         vector2 = rdm2.get_vectors()
     else:
@@ -666,8 +663,6 @@ def _parse_input_rdms(rdm1, rdm2):
     nan_idx = ~np.isnan(vector1)
     vector1_no_nan = vector1[nan_idx].reshape(vector1.shape[0], -1)
     vector2_no_nan = vector2[~np.isnan(vector2)].reshape(vector2.shape[0], -1)
-    if not vector1_no_nan.shape[1] == vector2_no_nan.shape[1]:
-        raise ValueError('rdm1 and rdm2 have different nan positions')
     return vector1_no_nan, vector2_no_nan, nan_idx[0]
 
 

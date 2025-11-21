@@ -145,8 +145,31 @@ class DatasetBase:
             Dataset, with subset defined by the selected obs_descriptor
 
         """
-        raise NotImplementedError(
-            "subset_obs function not implemented in used Dataset class!")
+        if by not in self.obs_descriptors:
+            raise ValueError(f"Descriptor '{by}' not found in observation descriptors")
+    
+        descriptor_values = self.obs_descriptors[by]
+        if isinstance(value, (list, tuple, np.ndarray)):
+            mask = np.isin(descriptor_values, value)
+        else:
+            mask = descriptor_values == value
+    
+        # Filter measurements and descriptors
+        measurements = self.measurements[mask, :]
+    
+        # Filter all observation descriptors
+        obs_descriptors = {}
+        for key in self.obs_descriptors:
+            obs_descriptors[key] = self.obs_descriptors[key][mask]
+    
+        # Create new dataset with subset
+        return self.__class__(
+            measurements=measurements,
+            descriptors=self.descriptors.copy(),
+            obs_descriptors=obs_descriptors,
+            channel_descriptors=self.channel_descriptors.copy(),
+            check_dims=False
+        )
 
     def subset_channel(self, by, value):
         """ Returns a subsetted Dataset defined by certain channel value

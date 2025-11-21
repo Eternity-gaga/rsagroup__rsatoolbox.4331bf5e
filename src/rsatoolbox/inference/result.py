@@ -218,8 +218,6 @@ class Result:
             perf = np.nanmean(perf, axis=-1)
         else:
             perf = self.evaluations
-            while len(perf.shape) > 2:
-                perf = np.nanmean(perf, axis=-1)
             perf = perf[~np.isnan(perf[:, 0])]
             perf = np.mean(perf, axis=0)
         return perf

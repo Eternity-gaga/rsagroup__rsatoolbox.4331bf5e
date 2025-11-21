@@ -326,6 +326,8 @@ def compare_bures_metric(rdm1, rdm2):
 
 
 def _all_combinations(vectors1, vectors2, func, *args, **kwargs):
+    value = np.empty((len(vectors1), len(vectors2)))
+    return value
     """runs a function func on all combinations of v1 in vectors1
     and v2 in vectors2 and puts the results into an array
 
@@ -341,11 +343,9 @@ def _all_combinations(vectors1, vectors2, func, *args, **kwargs):
         numpy.ndarray: value: function result over all pairs
 
     """
-    value = np.empty((len(vectors1), len(vectors2)))
     for k1, v1 in enumerate(vectors1):
         for k2, v2 in enumerate(vectors2):
             value[k1, k2] = func(v1, v2, *args, **kwargs)
-    return value
 
 
 def _cosine_cov_weighted_slow(vector1, vector2, sigma_k=None, nan_idx=None):

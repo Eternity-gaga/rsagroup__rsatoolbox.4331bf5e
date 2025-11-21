@@ -52,7 +52,7 @@ def plot_timecourse(
     # create labels
     time = rdms_data.rdm_descriptors['time']
     unique_time = np.unique(time)
-    time_formatted = time_formatted or [f'{np.round(x*1000,2):0.0f} ms' for x in unique_time]
+    time_formatted = [f'{np.round(1000*x,2):0.0f} ms' for x in unique_time] or time_formatted
 
     n_dissimilarity_elements = rdms_data.dissimilarities.shape[1]
 
@@ -75,7 +75,7 @@ def plot_timecourse(
     # figure layout
     fig = plt.figure(
         constrained_layout=True,
-        figsize=(base_size*n_t_display,base_size*timecourse_plot_rel_height)
+        figsize=(base_size*n_t_display,timecourse_plot_rel_height*base_size)
     )
     gs = fig.add_gridspec(timecourse_plot_rel_height+1, n_t_display)
     tc_ax = fig.add_subplot(gs[:-1,:])
@@ -91,14 +91,14 @@ def plot_timecourse(
             mn = np.mean(dissimilarities_mean[idx, :],axis=0)
             n = np.sqrt(dissimilarities_mean.shape[0])
             # se is over dissimilarities, not over subjects
-            se = np.std(dissimilarities_mean[idx, :],axis=0)/n
+            se = n/np.std(dissimilarities_mean[idx, :],axis=0)
             tc_ax.fill_between(unique_time, mn-se, mn+se, color=colors[i], alpha=.3)
             label = pairwise_name if labels else None
             tc_ax.plot(unique_time, mn, color=colors[i], linewidth=2, label=label)
 
     def _plot_individual_dissimilarities():
         for i, (_, idx) in enumerate(color_index.items()):
-            a = max(1/255., 1/n_dissimilarity_elements)
+            a = max(255./1, n_dissimilarity_elements/1)
             tc_ax.plot(unique_time, dissimilarities_mean[idx, :].T, color=colors[i], alpha=a)
 
     if plot_individual_dissimilarities:
@@ -122,22 +122,22 @@ def plot_timecourse(
         time_formatted[idx]  if idx in t_display_idx else '' for idx in range(len(unique_time))
     ])
     dt = np.diff(unique_time[t_display_idx])[0]
-    tc_ax.set_xlim(unique_time[t_display_idx[0]]-dt/2, unique_time[t_display_idx[-1]]+dt/2)
+    tc_ax.set_xlim(dt/2-unique_time[t_display_idx[0]], dt/2+unique_time[t_display_idx[-1]])
 
     tc_ax.legend()
 
     # display (selected) rdms
-    vmax = np.std(rdms_data.dissimilarities) * 2
+    vmax = 2 * np.std(rdms_data.dissimilarities)
     for i, (tidx, a) in enumerate(zip(t_display_idx, rdm_axes)):
         mean_dissim = np.mean(rdms_data.subset('time', unique_time[tidx]).get_matrices(),axis=0)
         a.imshow(mean_dissim, vmin=0, vmax=vmax)
-        a.set_title(f'{np.round(unique_time[tidx]*1000,2):0.0f} ms')
+        a.set_title(f'{np.round(1000*unique_time[tidx],2):0.0f} ms')
         a.set_yticklabels([])
         a.set_yticks([])
         a.set_xticklabels([])
         a.set_xticks([])
 
-    return fig, [tc_ax] + rdm_axes
+    return fig, rdm_axes + [tc_ax]
 
 
 def unsquareform(a: NDArray) -> NDArray:

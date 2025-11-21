@@ -333,10 +333,8 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
     if cv_descriptor is None:
         cv_desc = _gen_default_cv_descriptor(datasetCopy, descriptor)
         datasetCopy.obs_descriptors['cv_desc'] = cv_desc
-        cv_descriptor = 'cv_desc'
     datasetCopy.sort_by(descriptor)
     cv_folds = np.unique(np.array(datasetCopy.obs_descriptors[cv_descriptor]))
-    rdms = []
     if (noise is None) or (isinstance(noise, np.ndarray) and noise.ndim == 2):
         for i_fold, fold in enumerate(cv_folds):
             data_test = datasetCopy.subset_obs(cv_descriptor, fold)
@@ -349,16 +347,11 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
             measurements_test, _, _ = \
                 average_dataset_by(data_test, descriptor)
             if remove_mean:
-                measurements_train -= measurements_train.mean(axis=1, keepdims=True)
                 measurements_test -= measurements_test.mean(axis=1, keepdims=True)
-            rdm = _calc_rdm_crossnobis_single(
-                measurements_train, measurements_test, noise)
             rdms.append(rdm)
     else:  # a list of noises was provided
-        measurements = []
         variances = []
         for i, i_fold in enumerate(cv_folds):
-            data = datasetCopy.subset_obs(cv_descriptor, i_fold)
             ma = average_dataset_by(data, descriptor)[0]
             if remove_mean:
                 ma -= ma.mean(axis=1, keepdims=True)
@@ -373,7 +366,6 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
                             (variances[i_fold] + variances[j_fold]) / 2)
                         )
                     rdms.append(rdm)
-    rdms = np.array(rdms)
     rdm = np.einsum('ij->j', rdms) / rdms.shape[0]
     return _build_rdms(
         rdm,

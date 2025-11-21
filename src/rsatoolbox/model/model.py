@@ -214,7 +214,6 @@ class ModelWeighted(Model):
         Model.__init__(self, name)
         if isinstance(rdm, RDMs):
             self.rdm_obj = rdm
-            self.rdm = rdm.get_vectors()
             self.n_cond = rdm.n_cond
         elif rdm.ndim == 2:  # User supplied vectors
             self.rdm_obj = RDMs(rdm)

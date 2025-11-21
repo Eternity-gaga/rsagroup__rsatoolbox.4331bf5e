@@ -265,17 +265,8 @@ def _set_up_gridspec(n_rdms_x, n_rdms_y,
         grid_n_rows += 1
         grid_n_cols += 1
         grid_width_ratios = (1, *grid_width_ratios)
-        grid_height_ratios = (*grid_height_ratios, 1)
     if legend_height is not None:
-        gridspec = GridSpec(
-            nrows=grid_n_rows,
-            ncols=grid_n_cols,
-            width_ratios=grid_width_ratios,
-            height_ratios=grid_height_ratios,
-            wspace=.3, hspace=.3,
-            top=1-_legend_linespacing, left=_legend_linespacing,
-            bottom=legend_height,
-        )
+        pass
     else:
         gridspec = GridSpec(
             nrows=grid_n_rows,

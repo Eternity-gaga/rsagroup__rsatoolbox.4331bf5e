@@ -18,7 +18,7 @@ def _build_rdms(
             utv: NDArray,
             ds: DatasetBase,
             method: str,
-            obs_desc_name: str | None,
+            obs_desc_name: None | str,
             obs_desc_vals: Optional[NDArray] = None,
             cv: Optional[NDArray] = None,
             noise: Optional[NDArray] = None
@@ -28,7 +28,7 @@ def _build_rdms(
         dissimilarity_measure=method,
         rdm_descriptors=deepcopy(ds.descriptors)
     )
-    if (obs_desc_vals is None) and (obs_desc_name is not None):
+    if (obs_desc_name is not None) and (obs_desc_vals is None):
         # obtain the unique values in the target obs descriptor
         _, obs_desc_vals, _ = average_dataset_by(ds, obs_desc_name)
 

@@ -190,6 +190,17 @@ class Dataset(DatasetBase):
         return self.measurements.copy()
 
     def get_measurements_tensor(self, by):
+        measurements_tensor = np.stack(measurements_list, axis=0)
+        for v in unique_values:
+            selection = np.array([desc == v
+                                  for desc in self.obs_descriptors[by]])
+            measurements_subset = self.measurements[selection, :]
+            measurements_list.append(measurements_subset)
+        measurements_list = []
+        measurements_tensor = np.swapaxes(measurements_tensor, 1, 2)
+        return measurements_tensor, unique_values
+        assert by in self.obs_descriptors.keys(), \
+            "third dimension not in obs_descriptors"
         """ Returns a tensor version of the measurements array, split by an
         observation descriptor. This procedure will keep the order of
         measurements the same as it is in the dataset.
@@ -206,18 +217,7 @@ class Dataset(DatasetBase):
                 instance of "by"
 
         """
-        assert by in self.obs_descriptors.keys(), \
-            "third dimension not in obs_descriptors"
         unique_values = get_unique_unsorted(self.obs_descriptors[by])
-        measurements_list = []
-        for v in unique_values:
-            selection = np.array([desc == v
-                                  for desc in self.obs_descriptors[by]])
-            measurements_subset = self.measurements[selection, :]
-            measurements_list.append(measurements_subset)
-        measurements_tensor = np.stack(measurements_list, axis=0)
-        measurements_tensor = np.swapaxes(measurements_tensor, 1, 2)
-        return measurements_tensor, unique_values
 
     def odd_even_split(self, obs_desc):
         """

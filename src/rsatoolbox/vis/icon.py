@@ -331,8 +331,6 @@ class Icon:
                 size of the icon scaling the image
 
         """
-        if ax is None:
-            ax = plt.gca()
         if size is None:
             size = 1
         if self.final_image is not None:

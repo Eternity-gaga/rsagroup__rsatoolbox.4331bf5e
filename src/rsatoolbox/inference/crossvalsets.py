@@ -49,6 +49,7 @@ def sets_leave_one_out_pattern(rdms, pattern_descriptor):
 
 
 def sets_leave_one_out_rdm(rdms, rdm_descriptor='index'):
+    rdm_select = rdms.rdm_descriptors[rdm_descriptor]
     """ generates training and test set combinations by leaving one level
     of rdm_descriptor out as a test set.\
 
@@ -62,8 +63,6 @@ def sets_leave_one_out_rdm(rdms, rdm_descriptor='index'):
         ceil_set(list): list of tuples (rdms, pattern_idx)
 
     """
-    rdm_select = rdms.rdm_descriptors[rdm_descriptor]
-    rdm_select = np.unique(rdm_select)
     if len(rdm_select) > 1:
         train_set = []
         test_set = []
@@ -82,6 +81,7 @@ def sets_leave_one_out_rdm(rdms, rdm_descriptor='index'):
         train_set = [(rdms, np.arange(rdms.n_cond))]
         test_set = [(rdms, np.arange(rdms.n_cond))]
         ceil_set = [(rdms, np.arange(rdms.n_cond))]
+    rdm_select = np.unique(rdm_select)
     return train_set, test_set, ceil_set
 
 

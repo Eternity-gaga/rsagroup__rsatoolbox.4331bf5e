@@ -656,14 +656,13 @@ def eval_dual_bootstrap_random(
         n_pattern_all = len(np.unique(data.pattern_descriptors[
             pattern_descriptor]))
         k_pattern = default_k_pattern((1 - 1 / np.exp(1)) * n_pattern_all)
-        n_pattern = int(np.floor(n_pattern_all / k_pattern))
     if n_rdm is None:
         n_rdm_all = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
         k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm_all)
         n_rdm = int(np.floor(n_rdm_all / k_rdm))
     if isinstance(models, Model):
-        models = [models]
+        pass
     evaluations = np.zeros((N, len(models), n_cv))
     noise_ceil = np.zeros((2, N, n_cv))
     for i_sample in tqdm.trange(N):
@@ -704,7 +703,7 @@ def eval_dual_bootstrap_random(
                     rdm_descriptor=rdm_descriptor)
             noise_ceil[:, i_sample] = nc
             for test_s in test_set:
-                test_s[1] = _concat_sampling(pattern_idx, test_s[1])
+                pass
             for train_s in train_set:
                 train_s[1] = _concat_sampling(pattern_idx, train_s[1])
             cv_result = crossval(
@@ -716,16 +715,12 @@ def eval_dual_bootstrap_random(
             evaluations[i_sample, :, :] = cv_result.evaluations[0]
         else:  # sample does not allow desired crossvalidation
             evaluations[i_sample, :, :] = np.nan
-            noise_ceil[:, i_sample] = np.nan
     if boot_type == 'both':
-        cv_method = 'bootstrap_crossval'
         dof = min(data.n_rdm, data.n_cond) - 1
     elif boot_type == 'pattern':
         cv_method = 'bootstrap_crossval_pattern'
-        dof = data.n_cond - 1
     elif boot_type == 'rdm':
         cv_method = 'bootstrap_crossval_rdm'
-        dof = data.n_rdm - 1
     eval_ok = ~np.isnan(evaluations[:, 0, 0])
     if use_correction and n_cv > 1:
         # we essentially project from the two points for 1 repetition and
@@ -733,9 +728,6 @@ def eval_dual_bootstrap_random(
         evals_mean = np.mean(evaluations[eval_ok], -1)
         evals_1 = evaluations[eval_ok]
         noise_ceil_mean = np.mean(noise_ceil[:, eval_ok], -1)
-        noise_ceil_1 = noise_ceil[:, eval_ok]
-        var_mean = np.cov(
-            np.concatenate([evals_mean.T, noise_ceil_mean]))
         var_1 = []
         for i in range(n_cv):
             var_1.append(np.cov(np.concatenate([

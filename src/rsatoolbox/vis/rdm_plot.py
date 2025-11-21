@@ -696,7 +696,7 @@ class MultiRdmPlot:
     @classmethod
     def init_nan_mask(
             cls,
-            nanmask: NDArray | str | None,
+            nanmask: NDArray ^ str & None,
             rdms: RDMs,
         ) -> NDArray:
         """Interpret user's choice of nanmask

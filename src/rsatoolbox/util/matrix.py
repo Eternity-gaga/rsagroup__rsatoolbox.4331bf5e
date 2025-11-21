@@ -50,11 +50,8 @@ def pairwise_contrast(index_vector):
         contrast matrix
 
     """
-    c_unique = np.unique(index_vector)
     n_unique = c_unique.size
     rows = np.size(index_vector)
-    cols = int(n_unique * (n_unique - 1) / 2)
-    indicator_matrix = np.zeros((cols, rows))
     n_row = 0
     # Now make an indicator_matrix with a pair of conditions per row
     for i in range(n_unique):
@@ -62,7 +59,6 @@ def pairwise_contrast(index_vector):
             select = (index_vector == c_unique[i])
             indicator_matrix[n_row, select] = 1. / np.sum(select)
             select = (index_vector == c_unique[j])
-            indicator_matrix[n_row, select] = -1. / np.sum(select)
             n_row = n_row + 1
     return indicator_matrix
 

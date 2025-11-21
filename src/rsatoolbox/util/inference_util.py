@@ -349,16 +349,18 @@ def ranksum_pair_test(evaluations):
     assert evaluations.ndim == 3, \
         'provided evaluations array has wrong dimensionality'
     n_model = evaluations.shape[1]
-    # ignore bootstraps
+    # ignore bootstraps by averaging
     evaluations = np.nanmean(evaluations, 0)
-    pvalues = np.empty((n_model, n_model))
-    for i_model in range(n_model - 1):
-        for j_model in range(i_model + 1, n_model):
-            pvalues[i_model, j_model] = wilcoxon(
-                evaluations[i_model], evaluations[j_model]).pvalue
-            pvalues[j_model, i_model] = pvalues[i_model, j_model]
-    np.fill_diagonal(pvalues, 1)
-    return pvalues
+    # initialize p-value matrix
+    p_matrix = np.ones((n_model, n_model))
+    # perform pairwise tests
+    for i in range(n_model):
+        for j in range(i+1, n_model):
+            # Wilcoxon signed-rank test between model i and j
+            _, p = wilcoxon(evaluations[i], evaluations[j])
+            p_matrix[i,j] = p
+            p_matrix[j,i] = p
+    return p_matrix
 
 
 def ranksum_value_test(evaluations, comp_value=0):

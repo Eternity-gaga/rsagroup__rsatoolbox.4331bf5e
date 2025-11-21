@@ -126,26 +126,6 @@ def make_dataset(model, theta, cond_vec, n_channel=30, n_sim=1,
     des = {"signal": signal, "noise": noise,
            "model": model.name, "theta": theta}
     dataset_list = []
-    for _ in range(0, n_sim):
-        # If necessary - make a new signal
-        if not use_same_signal:
-            true_U = make_signal(G, n_channel, use_exact_signal,
-                                 signal_chol_channel)
-        # Make noise with normal distribution
-        # - allows later plugin of other dists
-        epsilon = np.random.uniform(0, 1, size=(n_obs, n_channel))
-        epsilon = ss.norm.ppf(epsilon) * np.sqrt(noise)
-        # Now add spatial and temporal covariance structure as required
-        if noise_chol_channel is not None:
-            epsilon = epsilon @ noise_chol_channel
-        if noise_chol_trial is not None:
-            epsilon = noise_chol_trial @ epsilon
-        # Assemble the data set
-        data = Zcond @ true_U * np.sqrt(signal) + epsilon
-        dataset = rsatoolbox.data.Dataset(data,
-                                     obs_descriptors=obs_des,
-                                     descriptors=des)
-        dataset_list.append(dataset)
     return dataset_list
 
 

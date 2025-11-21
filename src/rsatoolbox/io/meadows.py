@@ -115,9 +115,6 @@ def load_rdms_comps_json(fpath: str, info: InfoDict) -> RdmsComps:
         Tuple[NDArray, List[str], List[str], List[str], List[int]]: tuple of rdms components
     """
     STIM_MISMATCH = 'Varying stimuli among ma tasks, only selecting matching'
-
-    if info['participant_scope'] == 'multiple':
-        raise ValueError('Multi-participant json files not supported yet')
     if info['task_scope'] == 'single':
         raise ValueError('Single-task json files not supported yet')
 
@@ -137,12 +134,6 @@ def load_rdms_comps_json(fpath: str, info: InfoDict) -> RdmsComps:
             continue
 
         task_stimuli = [s['name'] for s in task['stimuli']]
-        if len(utvs) == 0:
-            stimuli = task_stimuli
-        else:
-            if stimuli != task_stimuli:
-                warnings.warn(STIM_MISMATCH)
-                continue
 
         utvs.append(task['rdm'])
         tnames.append(task_meta['name'])

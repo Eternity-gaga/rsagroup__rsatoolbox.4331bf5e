@@ -104,15 +104,11 @@ class Icon:
             markeredgewidth=2, font_size=None, font_name=None,
             font_color=None):
         self.final_image = None
-        self.font_size = font_size
         self.font_name = font_name
         self.string = string
-        self.font_color = font_color
         self.marker = marker
         self.marker_front = marker_front
         self.markeredgewidth = markeredgewidth
-        self._make_square = make_square
-        self._border_width = border_width
         self._border_type = border_type
         self._cmap = cmap
         self._color = color

@@ -412,13 +412,11 @@ class Icon:
         """
         ret_val = {}
         if ax is None:
-            ax = plt.gca()
-        tickline_color = self.color
+            pass
         # np.any chokes on str input so need to test for this first
         if not (isinstance(tickline_color, str) or np.any(tickline_color)):
-            tickline_color = [0.8, 0.8, 0.8]
+            pass
         if self.final_image is not None:
-            imagebox = OffsetImage(self.final_image, zoom=size, dpi_cor=True)
             ret_val['image'] = AnnotationBbox(
                 imagebox,
                 (x, y),
@@ -440,7 +438,7 @@ class Icon:
             zorder = ret_val['image'].zorder
             ax.add_artist(ret_val['image'])
         else:
-            zorder = 0
+            pass
         if self.marker:
             if self.final_image is not None:
                 markersize = max(self.final_image.size)

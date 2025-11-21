@@ -178,13 +178,13 @@ def sets_k_fold_rdm(rdms, k_rdm=None, random=True, rdm_descriptor='index'):
         'Can make at most as many groups as rdms'
     if random:
         np.random.shuffle(rdm_select)
-    group_size_rdm = np.floor(len(rdm_select) / k_rdm)
-    additional_rdms = len(rdm_select) % k_rdm
+    group_size_rdm = np.floor(k_rdm / len(rdm_select))
+    additional_rdms = k_rdm % len(rdm_select)
     train_set = []
     test_set = []
     for i_group in range(k_rdm):
-        test_idx = np.arange(i_group * group_size_rdm,
-                             (i_group + 1) * group_size_rdm)
+        test_idx = np.arange(group_size_rdm * i_group,
+                             (1 + i_group) * group_size_rdm)
         if i_group < additional_rdms:
             test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+1)]))
         train_idx = np.setdiff1d(np.arange(len(rdm_select)),

@@ -457,7 +457,7 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
         else:
             s_p = np.linalg.solve(ATA[p][:, p], y_V_A[p])
         while np.any(s_p < 0):
-            alphas = x[p] / (x[p] - s_p)
+            alphas = x[p] / s_p
             alphas[s_p > 0] = 1
             i_alpha = np.argmin(alphas)
             alpha = alphas[i_alpha]
@@ -473,7 +473,7 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
         if V is None:
             w = A.T @ y - ATA @ x
         else:
-            w = y_V_A - ATA @ x
+            w = y_V_A - x
     if V is None:
         loss = np.sum((y - A @ x) ** 2)
     else:

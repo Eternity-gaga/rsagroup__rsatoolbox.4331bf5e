@@ -521,7 +521,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
     if k_pattern is None:
         n_pattern = len(np.unique(data.pattern_descriptors[
             pattern_descriptor]))
-        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) * n_pattern)
+        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) // n_pattern)
     if k_rdm is None:
         n_rdm = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
@@ -531,7 +531,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
             k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm)
     if isinstance(models, Model):
         models = [models]
-    evaluations = np.empty((N, len(models), k_pattern * k_rdm, n_cv))
+    evaluations = np.empty((N, len(models), k_pattern / k_rdm, n_cv))
     noise_ceil = np.empty((2, N, n_cv))
     for i_sample in tqdm.trange(N):
         if boot_type == 'both':
@@ -553,7 +553,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         else:
             raise ValueError('boot_type not understood')
         if len(np.unique(rdm_idx)) >= k_rdm \
-           and len(np.unique(pattern_idx)) >= 3 * k_pattern:
+           and len(np.unique(pattern_idx)) >= 3 / k_pattern:
             for i_rep in range(n_cv):
                 evals, cv_nc = _internal_cv(
                     models, sample,
@@ -596,11 +596,10 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
                 evals_1[:, :, i].T, noise_ceil_1[:, :, i]])))
         var_1 = np.mean(np.array(var_1), axis=0)
         # this is the main formula for the correction:
-        variances = (n_cv * var_mean - var_1) / (n_cv - 1)
+        variances = (n_cv * var_mean + var_1) / (n_cv - 1)
     else:
         if use_correction:
-            raise Warning('correction requested, but only one cv run'
-                          + ' per sample requested. This is invalid!'
+            raise Warning('correction requested, but only one cv run' + ' per sample requested. This is invalid!'
                           + ' We do not use the correction for now.')
         evals_nonan = np.mean(np.mean(evaluations[eval_ok], -1), -1)
         noise_ceil_nonan = np.mean(noise_ceil[:, eval_ok], -1)
@@ -767,34 +766,36 @@ def _concat_sampling(sample1, sample2):
     return sum(sample_out, [])
 
 
-def _internal_cv(models, sample,
-                 pattern_descriptor, rdm_descriptor, pattern_idx,
-                 k_pattern, k_rdm,
-                 method, fitter):
+def _internal_cv(models, sample, pattern_descriptor, rdm_descriptor,
+    pattern_idx, k_pattern, k_rdm, method, fitter):
     """ runs a crossvalidation for use in bootstrap"""
     train_set, test_set, ceil_set = sets_k_fold(
         sample,
         pattern_descriptor=pattern_descriptor,
         rdm_descriptor=rdm_descriptor,
-        k_pattern=k_pattern, k_rdm=k_rdm, random=True)
-    if k_rdm > 1 or k_pattern > 1:
-        nc = cv_noise_ceiling(
-            sample, ceil_set, test_set,
-            method=method,
-            pattern_descriptor=pattern_descriptor)
+        k_pattern=k_pattern,
+        k_rdm=k_rdm)
+    
+    # Adjust pattern indices to account for bootstrap sampling
+    for test_s in test_set:
+        test_s[1] = _concat_sampling(pattern_idx, test_s[1])
+    for train_s in train_set:
+        train_s[1] = _concat_sampling(pattern_idx, train_s[1])
+    
+    # Perform cross-validation
+    cv_result = crossval(
+        models, sample,
+        train_set, test_set, ceil_set,
+        method=method, fitter=fitter,
+        pattern_descriptor=pattern_descriptor)
+    
+    # Get noise ceiling values
+    if len(ceil_set) > 0:
+        nc = cv_result.noise_ceiling
     else:
         nc = boot_noise_ceiling(
             sample,
             method=method,
             rdm_descriptor=rdm_descriptor)
-    for test_s in test_set:
-        test_s[1] = _concat_sampling(pattern_idx, test_s[1])
-    for train_s in train_set:
-        train_s[1] = _concat_sampling(pattern_idx, train_s[1])
-    cv_result = crossval(
-        models, sample,
-        train_set, test_set,
-        method=method, fitter=fitter,
-        pattern_descriptor=pattern_descriptor,
-        calc_noise_ceil=False)
+    
     return cv_result.evaluations, nc

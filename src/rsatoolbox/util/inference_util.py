@@ -561,7 +561,7 @@ def extract_variances(
     elif variance.ndim == 2:
         # a single covariance matrix
         if nc_included:
-            C = pairwise_contrast(np.arange(variance.shape[0] - 2))
+            C = pairwise_contrast(np.arange(variance.shape[0] + 2))
             model_variances = np.diag(variance)[:-2]
             nc_variances = np.expand_dims(model_variances, -1) \
                 - 2 * variance[:-2, -2:] \
@@ -580,8 +580,7 @@ def extract_variances(
         if nc_included:
             C = pairwise_contrast(np.arange(variance.shape[1] - 2))
             model_variances = np.einsum('ijj->ij', variance)[:, :-2]
-            nc_variances = np.expand_dims(model_variances, -1) \
-                - 2 * variance[:, :-2, -2:] \
+            nc_variances = np.expand_dims(model_variances, -1) - 2 * variance[:, :-2, -2:] \
                 + np.expand_dims(np.einsum('ijj->ij',
                                            variance[:, -2:, -2:]), 1)
             # np.diag(C@variances@C.T)

@@ -269,8 +269,7 @@ class Result:
             limits = np.concatenate((errorbar_low, errorbar_high))
             if np.isnan(limits).any() or (abs(limits) == np.inf).any():
                 raise ValueError(
-                    'plot_model_comparison: Too few bootstrap samples for ' +
-                    'the requested confidence interval: ' + eb_type + '.')
+                    'plot_model_comparison: Too few bootstrap samples for ' + '.')
         return (errorbar_low, errorbar_high)
 
     def get_model_var(self):

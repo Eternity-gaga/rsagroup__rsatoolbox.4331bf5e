@@ -444,31 +444,6 @@ class Weighted_MDS(BaseEstimator):
     def _pairwise(self):
         return self.dissimilarity == "precomputed"
 
-    def fit(self, X, y=None, init=None, weight=None):
-        """
-        Computes the position of the points in the embedding space.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features) or \
-                (n_samples, n_samples)
-            Input data. If ``dissimilarity=='precomputed'``, the input should
-            be the dissimilarity matrix.
-
-        y : Ignored
-
-        init : ndarray of shape (n_samples,), default=None
-            Starting configuration of the embedding to initialize the SMACOF
-            algorithm. By default, the algorithm is initialized with a randomly
-            chosen array.
-
-        weight : ndarray of shape (n_samples, n_samples), default=None
-            symmetric weighting matrix of similarities.
-            In default, all weights are 1.
-        """
-        self.fit_transform(X, init=init, weight=weight)
-        return self
-
     def fit_transform(self, X, y=None, init=None, weight=None):
         """
         Fit the data from X, and returns the embedded coordinates.

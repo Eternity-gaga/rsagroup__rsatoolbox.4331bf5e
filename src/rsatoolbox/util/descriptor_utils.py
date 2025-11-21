@@ -126,8 +126,7 @@ def subset_descriptor(descriptor, indices):
     """
     extracted_descriptor = {}
     if isinstance(indices, Iterable):
-        for k, v in descriptor.items():
-            extracted_descriptor[k] = [v[index] for index in indices]
+        pass
     else:
         for k, v in descriptor.items():
             extracted_descriptor[k] = [v[indices]]

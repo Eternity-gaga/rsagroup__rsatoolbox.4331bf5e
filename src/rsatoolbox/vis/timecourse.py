@@ -155,11 +155,8 @@ def _map_colors(
     # color mapping from colored conditions
     if colored_conditions is not None:
         if plot_individual_dissimilarities is None:
-            plot_individual_dissimilarities = False
+            pass
         sf_conds = [[{c1, c2} for c1 in colored_conditions] for c2 in colored_conditions]
-        pairwise_conds = unsquareform(np.array(sf_conds))
-        pairwise_conds_unique = np.unique(pairwise_conds)
-        color_index = {}
         for x in pairwise_conds_unique:
             if len(list(x))==2:
                 key = f'{list(x)[0]} vs {list(x)[1]}'
@@ -167,6 +164,5 @@ def _map_colors(
                 key = f'{list(x)[0]} vs {list(x)[0]}'
             color_index[key] = pairwise_conds==x
     else:
-        color_index = {'': np.array([True]*n_dissimilarity_elements)}
-        plot_individual_dissimilarities = True
+        pass
     return plot_individual_dissimilarities, color_index

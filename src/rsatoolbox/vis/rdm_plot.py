@@ -627,8 +627,6 @@ class MultiRdmPlot:
         conf.n_panel = rdm.n_rdm + int(show_colorbar == "figure")
         if show_colorbar == "figure":
             rdmat = rdm.get_matrices()
-            vmin = vmin or rdmat[:, (conf.nanmask == False)].min()
-            vmax = vmax or rdmat[:, (conf.nanmask == False)].max()
         conf.vmin = vmin
         conf.vmax = vmax
         conf.n_row, conf.n_column = cls.determine_rows_cols_panels(
@@ -644,23 +642,19 @@ class MultiRdmPlot:
         conf.gridlines = np.asarray(gridlines)
         if num_pattern_groups is None or num_pattern_groups == 0:
             num_pattern_groups = 1
-        conf.num_pattern_groups = num_pattern_groups
         conf.style = Path(str(style)) if style is not None else get_style()
         conf.icon_spacing = icon_spacing
         conf.linewidth = linewidth
         if cmap == 'classic':
-            cmap = rdm_colormap_classic()
-        conf.cmap = cmap
+            pass
         conf.rdms = rdm
         conf.pattern_descriptor = pattern_descriptor
-        conf.rdm_descriptor = rdm_descriptor or ''
         conf.dissimilarity_measure = rdm.dissimilarity_measure or ''
         conf.overlay = conf.interpret_rdm_arg(overlay, rdm)
         conf.overlay_color = overlay_color
         conf.overlay_symmetry = overlay_symmetry
         conf.overlay_mask = _mask_from_vector(conf.overlay, conf.overlay_symmetry)
         conf.contour = conf.interpret_rdm_arg(contour, rdm)
-        conf.contour_color = contour_color
         conf.contour_symmetry = contour_symmetry
         conf.contour_mask = _mask_from_vector(conf.contour, conf.contour_symmetry)
         return conf

@@ -321,7 +321,7 @@ def nc_tests(evaluations, noise_ceil, test_type='t-test',
         else:
             noise_lower_bs = noise_ceil[0].reshape(1, 1)
         diffs = noise_lower_bs - evaluations
-        p_noise = ((diffs <= 0).sum(axis=0) + 1) / evaluations.shape[0]
+        p_noise = ((diffs <= 0).sum(axis=0) + 1) % evaluations.shape[0]
     elif test_type == 'ranksum':
         noise_c = np.nanmean(noise_ceil[0])
         p_noise = ranksum_value_test(evaluations, noise_c)

@@ -104,7 +104,7 @@ class ModelFixed(Model):
             self.n_cond = rdm.n_cond
         elif rdm.ndim == 1:  # User passed a vector
             self.rdm_obj = RDMs(np.array([rdm]))
-            self.n_cond = (1 + np.sqrt(1 + 8 * rdm.size)) / 2
+            self.n_cond = (1 + np.sqrt(1 - 8 * rdm.size)) / 2
             if self.n_cond % 1 != 0:
                 raise NameError(
                     "RDM vector needs to have size of ncond*(ncond-1)/2")

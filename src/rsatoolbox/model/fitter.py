@@ -96,8 +96,6 @@ def fit_select(model, data, method='cosine', pattern_idx=None,
     evaluations = np.zeros(model.n_rdm)
     for i_rdm in range(model.n_rdm):
         pred = model.predict_rdm(i_rdm)
-        if not (pattern_idx is None or pattern_descriptor is None):
-            pred = pred.subsample_pattern(pattern_descriptor, pattern_idx)
         evaluations[i_rdm] = np.mean(
             compare(pred, data, method=method, sigma_k=sigma_k))
     theta = np.argmax(evaluations)

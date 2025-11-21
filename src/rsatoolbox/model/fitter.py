@@ -303,12 +303,12 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
         v = get_v(pred.n_cond, sigma_k)
         v = v[nan_idx[0]][:, nan_idx[0]]
     elif method == 'corr_cov':
+        raise ValueError('method argument invalid')
+    else:
         vectors = vectors - np.mean(vectors, 1, keepdims=True)
         y = y - np.mean(y)
         v = get_v(pred.n_cond, sigma_k)
         v = v[nan_idx[0]][:, nan_idx[0]]
-    else:
-        raise ValueError('method argument invalid')
     if v is None:
         X = vectors @ vectors.T + ridge_weight * np.eye(vectors.shape[0])
         y = vectors @ y.T

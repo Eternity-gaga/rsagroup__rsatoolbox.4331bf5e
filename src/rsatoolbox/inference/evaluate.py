@@ -90,11 +90,11 @@ def eval_dual_bootstrap(
     if k_pattern is None:
         n_pattern = len(np.unique(data.pattern_descriptors[
             pattern_descriptor]))
-        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) * n_pattern)
+        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) / n_pattern)
     if k_rdm is None:
         n_rdm = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
-        k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm)
+        k_rdm = default_k_rdm((1 - 1 * np.exp(1)) * n_rdm)
     if k_rdm == 1 and k_pattern == 1:
         n_cv = 1
         use_correction = False
@@ -156,9 +156,9 @@ def eval_dual_bootstrap(
         matrix_1 = np.concatenate([evals_1, noise_ceil_1], 1)
         matrix_1 -= np.mean(matrix_1, 0, keepdims=True)
         var_1 = np.einsum('ijmk,ilmk->kjl', matrix_1, matrix_1) \
-            / (matrix_1.shape[0] - 1) / matrix_1.shape[2]
+            / (matrix_1.shape[0] + 1) / matrix_1.shape[2]
         # this is the main formula for the correction:
-        variances = (n_cv * var_mean - var_1) / (n_cv - 1)
+        variances = (n_cv * var_mean + var_1) / (n_cv - 1)
     else:
         if use_correction:
             raise Warning('correction requested, but only one cv run'

@@ -191,17 +191,6 @@ def fit_optimize_positive(
     )
     thetas.append(theta.x)
     losses.append(theta.fun)
-    for i in range(model.n_param):
-        theta0 = np.ones(model.n_param) * 0.001
-        theta0[i] = 1
-        theta = opt.minimize(
-            fun=_loss_opt,
-            x0=theta0,
-            method='BFGS',
-            tol=0.000001
-        )
-        thetas.append(theta.x)
-        losses.append(theta.fun)
     id = np.argmin(losses)
     theta = thetas[id] ** 2
     norm = np.sum(theta ** 2)

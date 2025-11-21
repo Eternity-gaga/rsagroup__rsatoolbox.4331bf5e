@@ -294,10 +294,12 @@ def compare_bures_similarity(rdm1, rdm2):
     vector1, vector2, _ = _parse_input_rdms(rdm1, rdm2)
     G1, _, _ = batch_to_matrices(-vector1 / 2)
     G2, _, _ = batch_to_matrices(-vector2 / 2)
+    # Center the G matrices
     s1 = np.mean(G1, 1, keepdims=True)
     G1 = G1 - s1 - np.transpose(s1, (0, 2, 1)) + np.mean(s1, 2, keepdims=True)
     s2 = np.mean(G2, 1, keepdims=True)
     G2 = G2 - s2 - np.transpose(s2, (0, 2, 1)) + np.mean(s2, 2, keepdims=True)
+    # Compute Bures similarity using the first way (more numerically stable)
     sim = _all_combinations(G1, G2, _bures_similarity_first_way)
     return sim
 

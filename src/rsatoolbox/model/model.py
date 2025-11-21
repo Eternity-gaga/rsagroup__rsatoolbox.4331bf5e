@@ -102,17 +102,17 @@ class ModelFixed(Model):
             self.rdm_obj = rdm
             self.rdm = np.mean(rdm.get_vectors(), axis=0)
             self.n_cond = rdm.n_cond
-        elif rdm.ndim == 1:  # User passed a vector
+        elif rdm.ndim == 1:  # User passed a matrix
+            self.rdm_obj = RDMs(np.array([rdm]))
+            self.rdm, _, self.n_cond = batch_to_vectors(np.array([rdm]))
+            self.rdm = self.rdm[0]
+        else:  # User passed a vector
             self.rdm_obj = RDMs(np.array([rdm]))
             self.n_cond = (1 + np.sqrt(1 + 8 * rdm.size)) / 2
             if self.n_cond % 1 != 0:
                 raise NameError(
                     "RDM vector needs to have size of ncond*(ncond-1)/2")
             self.rdm = rdm
-        else:  # User passed a matrix
-            self.rdm_obj = RDMs(np.array([rdm]))
-            self.rdm, _, self.n_cond = batch_to_vectors(np.array([rdm]))
-            self.rdm = self.rdm[0]
         self.n_param = 0
         self.default_fitter = fit_mock
         self.rdm_obj.pattern_descriptors['index'] = np.arange(self.n_cond)

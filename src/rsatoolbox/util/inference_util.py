@@ -604,15 +604,6 @@ def _correct_1d(
         variance: NDArray,
         n_pattern: Optional[int] = None,
         n_rdm: Optional[int] = None):
-    if (n_pattern is not None) and (n_rdm is not None):
-        # uncorrected dual bootstrap?
-        n = min(n_rdm, n_pattern)
-    elif n_pattern is not None:
-        n = n_pattern
-    elif n_rdm is not None:
-        n = n_rdm
-    else:
-        n = None
     if n is not None:
         variance = (n / (n - 1)) * variance
     return variance

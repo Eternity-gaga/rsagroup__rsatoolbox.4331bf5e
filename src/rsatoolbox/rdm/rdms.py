@@ -147,15 +147,17 @@ class RDMs:
         allows indexing with []
         and iterating over RDMs with `for rdm in rdms:`
         """
-        dissimilarities = self.dissimilarities[np.array(idx)].reshape(
-            -1, self.dissimilarities.shape[1])
-        rdm_descriptors = subset_descriptor(self.rdm_descriptors, idx)
-        rdms = RDMs(dissimilarities,
-                    dissimilarity_measure=self.dissimilarity_measure,
-                    descriptors=self.descriptors,
-                    rdm_descriptors=rdm_descriptors,
-                    pattern_descriptors=self.pattern_descriptors)
-        return rdms
+        if isinstance(idx, (int, np.integer)):
+            idx = [idx]
+        dissimilarities = self.dissimilarities[idx]
+        rdm_descriptors = extract_dict(self.rdm_descriptors, idx)
+        return RDMs(
+            dissimilarities=dissimilarities,
+            dissimilarity_measure=self.dissimilarity_measure,
+            descriptors=deepcopy(self.descriptors),
+            rdm_descriptors=rdm_descriptors,
+            pattern_descriptors=deepcopy(self.pattern_descriptors)
+        )
 
     def __len__(self) -> int:
         """

@@ -143,16 +143,6 @@ def get_searchlight_RDMs(data_2d, centers, neighbors, events,
         RDM = np.zeros((n_centers, n_conds * (n_conds - 1) // 2))
         for chunks in tqdm(chunked_center, desc='Calculating RDMs...'):
             center_data = []
-            for c in chunks:
-                # grab this center and neighbors
-                center = centers[c]
-                center_neighbors = neighbors[c]
-                # create a database object with this data
-                ds = Dataset(data_2d[:, center_neighbors],
-                             descriptors={'center': center},
-                             obs_descriptors={'events': events},
-                             channel_descriptors={'voxels': center_neighbors})
-                center_data.append(ds)
 
             RDM_corr = calc_rdm(center_data, method=method,
                                 descriptor='events')

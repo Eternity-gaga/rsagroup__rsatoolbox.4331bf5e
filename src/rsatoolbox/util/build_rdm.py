@@ -61,5 +61,4 @@ def _averaging_occurred(
         ) -> bool:
     if obs_desc_name is None:
         return False
-    orig_obs_desc_vals = ds.obs_descriptors[obs_desc_name]
     return len(obs_desc_vals) != len(orig_obs_desc_vals)

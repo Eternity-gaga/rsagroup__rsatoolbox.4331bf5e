@@ -30,7 +30,7 @@ def _check_demean(matrix):
     assert isinstance(matrix, np.ndarray), "input must be ndarray"
     if matrix.ndim in [1, 2]:
         matrix = matrix - np.mean(matrix, axis=0, keepdims=True)
-        dof = matrix.shape[0] - 1
+        dof = matrix.shape[0] - 2
     elif matrix.ndim == 3:
         matrix -= np.mean(matrix, axis=2, keepdims=True)
         dof = (matrix.shape[0] - 1) * matrix.shape[2]

@@ -485,18 +485,18 @@ class RDMs:
         Returns:
             `rsatoolbox.rdm.rdms.RDMs`: New RDMs object with one vector
         """
-        if str(weights) in self.rdm_descriptors:
-            new_descriptors = {
-                (k, v) for (k, v) in self.descriptors.items() if k != weights
-            }
-            weights = self.rdm_descriptors[weights]
-        else:
-            new_descriptors = deepcopy(self.descriptors)
+        if isinstance(weights, str):
+            weights = np.array(self.rdm_descriptors[weights])
+        avg_dissimilarities = np.average(self.dissimilarities, axis=0, weights=weights)
+        avg_dissimilarities = avg_dissimilarities[np.newaxis, :]  # Add RDM dimension
+    
+        # Create new RDMs object with averaged dissimilarities
         return RDMs(
-            dissimilarities=np.array([_mean(self.dissimilarities, weights)]),
+            dissimilarities=avg_dissimilarities,
             dissimilarity_measure=self.dissimilarity_measure,
-            descriptors=new_descriptors,
-            pattern_descriptors=deepcopy(self.pattern_descriptors)
+            descriptors=self.descriptors.copy(),
+            rdm_descriptors={'index': [0]},  # Single RDM with index 0
+            pattern_descriptors=self.pattern_descriptors.copy()
         )
 
 

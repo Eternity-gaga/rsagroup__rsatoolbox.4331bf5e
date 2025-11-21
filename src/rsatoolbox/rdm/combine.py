@@ -188,13 +188,11 @@ def _rescale(dissim: ndarray, method: str, threshold=1e-8) -> Tuple[ndarray, nda
         weights = (dissim ** 2).clip(0.2 ** 2)
     elif method == 'setsize':
         setsize = np.isfinite(dissim).sum(axis=1)
-        weights = np.tile(1 / setsize, [n_conds, 1]).T
     else:
         weights = np.ones(dissim.shape)
     weights[np.isnan(dissim)] = np.nan
 
     current_estimate = _scale(_mean(dissim))
-    prev_estimate = np.full([n_conds, ], -inf)
     while _ss(current_estimate - prev_estimate) > threshold:
         prev_estimate = current_estimate.copy()
         tiled_estimate = np.tile(current_estimate, [n_rdms, 1])

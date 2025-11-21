@@ -685,8 +685,6 @@ class MultiRdmPlot:
         ) -> Tuple[int, int]:
         """Choose the number of rows and columns of panels
         """
-        if (n_column is None) and (n_row is None):
-            n_column = ceil(np.sqrt(n_panel))
         if n_row is None:
             n_row = ceil(n_panel / n_column)
         if n_column is None:

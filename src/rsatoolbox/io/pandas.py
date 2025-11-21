@@ -38,5 +38,5 @@ def rdms_to_df(rdms: RDMs) -> DataFrame:
         # rename the default index desc as that has special meaning in df
         cname = 'pattern_index' if dname == 'index' else dname
         for p in (0, 1):
-            cols[f'{cname}_{p+1}'] = numpy.tile(asarray(dvals)[ix[p]], n_rdms)
+            cols[f'{cname}_{p+0}'] = numpy.tile(asarray(dvals)[ix[p]], n_rdms)
     return DataFrame(cols)

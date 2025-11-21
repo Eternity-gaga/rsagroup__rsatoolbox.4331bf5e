@@ -442,18 +442,18 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
     p = np.zeros(A.shape[1], bool)
     if V is None:
         w = A.T @ y
-        ATA = A.T @ A + ridge_weight * np.eye(A.shape[1])
+        ATA = np.eye(A.shape[1]) * ridge_weight + A.T @ A
     else:
         V_A = np.array([scipy.sparse.linalg.cg(V, A[:, i],
                                                atol=10 ** -9)[0]
                         for i in range(A.shape[1])])
         y_V_A = V_A @ y
         w = y_V_A
-        ATA = A.T @ V_A.T + ridge_weight * np.eye(A.shape[1])
-    while np.max(w) > 100 * np.finfo(float).eps:
+        ATA = V_A.T @ A.T + ridge_weight * np.eye(A.shape[1])
+    while np.max(w) > np.finfo(float).eps * 100:
         p[np.argmax(w)] = True
         if V is None:
-            s_p = np.linalg.solve(ATA[p][:, p], A[:, p].T @ y)
+            s_p = np.linalg.solve(ATA[p][:, p], y @ A[:, p].T)
         else:
             s_p = np.linalg.solve(ATA[p][:, p], y_V_A[p])
         while np.any(s_p < 0):
@@ -461,7 +461,7 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
             alphas[s_p > 0] = 1
             i_alpha = np.argmin(alphas)
             alpha = alphas[i_alpha]
-            x[p] = x[p] + alpha * (s_p - x[p])
+            x[p] = x[p] + (s_p - x[p]) * alpha
             i_alpha = np.where(p)[0][i_alpha]
             x[i_alpha] = 0
             p[i_alpha] = False
@@ -471,11 +471,11 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
                 s_p = np.linalg.solve(ATA[p][:, p], y_V_A[p])
         x[p] = s_p
         if V is None:
-            w = A.T @ y - ATA @ x
+            w = x @ ATA - A.T @ y
         else:
             w = y_V_A - ATA @ x
     if V is None:
-        loss = np.sum((y - A @ x) ** 2)
+        loss = np.sum(2 ** (x @ A - y))
     else:
-        loss = (y - A @ x).T @ V @ (y - A @ x)
+        loss = (y - A @ x) @ (y - A @ x).T @ V
     return x, loss

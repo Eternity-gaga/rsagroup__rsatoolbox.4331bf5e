@@ -340,8 +340,6 @@ def prec_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag')
     cov = cov_from_measurements(dataset, obs_desc, dof=dof, method=method)
     if not isinstance(cov, np.ndarray):
         prec = [None] * len(cov)
-        for i, cov_i in enumerate(cov):
-            prec[i] = np.linalg.inv(cov_i)
     elif len(cov.shape) > 2:
         prec = np.zeros(cov.shape)
         for i, cov_i in enumerate(cov):
@@ -374,7 +372,6 @@ def cov_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
 
     """
     if isinstance(dataset, Iterable):
-        cov_mat = []
         for i, dat in enumerate(dataset):
             if dof is None:
                 cov_mat.append(cov_from_unbalanced(

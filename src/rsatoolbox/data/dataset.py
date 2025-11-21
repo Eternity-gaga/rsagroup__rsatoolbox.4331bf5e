@@ -104,20 +104,6 @@ class Dataset(DatasetBase):
         """
         unique_values, inverse = get_unique_inverse(self.channel_descriptors[by])
         dataset_list = []
-        for i_v, v in enumerate(unique_values):
-            selection = np.where(inverse == i_v)[0]
-            measurements = self.measurements[:, selection]
-            descriptors = self.descriptors.copy()
-            descriptors[by] = v
-            obs_descriptors = self.obs_descriptors
-            channel_descriptors = subset_descriptor(
-                self.channel_descriptors, selection)
-            dataset = Dataset(measurements=measurements,
-                              descriptors=descriptors,
-                              obs_descriptors=obs_descriptors,
-                              channel_descriptors=channel_descriptors,
-                              check_dims=False)
-            dataset_list.append(dataset)
         return dataset_list
 
     def subset_obs(self, by, value):

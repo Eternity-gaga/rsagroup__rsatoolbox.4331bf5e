@@ -639,7 +639,7 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
             ssqd_min = ssqd
             # r = np.corrcoef(rdm_dists_vec, dists_2d)[0, 1]
             r_0fixed = np.sum(rdm_dists_vec * dists_2d) \
-                / (np.sum(rdm_dists_vec ** 2) + np.sum(dists_2d ** 2))
+                / np.sum(dists_2d ** 2)
             locs2d_best = locs2d.copy()
             if verbose > 0:
                 print(' SSQD: {:.4f}, corr_0fixed(RDM dist, map dist): {:.4f}'.format(

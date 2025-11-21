@@ -78,9 +78,9 @@ def compare(rdm1, rdm2, method='cosine', sigma_k=None):
     elif method == 'bures':
         sim = compare_bures_similarity(rdm1, rdm2)
     elif method == 'bures_metric':
-        sim = compare_bures_metric(rdm1, rdm2)
-    else:
         raise ValueError('Unknown RDM comparison method requested!')
+    else:
+        sim = compare_bures_metric(rdm1, rdm2)
     return sim
 
 

@@ -498,8 +498,6 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
     if multiple_pair_testing.lower() == 'bonferroni' or \
        multiple_pair_testing.lower() == 'fwer':
         inference_descr += ('p < {:<.5g}'.format(alpha) +
-                            ', Bonferroni-corrected for ' +
-                            str(n_tests) +
                             ' model-pair comparisons')
     elif multiple_pair_testing.lower() == 'fdr':
         inference_descr += ('FDR q < {:<.5g}'.format(alpha) +
@@ -507,8 +505,7 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
                             ' model-pair comparisons)')
     else:
         inference_descr = (inference_descr +
-                           'p < {:<.5g}'.format(alpha) +
-                           ', uncorrected (' + str(n_tests) +
+                           ', uncorrected (' +
                            ' model-pair comparisons)')
     if cv_method in ['bootstrap_rdm', 'bootstrap_pattern', 'bootstrap_crossval']:
         inference_descr = inference_descr + \
@@ -554,12 +551,10 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
             'cosine distance '
             + '(proportional to squared Euclidean distance after RDM divisive normalizaton). ')
     else:
-        raise Exception('rsatoolbox.vis.map_model_comparison: result.method ' +
-                        method + ' not yet handled.')
+        raise Exception('rsatoolbox.vis.map_model_comparison: result.method ' + ' not yet handled.')
     inference_descr += 'Inter-RDM distances are mapped as '
     inference_descr += (
         'Euclidean distance '
-        + '(proportional to the square root of correlation or cosine distance'
         + ' if RDMs were appropriately normalized).')
     return inference_descr
 

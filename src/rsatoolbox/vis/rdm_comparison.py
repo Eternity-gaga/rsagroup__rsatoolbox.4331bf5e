@@ -29,16 +29,11 @@ _default_colour = "#107ab0"  # xkcd:nice blue
 _legend_linespacing = 0.02
 
 
-def rdm_comparison_scatterplot(rdms,
-                               show_marginal_distributions: bool = True,
-                               show_identity_line: bool = True,
-                               show_legend: bool = True,
-                               highlight_selector: Union[str, List[int]] = None,
-                               highlight_categories: List = None,
-                               colors: Dict[str, _Colour] = None,
-                               axlim: Tuple[float, float] = None,
-                               hist_bins: int = 30,
-                               ):
+def rdm_comparison_scatterplot(rdms, show_marginal_distributions: bool=True,
+    show_identity_line: bool=True, show_legend: bool=True,
+    highlight_selector: Union[str, List[int]]=None, highlight_categories:
+    List=None, colors: Dict[str, _Colour]=None, axlim: Tuple[float, float]=
+    None, hist_bins: int=30):
     """
     Plot dissimilarities for 2 or more RDMs
 
@@ -86,98 +81,57 @@ def rdm_comparison_scatterplot(rdms,
         matplotlib.pyplot.Figure containing the scatter plot (not shown).
 
     """
-
+    # Handle input arguments
     rdms_x, rdms_y = _handle_args_rdms(rdms)
-    category_idxs: Optional[Dict[str, List[int]]]
-    category_idxs = _handle_args_highlight_categories(highlight_selector,
-                                                      highlight_categories,
-                                                      rdms_x)
+    category_idxs = _handle_args_highlight_categories(
+        highlight_selector, highlight_categories, rdms_x)
     show_legend = _handle_args_legend(show_legend, highlight_categories)
 
-    if colors is None and highlight_categories is not None:
-        colors = {
-            highlight_category: _default_colour
-            for highlight_category in highlight_categories
-        }
-
-    n_rdms_x, n_rdms_y = len(rdms_x), len(rdms_y)
-
-    if show_legend:
-        legend_height = _legend_linespacing * (
-            # Within-category lines
-            len(highlight_selector) +
-            # Between-category lines
-            comb(len(highlight_selector), 2)
-        )
-    else:
-        legend_height = None
-    gridspec = _set_up_gridspec(n_rdms_x, n_rdms_y, show_marginal_distributions,
-                                legend_height)
-
-    fig: Figure = pyplot.figure(figsize=(8, 8))
-
-    # To share x and y axes when using gridspec you need to specify which axis
-    # to use as references. The reference axes will be those in the first column
-    # and those in the last row.
-    reference_axis = None
-    # Remember axes for scatter plots now so we can draw to them all later
-    scatter_axes: List[Axes] = []
-    for scatter_col_idx, rdm_for_col in enumerate(rdms_x):
-        is_leftmost_col = (scatter_col_idx == 0)
-        if show_marginal_distributions:
-            # distributions show in the first column, so need to bump the column
-            # index
-            scatter_col_idx += 1
-        # Since matplotlib ordering is left-to-right, top-to-bottom, we need to
-        # process the rows in reverse to get the correct reference axis.
-        for scatter_row_idx in reversed(range(n_rdms_y)):
-            is_bottom_row = (scatter_row_idx == n_rdms_y - 1)
-
-            # RDMs objects aren't iterators, so while we can do `for r in rdms`,
-            # we can't do `reversed(rdms)`.
-            # Hence we have to pull the rdm out by its index.
-            rdm_for_row = rdms_y[scatter_row_idx]
-
-            if reference_axis is None:
-                sub_axis: Axes = fig.add_subplot(gridspec[scatter_row_idx,
-                                                          scatter_col_idx])
-                reference_axis = sub_axis
-            else:
-                sub_axis: Axes = fig.add_subplot(gridspec[scatter_row_idx,
-                                                          scatter_col_idx],
-                                                 sharex=reference_axis,
-                                                 sharey=reference_axis)
-
-            _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col,
-                             highlight_categories, category_idxs,
-                             highlight_selector, colors)
-
-            if is_bottom_row:
-                sub_axis.set_xlabel(f"{rdm_for_col.rdm_descriptors['name'][0]}"
-                                    f" dissimilarity")
-            if is_leftmost_col:
-                sub_axis.set_ylabel(f"{rdm_for_row.rdm_descriptors['name'][0]}"
-                                    f" dissimilarity")
-
+    # Set up figure and gridspec
+    n_rdms_x = len(rdms_x)
+    n_rdms_y = len(rdms_y)
+    legend_height = _legend_linespacing * (len(highlight_categories) + 1) if show_legend else None
+    gridspec = _set_up_gridspec(n_rdms_x, n_rdms_y, show_marginal_distributions, legend_height)
+    
+    fig = pyplot.figure()
+    scatter_axes = []
+    
+    # Create scatter plots
+    for row_idx, rdm_for_row in enumerate(rdms_y):
+        for col_idx, rdm_for_col in enumerate(rdms_x):
+            sub_axis = fig.add_subplot(gridspec[row_idx, col_idx + 1])
             scatter_axes.append(sub_axis)
-
+            
+            _do_scatter_plot(
+                sub_axis, rdm_for_row, rdm_for_col, highlight_categories,
+                category_idxs, highlight_selector, colors)
+            
+            # Format sub-axes
+            is_bottom_row = (row_idx == n_rdms_y - 1)
+            is_leftmost_col = (col_idx == 0)
             _format_sub_axes(sub_axis, is_bottom_row, is_leftmost_col)
-
-    if show_marginal_distributions:
-        _do_show_marginal_distributions(fig, reference_axis, gridspec,
-                                        rdms_x, rdms_y, hist_bins,
-                                        highlight_categories, category_idxs,
-                                        colors)
-
-    if show_identity_line:
-        _do_show_identity_line(reference_axis, scatter_axes)
-
+    
+    # Set reference axis for limits and identity line
+    reference_axis = scatter_axes[0]
+    
+    # Set axes limits if specified
     if axlim is not None:
         _set_axes_limits(axlim, reference_axis)
-
+    
+    # Show identity line if requested
+    if show_identity_line:
+        _do_show_identity_line(reference_axis, scatter_axes)
+    
+    # Show marginal distributions if requested
+    if show_marginal_distributions:
+        _do_show_marginal_distributions(
+            fig, reference_axis, gridspec, rdms_x, rdms_y, hist_bins,
+            highlight_categories, category_idxs, colors)
+    
+    # Show legend if requested
     if show_legend:
         _do_show_legend(highlight_categories, colors)
-
+    
     return fig
 
 

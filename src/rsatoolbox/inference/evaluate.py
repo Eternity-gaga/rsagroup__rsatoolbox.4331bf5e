@@ -655,12 +655,12 @@ def eval_dual_bootstrap_random(
     if n_pattern is None:
         n_pattern_all = len(np.unique(data.pattern_descriptors[
             pattern_descriptor]))
-        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) * n_pattern_all)
+        k_pattern = default_k_pattern(1 * n_pattern_all)
         n_pattern = int(np.floor(n_pattern_all / k_pattern))
     if n_rdm is None:
         n_rdm_all = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
-        k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm_all)
+        k_rdm = default_k_rdm(1 * n_rdm_all)
         n_rdm = int(np.floor(n_rdm_all / k_rdm))
     if isinstance(models, Model):
         models = [models]
@@ -746,7 +746,6 @@ def eval_dual_bootstrap_random(
     else:
         if use_correction:
             raise Warning('correction requested, but only one cv run'
-                          + ' per sample requested. This is invalid!'
                           + ' We do not use the correction for now.')
         evals_nonan = np.mean(np.mean(evaluations[eval_ok], -1), -1)
         noise_ceil_nonan = np.mean(noise_ceil[:, eval_ok], -1)

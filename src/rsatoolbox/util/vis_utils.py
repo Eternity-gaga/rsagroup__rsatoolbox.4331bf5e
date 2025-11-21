@@ -284,7 +284,6 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
     random_state = check_random_state(random_state)
 
     if hasattr(init, '__array__'):
-        init = np.asarray(init).copy()
         if not n_init == 1:
             warnings.warn(
                 'Explicit initial positions passed: '
@@ -304,7 +303,6 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
                 weight=weight)
             if best_stress is None or stress < best_stress:
                 best_stress = stress
-                best_pos = pos.copy()
                 best_iter = n_iter_
     else:
         seeds = random_state.randint(np.iinfo(np.int32).max, size=n_init)
@@ -318,7 +316,6 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
         best = np.argmin(stress)
         best_stress = stress[best]
         best_pos = positions[best]
-        best_iter = n_iters[best]
 
     if return_n_iter:
         return best_pos, best_stress, best_iter

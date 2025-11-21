@@ -360,13 +360,12 @@ def fit_regress_nn(model, data, method='cosine', pattern_idx=None,
         pred = model.rdm_obj.subsample_pattern(pattern_descriptor, pattern_idx)
     else:
         pred = model.rdm_obj
-    vectors = pred.get_vectors()
     data_mean = pool_rdm(data, method=method)
     y = data_mean.get_vectors()
     vectors, y, non_nan_mask = _parse_nan_vectors(vectors, y)
     # Normalizations
     if method == 'cosine':
-        v = None
+        pass
     elif method == 'corr':
         vectors = vectors - np.mean(vectors, 1, keepdims=True)
         v = None

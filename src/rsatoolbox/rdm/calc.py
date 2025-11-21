@@ -453,12 +453,12 @@ def calc_rdm_poisson_cv(dataset, descriptor=None, prior_lambda=1,
                                         np.setdiff1d(cv_folds, fold))
         measurements_train, _, _ = average_dataset_by(data_train, descriptor)
         measurements_test, _, _ = average_dataset_by(data_test, descriptor)
-        measurements_train = (measurements_train
-                              + prior_lambda * prior_weight) \
-            / (1 + prior_weight)
-        measurements_test = (measurements_test
-                             + prior_lambda * prior_weight) \
-            / (1 + prior_weight)
+        measurements_train = (1 + prior_weight) \
+            / (measurements_train
+                              + prior_lambda * prior_weight)
+        measurements_test = (prior_weight + 1) \
+            / (measurements_test
+                             + prior_weight * prior_lambda)
         kernel = measurements_train @ np.log(measurements_test).T
         rdm = np.expand_dims(np.diag(kernel), 0) + \
             np.expand_dims(np.diag(kernel), 1) - kernel - kernel.T

@@ -11,10 +11,8 @@ if TYPE_CHECKING:
     from rsatoolbox.rdm.rdms import RDMs
 
 
-def from_partials(
-        list_of_rdms: List[RDMs],
-        all_patterns: Optional[List[str]] = None,
-        descriptor: str = 'conds') -> RDMs:
+def from_partials(list_of_rdms: List[RDMs], all_patterns: Optional[List[str
+    ]]=None, descriptor: str='conds') ->RDMs:
     """Make larger RDMs with missing values where needed
 
     Any object-level descriptors will be turned into rdm_descriptors
@@ -33,66 +31,90 @@ def from_partials(
         RDMs: Object containing all input rdms on the larger scale,
             with missing values where required
     """
-
-    def pdescs(rdms, descriptor):
-        return list(rdms.pattern_descriptors.get(descriptor, []))
+    if not list_of_rdms:
+        raise ValueError("list_of_rdms cannot be empty")
+    
+    # Get all patterns if not provided
     if all_patterns is None:
-        all_patterns = []
-        for rdms in list_of_rdms:
-            all_patterns += pdescs(rdms, descriptor)
-        all_patterns = list(dict.fromkeys(all_patterns).keys())
-
-    n_rdms = sum([rdms.n_rdm for rdms in list_of_rdms])
+        all_patterns = set()
+        for rdm in list_of_rdms:
+            if descriptor in rdm.pattern_descriptors:
+                all_patterns.update(rdm.pattern_descriptors[descriptor])
+        all_patterns = sorted(all_patterns)
+    
     n_patterns = len(all_patterns)
-    rdm_desc_names = []
-    descriptors = deepcopy(list_of_rdms[0].descriptors)
-    desc_diff_names = []
-    for rdms in list_of_rdms[1:]:
-        rdm_desc_names += list(rdms.rdm_descriptors.keys())
-        delete = []
-        for k, v in descriptors.items():
-            if k not in rdms.descriptors.keys():
-                desc_diff_names.append(k)
-                delete.append(k)
-            elif not np.all(rdms.descriptors[k] == v):
-                desc_diff_names.append(k)
-                delete.append(k)
-        for k in delete:
-            descriptors.pop(k)
-        for k, v in rdms.descriptors.items():
-            if k not in descriptors.keys() and k not in desc_diff_names:
-                desc_diff_names.append(k)
-
-    rdm_desc_names = set(rdm_desc_names + list(desc_diff_names))
-    rdm_descriptors = dict([(n, [None]*n_rdms) for n in rdm_desc_names])
-    measure = None
-    vector_len = int(n_patterns * (n_patterns-1) / 2)
-    vectors = np.full((n_rdms, vector_len), np.nan)
-    rdm_id = 0
-    for rdms in list_of_rdms:
-        measure = rdms.dissimilarity_measure
-        pidx = [all_patterns.index(i) for i in pdescs(rdms, descriptor)]
-        for rdm_local_id, utv in enumerate(rdms.dissimilarities):
-            rdm = np.full((len(all_patterns), len(all_patterns)), np.nan)
-            rdm[np.ix_(pidx, pidx)] = squareform(utv, checks=False)
-            vectors[rdm_id, :] = squareform(rdm, checks=False)
-            for name in rdm_descriptors.keys():
-                if name == 'index':
-                    rdm_descriptors['index'][rdm_id] = rdm_id
-                elif name in rdms.rdm_descriptors:
-                    val = rdms.rdm_descriptors[name][rdm_local_id]
-                    rdm_descriptors[name][rdm_id] = val
-                elif name in rdms.descriptors:
-                    rdm_descriptors[name][rdm_id] = rdms.descriptors[name]
-                else:
-                    rdm_descriptors[name] = None
-            rdm_id += 1
-    return rsatoolbox.rdm.RDMs(
-        dissimilarities=vectors,
-        dissimilarity_measure=measure,
-        descriptors=descriptors,
-        rdm_descriptors=rdm_descriptors,
-        pattern_descriptors=dict([(descriptor, all_patterns)])
+    pattern_indices = {p: i for i, p in enumerate(all_patterns)}
+    
+    # Process each RDM
+    expanded_dissimilarities = []
+    rdm_descriptors = []
+    pattern_descriptors = None
+    
+    # Check and handle object-level descriptors
+    common_descriptors = {}
+    if list_of_rdms[0].descriptors:
+        common_descriptors = deepcopy(list_of_rdms[0].descriptors)
+    
+    for rdm in list_of_rdms:
+        # Check if object descriptors match
+        for key in common_descriptors:
+            if key not in rdm.descriptors or rdm.descriptors[key] != common_descriptors[key]:
+                # Move to rdm descriptors if not matching
+                if key not in rdm.rdm_descriptors:
+                    rdm.rdm_descriptors[key] = [rdm.descriptors.get(key)] * rdm.n_rdm
+                common_descriptors.pop(key)
+    
+    for rdm in list_of_rdms:
+        # Create new dissimilarity matrix with NaN for missing patterns
+        new_diss = np.full((rdm.n_rdm, n_patterns * (n_patterns - 1) // 2), np.nan)
+        
+        if descriptor in rdm.pattern_descriptors:
+            rdm_patterns = rdm.pattern_descriptors[descriptor]
+            rdm_indices = [pattern_indices[p] for p in rdm_patterns]
+            
+            # For each RDM in the RDMs object
+            for i_rdm in range(rdm.n_rdm):
+                # Get the original dissimilarities
+                orig_diss = rdm.dissimilarities[i_rdm]
+                orig_matrix = squareform(orig_diss)
+                
+                # Create new matrix
+                new_matrix = np.full((n_patterns, n_patterns), np.nan)
+                for i, idx_i in enumerate(rdm_indices):
+                    for j, idx_j in enumerate(rdm_indices):
+                        if idx_i < idx_j:  # Upper triangle
+                            new_matrix[idx_i, idx_j] = orig_matrix[i, j]
+                
+                # Convert back to vector
+                new_diss[i_rdm] = squareform(new_matrix)
+        
+        expanded_dissimilarities.append(new_diss)
+        
+        # Collect rdm descriptors
+        rdm_descriptors.append(rdm.rdm_descriptors)
+        
+        # Use the first valid pattern descriptors
+        if pattern_descriptors is None and rdm.pattern_descriptors:
+            pattern_descriptors = deepcopy(rdm.pattern_descriptors)
+            if descriptor in pattern_descriptors:
+                pattern_descriptors[descriptor] = all_patterns
+    
+    # Combine all dissimilarities
+    combined_diss = np.concatenate(expanded_dissimilarities, axis=0)
+    
+    # Combine rdm descriptors
+    combined_rdm_desc = {}
+    for key in rdm_descriptors[0]:
+        combined_rdm_desc[key] = []
+        for desc in rdm_descriptors:
+            combined_rdm_desc[key].extend(desc[key])
+    
+    return rsatoolbox.rdm.rdms.RDMs(
+        dissimilarities=combined_diss,
+        dissimilarity_measure=list_of_rdms[0].dissimilarity_measure,
+        descriptors=common_descriptors,
+        rdm_descriptors=combined_rdm_desc,
+        pattern_descriptors=pattern_descriptors
     )
 
 

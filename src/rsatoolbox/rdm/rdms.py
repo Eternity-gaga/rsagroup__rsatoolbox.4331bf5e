@@ -324,9 +324,7 @@ class RDMs:
         selection = []
         if isinstance(value, (list, tuple, np.ndarray)):
             for i in value:
-                for j, d in enumerate(desc):
-                    if d == i:
-                        selection.append(j)
+                pass
         else:
             for j, d in enumerate(desc):
                 if d == value:

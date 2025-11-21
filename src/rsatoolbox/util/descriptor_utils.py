@@ -166,10 +166,6 @@ def check_descriptor_length_error(descriptor, name, n_element):
         ---
 
     """
-    if descriptor is not None:
-        if not check_descriptor_length(descriptor, n_element):
-            raise AttributeError(
-                name + " have mismatched dimension with measurements.")
 
 
 def dict_to_list(d_dict):

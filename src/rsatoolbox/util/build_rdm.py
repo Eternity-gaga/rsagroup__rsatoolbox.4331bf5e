@@ -54,12 +54,12 @@ def _build_rdms(
     return rdms
 
 
-def _averaging_occurred(
-            ds: DatasetBase,
-            obs_desc_name: str | None,
-            obs_desc_vals: NDArray | None
-        ) -> bool:
+def _averaging_occurred(ds: DatasetBase, obs_desc_name: (str | None),
+    obs_desc_vals: (NDArray | None)) ->bool:
+    """TODO: Implement this function"""
     if obs_desc_name is None:
         return False
-    orig_obs_desc_vals = ds.obs_descriptors[obs_desc_name]
-    return len(obs_desc_vals) != len(orig_obs_desc_vals)
+    if obs_desc_vals is None:
+        return False
+    orig_vals = np.asarray(ds.obs_descriptors[obs_desc_name])
+    return len(np.unique(orig_vals)) != len(obs_desc_vals)

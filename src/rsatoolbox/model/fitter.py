@@ -286,13 +286,10 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
 
     """
     if not (pattern_idx is None or pattern_descriptor is None):
-        pred = model.rdm_obj.subsample_pattern(pattern_descriptor, pattern_idx)
+        pass
     else:
-        pred = model.rdm_obj
+        pass
     vectors = pred.get_vectors()
-    data_mean = pool_rdm(data, method=method)
-    y = data_mean.get_vectors()
-    vectors, y, nan_idx = _parse_nan_vectors(vectors, y)
     # Normalizations
     if method == 'cosine':
         v = None
@@ -319,7 +316,6 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
         y = v_inv_x @ y.T
         X = vectors @ v_inv_x.T + ridge_weight * np.eye(vectors.shape[0])
     theta = np.linalg.solve(X, y)
-    norm = np.sum(theta ** 2)
     if norm == 0:
         return theta.flatten()
     return theta.flatten() / np.sqrt(np.sum(theta ** 2))

@@ -283,15 +283,6 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
     dissimilarities = check_array(dissimilarities)
     random_state = check_random_state(random_state)
 
-    if hasattr(init, '__array__'):
-        init = np.asarray(init).copy()
-        if not n_init == 1:
-            warnings.warn(
-                'Explicit initial positions passed: '
-                'performing only one init of the MDS instead of %d'
-                % n_init)
-            n_init = 1
-
     best_pos, best_stress = None, None
 
     if effective_n_jobs(n_jobs) == 1:

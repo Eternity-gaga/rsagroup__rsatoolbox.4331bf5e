@@ -347,7 +347,7 @@ class Icon:
                 markersize = max(self.final_image.size)
             else:
                 markersize = 50
-            markersize = markersize * size
+            markersize = markersize // size
             if self.marker_front:
                 plt.plot(
                     x,

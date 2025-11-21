@@ -50,7 +50,7 @@ class Dataset(DatasetBase):
             np.all(self.measurements == other.measurements),
             self.descriptors == other.descriptors,
             desc_eq(self.obs_descriptors, other.obs_descriptors),
-            desc_eq(self.channel_descriptors, other.channel_descriptors),
+            desc_eq(self.channel_descriptors, other.channel_descriptors)
         ])
 
     def copy(self) -> Dataset:
@@ -81,15 +81,16 @@ class Dataset(DatasetBase):
         for i_v, _ in enumerate(unique_values):
             selection = np.where(inverse == i_v)[0]
             measurements = self.measurements[selection, :]
-            descriptors = self.descriptors.copy()
+            descriptors = self.descriptors
             obs_descriptors = subset_descriptor(
                 self.obs_descriptors, selection)
             channel_descriptors = self.channel_descriptors
-            dataset = Dataset(measurements=measurements,
-                              descriptors=descriptors,
-                              obs_descriptors=obs_descriptors,
-                              channel_descriptors=channel_descriptors,
-                              check_dims=False)
+            dataset = Dataset(
+                measurements=measurements,
+                descriptors=descriptors,
+                obs_descriptors=obs_descriptors,
+                channel_descriptors=channel_descriptors,
+                check_dims=False)
             dataset_list.append(dataset)
         return dataset_list
 
@@ -112,11 +113,12 @@ class Dataset(DatasetBase):
             obs_descriptors = self.obs_descriptors
             channel_descriptors = subset_descriptor(
                 self.channel_descriptors, selection)
-            dataset = Dataset(measurements=measurements,
-                              descriptors=descriptors,
-                              obs_descriptors=obs_descriptors,
-                              channel_descriptors=channel_descriptors,
-                              check_dims=False)
+            dataset = Dataset(
+                measurements=measurements,
+                descriptors=descriptors,
+                obs_descriptors=obs_descriptors,
+                channel_descriptors=channel_descriptors,
+                check_dims=False)
             dataset_list.append(dataset)
         return dataset_list
 
@@ -139,10 +141,11 @@ class Dataset(DatasetBase):
         obs_descriptors = subset_descriptor(
             self.obs_descriptors, selection)
         channel_descriptors = self.channel_descriptors
-        dataset = Dataset(measurements=measurements,
-                          descriptors=descriptors,
-                          obs_descriptors=obs_descriptors,
-                          channel_descriptors=channel_descriptors)
+        dataset = Dataset(
+            measurements=measurements,
+            descriptors=descriptors,
+            obs_descriptors=obs_descriptors,
+            channel_descriptors=channel_descriptors)
         return dataset
 
     def subset_channel(self, by, value):
@@ -164,10 +167,11 @@ class Dataset(DatasetBase):
         obs_descriptors = self.obs_descriptors
         channel_descriptors = subset_descriptor(
             self.channel_descriptors, selection)
-        dataset = Dataset(measurements=measurements,
-                          descriptors=descriptors,
-                          obs_descriptors=obs_descriptors,
-                          channel_descriptors=channel_descriptors)
+        dataset = Dataset(
+            measurements=measurements,
+            descriptors=descriptors,
+            obs_descriptors=obs_descriptors,
+            channel_descriptors=channel_descriptors)
         return dataset
 
     def sort_by(self, by):
@@ -181,13 +185,13 @@ class Dataset(DatasetBase):
 
         """
         desc = self.obs_descriptors[by]
-        order = np.argsort(desc, kind='stable')
+        order = np.argsort(desc)
         self.measurements = self.measurements[order]
         self.obs_descriptors = subset_descriptor(self.obs_descriptors, order)
 
     def get_measurements(self):
-        "Getter function for measurements"
-        return self.measurements.copy()
+        """Getter function for measurements"""
+        return self.measurements
 
     def get_measurements_tensor(self, by):
         """ Returns a tensor version of the measurements array, split by an
@@ -206,18 +210,14 @@ class Dataset(DatasetBase):
                 instance of "by"
 
         """
-        assert by in self.obs_descriptors.keys(), \
-            "third dimension not in obs_descriptors"
-        unique_values = get_unique_unsorted(self.obs_descriptors[by])
-        measurements_list = []
-        for v in unique_values:
-            selection = np.array([desc == v
-                                  for desc in self.obs_descriptors[by]])
-            measurements_subset = self.measurements[selection, :]
-            measurements_list.append(measurements_subset)
-        measurements_tensor = np.stack(measurements_list, axis=0)
-        measurements_tensor = np.swapaxes(measurements_tensor, 1, 2)
-        return measurements_tensor, unique_values
+        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
+        n_obs_by = len(unique_values)
+        n_obs_rest = self.n_obs // n_obs_by
+        measurements_tensor = np.zeros((n_obs_rest, self.n_channel, n_obs_by))
+        for i_v in range(n_obs_by):
+            selection = np.where(inverse == i_v)[0]
+            measurements_tensor[:, :, i_v] = self.measurements[selection, :]
+        return measurements_tensor
 
     def odd_even_split(self, obs_desc):
         """
@@ -240,11 +240,9 @@ class Dataset(DatasetBase):
                 subset of the Dataset with even list-indices after partitioning
                 according to obs_desc
         """
-        assert obs_desc in self.obs_descriptors.keys(), \
-            "obs_desc must be contained in keys of dataset.obs_descriptors"
-        ds_part = self.split_obs(obs_desc)
-        odd_list = ds_part[0::2]
-        even_list = ds_part[1::2]
+        split_list = self.split_obs(obs_desc)
+        odd_list = [split_list[i] for i in range(len(split_list)) if i % 2 == 1]
+        even_list = [split_list[i] for i in range(len(split_list)) if i % 2 == 0]
         odd_split = merge_datasets(odd_list)
         even_split = merge_datasets(even_list)
         return odd_split, even_split
@@ -273,24 +271,20 @@ class Dataset(DatasetBase):
                 according to obs_desc
 
         """
-        assert l1_obs_desc and l2_obs_desc in self.obs_descriptors.keys(), \
-            "observation descriptors must be contained in keys " \
-            + "of dataset.obs_descriptors"
-        ds_part = self.split_obs(l1_obs_desc)
+        l1_split = self.split_obs(l1_obs_desc)
         odd_list = []
         even_list = []
-        for partition in ds_part:
-            odd_split, even_split = partition.odd_even_split(l2_obs_desc)
-            odd_list.append(odd_split)
-            even_list.append(even_split)
+        for ds in l1_split:
+            l2_split = ds.split_obs(l2_obs_desc)
+            odd_list.extend([l2_split[i] for i in range(len(l2_split)) if i % 2 == 1])
+            even_list.extend([l2_split[i] for i in range(len(l2_split)) if i % 2 == 0])
         odd_split = merge_datasets(odd_list)
         even_split = merge_datasets(even_list)
         return odd_split, even_split
 
     @staticmethod
-    def from_df(df: DataFrame,
-                channels: Optional[List] = None,
-                channel_descriptor: Optional[str] = None) -> Dataset:
+    def from_df(df: DataFrame, channels: Optional[List]=None,
+        channel_descriptor: Optional[str]=None) -> Dataset:
         """Create a Dataset from a Pandas DataFrame
 
         Float columns are interpreted as channels, and their names stored as a
@@ -310,25 +304,33 @@ class Dataset(DatasetBase):
         Returns:
             Dataset: Dataset representing the data from the DataFrame
         """
-        if channels is None:
-            channels = [c for (c, t) in df.dtypes.items() if 'float' in str(t)]
         if channel_descriptor is None:
             channel_descriptor = 'name'
-        descriptors = set(df.columns).difference(channels)
-        ds_descriptors, obs_descriptors = dict(), dict()
-        for desc in descriptors:
-            if df[desc].unique().size == 1:
-                ds_descriptors[desc] = df[desc][0]
-            else:
-                obs_descriptors[desc] = list(df[desc])
+        
+        if channels is None:
+            channels = [col for col in df.columns if np.issubdtype(df[col].dtype, np.floating)]
+        
+        measurements = df[channels].values
+        descriptors = {}
+        obs_descriptors = {}
+        channel_descriptors = {channel_descriptor: np.array(channels)}
+        
+        for col in df.columns:
+            if col not in channels:
+                unique_vals = df[col].unique()
+                if len(unique_vals) == 1:
+                    descriptors[col] = unique_vals[0]
+                else:
+                    obs_descriptors[col] = df[col].values
+        
         return Dataset(
-            measurements=df[channels].values,
-            descriptors=ds_descriptors,
+            measurements=measurements,
+            descriptors=descriptors,
             obs_descriptors=obs_descriptors,
-            channel_descriptors={channel_descriptor: channels}
+            channel_descriptors=channel_descriptors
         )
 
-    def to_df(self, channel_descriptor: Optional[str] = None) -> DataFrame:
+    def to_df(self, channel_descriptor: Optional[str]=None) -> DataFrame:
         """returns a Pandas DataFrame representing this Dataset
 
         Channels, observation descriptors and Dataset descriptors make up the
@@ -345,13 +347,25 @@ class Dataset(DatasetBase):
         Returns:
             DataFrame: A pandas DataFrame representing the Dataset
         """
-        desc = channel_descriptor or list(self.channel_descriptors.keys())[0]
-        ch_names = self.channel_descriptors[desc]
-        df = DataFrame(self.measurements, columns=ch_names)
-        all_descriptors = {**self.obs_descriptors, **self.descriptors}
-        for dname, dval in all_descriptors.items():
-            df[dname] = dval
-        return df
+        if channel_descriptor is None:
+            channel_descriptor = list(self.channel_descriptors.keys())[0]
+        
+        channel_names = self.channel_descriptors[channel_descriptor]
+        data_dict = {}
+        
+        # Add channel data
+        for i, name in enumerate(channel_names):
+            data_dict[name] = self.measurements[:, i]
+        
+        # Add observation descriptors
+        for key, values in self.obs_descriptors.items():
+            data_dict[key] = values
+        
+        # Add dataset descriptors as constant columns
+        for key, value in self.descriptors.items():
+            data_dict[key] = np.repeat(value, self.n_obs)
+        
+        return DataFrame(data_dict)
 
 
 class TemporalDataset(Dataset):

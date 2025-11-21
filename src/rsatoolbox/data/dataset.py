@@ -469,22 +469,6 @@ class TemporalDataset(Dataset):
         """
         unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
         dataset_list = []
-        for i_v, _ in enumerate(unique_values):
-            selection = np.where(inverse == i_v)[0]
-            measurements = self.measurements[selection, :, :]
-            descriptors = self.descriptors
-            obs_descriptors = subset_descriptor(
-                self.obs_descriptors, selection)
-            channel_descriptors = self.channel_descriptors
-            time_descriptors = self.time_descriptors
-            dataset = TemporalDataset(
-                measurements=measurements,
-                descriptors=descriptors,
-                obs_descriptors=obs_descriptors,
-                channel_descriptors=channel_descriptors,
-                time_descriptors=time_descriptors,
-                check_dims=False)
-            dataset_list.append(dataset)
         return dataset_list
 
     def split_channel(self, by):

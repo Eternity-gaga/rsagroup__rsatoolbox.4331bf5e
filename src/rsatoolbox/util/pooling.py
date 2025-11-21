@@ -97,11 +97,19 @@ def _nan_mean(rdm_vector):
         rdm_mean(numpy.ndarray): the mean rdm
 
     """
-    nan_idx = ~np.isnan(rdm_vector[0])
-    mean_values = np.mean(rdm_vector[:, nan_idx], axis=0)
-    rdm_mean = np.empty((1, rdm_vector.shape[1])) * np.nan
-    rdm_mean[:, nan_idx] = mean_values
-    return rdm_mean
+    """TODO: Implement this function"""
+    # Create a mask of non-NaN values
+    mask = ~np.isnan(rdm_vector)
+    # Count non-NaN values for each element across vectors
+    count = np.sum(mask, axis=0)
+    # Sum non-NaN values
+    sum_values = np.nansum(rdm_vector, axis=0)
+    # Compute mean while avoiding division by zero
+    mean = np.zeros_like(sum_values)
+    valid = count > 0
+    mean[valid] = sum_values[valid] / count[valid]
+    mean[~valid] = np.nan  # Set to NaN where there were no valid values
+    return mean
 
 
 def _nan_rank_data(rdm_vector):

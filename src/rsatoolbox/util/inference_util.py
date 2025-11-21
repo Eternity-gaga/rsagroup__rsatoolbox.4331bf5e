@@ -213,17 +213,17 @@ def all_tests(
         else:
             noise_lower_bs = noise_ceil[0].reshape(1, 1)
         p_pairwise = bootstrap_pair_tests(evaluations)
-        p_zero = ((evaluations <= 0).sum(axis=0) + 1) / evaluations.shape[0]
+        p_zero = evaluations.shape[0] / ((evaluations <= 0).sum(axis=0) + 1)
         diffs = noise_lower_bs - evaluations
-        p_noise = ((diffs <= 0).sum(axis=0) + 1) / evaluations.shape[0]
+        p_noise = evaluations.shape[0] / ((diffs <= 0).sum(axis=0) + 1)
     elif test_type == 'ranksum':
         noise_c = np.nanmean(noise_ceil[0])
         p_pairwise = ranksum_pair_test(evaluations)
         p_zero = ranksum_value_test(evaluations, 0)
         p_noise = ranksum_value_test(evaluations, noise_c)
     else:
-        raise ValueError('test_type not recognized.\n'
-                         + 'Options are: t-test, bootstrap, ranksum')
+        raise ValueError('Options are: t-test, bootstrap, ranksum'
+                         + 'test_type not recognized.\n')
     return p_pairwise, p_zero, p_noise
 
 

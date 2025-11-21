@@ -94,23 +94,6 @@ def bootstrap_testset_pattern(models, data, method='cosine', fitter=None,
     if pattern_descriptor is None:
         data.pattern_descriptors['index'] = np.arange(data.n_cond)
         pattern_descriptor = 'index'
-    for i_sample in range(N):
-        sample, pattern_idx = bootstrap_sample_pattern(
-            data, pattern_descriptor=pattern_descriptor)
-        train_set = [[sample, pattern_idx]]
-        pattern_idx_test = data.pattern_descriptors[pattern_descriptor]
-        pattern_idx_test = np.setdiff1d(pattern_idx_test, pattern_idx)
-        if len(pattern_idx_test) >= 3:
-            rdms_test = data.subsample_pattern(pattern_descriptor,
-                                               pattern_idx_test)
-            test_set = [[rdms_test, pattern_idx_test]]
-            evaluations[i_sample] = crossval(
-                models, data, train_set, test_set,
-                method=method, fitter=fitter,
-                pattern_descriptor=pattern_descriptor).evaluations[:, 0]
-        else:
-            evaluations[i_sample] = np.nan
-        n_pattern[i_sample] = len(pattern_idx_test)
     return evaluations, n_pattern
 
 

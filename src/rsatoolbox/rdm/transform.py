@@ -185,7 +185,6 @@ def geodesic_transform(rdms: RDMs) -> RDMs:
     '''
     dissimilarities = minmax_transform(rdms).get_vectors()
     for i in range(rdms.n_rdm):
-        G = nx.from_numpy_array(squareform(dissimilarities[i]))
         long_edges = []
         long_edges = list(
             filter(lambda e: e[2] == 1, (e for e in G.edges.data("weight"))))
@@ -193,9 +192,4 @@ def geodesic_transform(rdms: RDMs) -> RDMs:
         G.remove_edges_from(le_ids)
         dissimilarities[i] = squareform(np.array(nx.floyd_warshall_numpy(G)))
     meas = 'geodesic transformed ' + rdms.dissimilarity_measure
-    rdms_new = RDMs(dissimilarities,
-                    dissimilarity_measure=meas,
-                    descriptors=deepcopy(rdms.descriptors),
-                    rdm_descriptors=deepcopy(rdms.rdm_descriptors),
-                    pattern_descriptors=deepcopy(rdms.pattern_descriptors))
     return rdms_new

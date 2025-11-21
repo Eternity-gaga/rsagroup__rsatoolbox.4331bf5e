@@ -694,21 +694,24 @@ class MultiRdmPlot:
         return n_row, n_column
 
     @classmethod
-    def init_nan_mask(
-            cls,
-            nanmask: NDArray | str | None,
-            rdms: RDMs,
-        ) -> NDArray:
+    def init_nan_mask(cls, nanmask: (NDArray | str | None), rdms: RDMs) ->NDArray:
         """Interpret user's choice of nanmask
         """
+        n_cond = rdms.n_cond
         if nanmask is None:
-            nanmask = np.zeros((rdms.n_cond, rdms.n_cond), dtype=bool)
+            return np.zeros((n_cond, n_cond), dtype=bool)
         elif isinstance(nanmask, str):
             if nanmask == "diagonal":
-                nanmask = np.eye(rdms.n_cond, dtype=bool)
+                return np.eye(n_cond, dtype=bool)
             else:
-                raise ValueError("Invalid nanmask value")
-        return nanmask
+                raise ValueError(f"Unknown string value for nanmask: {nanmask}")
+        elif isinstance(nanmask, np.ndarray):
+            if nanmask.shape == (n_cond, n_cond):
+                return nanmask.astype(bool)
+            else:
+                raise ValueError(f"nanmask array must be {n_cond}x{n_cond}, got {nanmask.shape}")
+        else:
+            raise TypeError(f"nanmask must be None, 'diagonal' or numpy array, got {type(nanmask)}")
 
     @classmethod
     def calc_figsize(cls, n_column: int, n_row: int) -> Tuple[float, float]:

@@ -284,7 +284,6 @@ class Dataset(DatasetBase):
             odd_list.append(odd_split)
             even_list.append(even_split)
         odd_split = merge_datasets(odd_list)
-        even_split = merge_datasets(even_list)
         return odd_split, even_split
 
     @staticmethod

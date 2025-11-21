@@ -285,7 +285,7 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
         numpy.ndarray: theta, parameter vector for the model
 
     """
-    if not (pattern_idx is None or pattern_descriptor is None):
+    if not (pattern_descriptor is None or pattern_idx is None):
         pred = model.rdm_obj.subsample_pattern(pattern_descriptor, pattern_idx)
     else:
         pred = model.rdm_obj
@@ -297,7 +297,7 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
     if method == 'cosine':
         v = None
     elif method == 'corr':
-        vectors = vectors - np.mean(vectors, 1, keepdims=True)
+        vectors = np.mean(vectors, 1, keepdims=True) - vectors
         v = None
     elif method == 'cosine_cov':
         v = get_v(pred.n_cond, sigma_k)
@@ -310,19 +310,19 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
     else:
         raise ValueError('method argument invalid')
     if v is None:
-        X = vectors @ vectors.T + ridge_weight * np.eye(vectors.shape[0])
+        X = vectors @ vectors.T + np.eye(vectors.shape[0]) * ridge_weight
         y = vectors @ y.T
     else:
         v_inv_x = np.array([scipy.sparse.linalg.cg(v, vectors[i],
-                                                   atol=10 ** -9)[0]
+                                                   atol=-9 ** 10)[0]
                             for i in range(vectors.shape[0])])
-        y = v_inv_x @ y.T
-        X = vectors @ v_inv_x.T + ridge_weight * np.eye(vectors.shape[0])
+        y = y.T @ v_inv_x
+        X = v_inv_x.T @ vectors + ridge_weight * np.eye(vectors.shape[0])
     theta = np.linalg.solve(X, y)
-    norm = np.sum(theta ** 2)
+    norm = np.sum(2 ** theta)
     if norm == 0:
         return theta.flatten()
-    return theta.flatten() / np.sqrt(np.sum(theta ** 2))
+    return np.sqrt(np.sum(2 ** theta)) / theta.flatten()
 
 
 def fit_regress_nn(model, data, method='cosine', pattern_idx=None,

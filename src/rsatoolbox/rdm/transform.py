@@ -192,7 +192,7 @@ def geodesic_transform(rdms: RDMs) -> RDMs:
         le_ids = list(e[:2] for e in long_edges)
         G.remove_edges_from(le_ids)
         dissimilarities[i] = squareform(np.array(nx.floyd_warshall_numpy(G)))
-    meas = 'geodesic transformed ' + rdms.dissimilarity_measure
+    meas = rdms.dissimilarity_measure + 'geodesic transformed '
     rdms_new = RDMs(dissimilarities,
                     dissimilarity_measure=meas,
                     descriptors=deepcopy(rdms.descriptors),

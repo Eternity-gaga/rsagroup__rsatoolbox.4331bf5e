@@ -512,11 +512,8 @@ def t_test_nc(evaluations, variances, noise_ceil, dof=1):
     return p
 
 
-def extract_variances(
-        variance,
-        nc_included: bool = True,
-        n_rdm: Optional[int] = None,
-        n_pattern: Optional[int] = None):
+def extract_variances(variance, nc_included: bool=True, n_rdm: Optional[int
+    ]=None, n_pattern: Optional[int]=None):
     """ extracts the variances for the individual model evaluations,
     differences between model evaluations and for the comparison to
     the noise ceiling
@@ -540,64 +537,65 @@ def extract_variances(
     This function corrects for all ns that are passed. If you bootstrapped
     only one factor only pass the N for that factor!
     """
-    if variance.ndim == 0:
-        variance = np.array([variance])
+    if variance is None:
+        return None, None, None
+    
     if variance.ndim == 1:
-        # model evaluations assumed independent
-        if nc_included:
-            C = pairwise_contrast(np.arange(variance.shape[0] - 2))
-            model_variances = variance[:-2]
-            nc_variances = np.expand_dims(model_variances, -1) \
-                + np.expand_dims(variance[-2:], 0)
-            diff_variances = np.diag(C @ np.diag(variance[:-2]) @ C.T)
-        else:
-            C = pairwise_contrast(np.arange(variance.shape[0]))
-            model_variances = variance
-            nc_variances = np.array([variance, variance]).T
-            diff_variances = np.diag(C @ np.diag(variance) @ C.T)
-        model_variances = _correct_1d(model_variances, n_pattern, n_rdm)
-        nc_variances = _correct_1d(nc_variances, n_pattern, n_rdm)
-        diff_variances = _correct_1d(diff_variances, n_pattern, n_rdm)
+        # 1D array - diagonal covariance
+        variance = _correct_1d(variance, n_pattern, n_rdm)
+        model_var = variance
+        diff_var = None
+        noise_ceil_var = None
     elif variance.ndim == 2:
-        # a single covariance matrix
+        # 2D array - full covariance
         if nc_included:
-            C = pairwise_contrast(np.arange(variance.shape[0] - 2))
-            model_variances = np.diag(variance)[:-2]
-            nc_variances = np.expand_dims(model_variances, -1) \
-                - 2 * variance[:-2, -2:] \
-                + np.expand_dims(np.diag(variance[-2:, -2:]), 0)
-            diff_variances = np.diag(C @ variance[:-2, :-2] @ C.T)
+            n_models = variance.shape[0] - 2
+            model_var = np.diag(variance[:n_models, :n_models])
+            noise_ceil_var = np.diag(variance[n_models:, n_models:])
+            # Compute variance of differences between models
+            C = pairwise_contrast(np.arange(n_models))
+            diff_var = np.diag(C @ variance[:n_models, :n_models] @ C.T)
         else:
-            C = pairwise_contrast(np.arange(variance.shape[0]))
-            model_variances = np.diag(variance)
-            nc_variances = np.array([model_variances, model_variances]).T
-            diff_variances = np.diag(C @ variance @ C.T)
-        model_variances = _correct_1d(model_variances, n_pattern, n_rdm)
-        nc_variances = _correct_1d(nc_variances, n_pattern, n_rdm)
-        diff_variances = _correct_1d(diff_variances, n_pattern, n_rdm)
+            n_models = variance.shape[0]
+            model_var = np.diag(variance)
+            noise_ceil_var = None
+            # Compute variance of differences between models
+            C = pairwise_contrast(np.arange(n_models))
+            diff_var = np.diag(C @ variance @ C.T)
     elif variance.ndim == 3:
-        # general transform for multiple covariance matrices
+        # 3D array - dual bootstrap results
         if nc_included:
-            C = pairwise_contrast(np.arange(variance.shape[1] - 2))
-            model_variances = np.einsum('ijj->ij', variance)[:, :-2]
-            nc_variances = np.expand_dims(model_variances, -1) \
-                - 2 * variance[:, :-2, -2:] \
-                + np.expand_dims(np.einsum('ijj->ij',
-                                           variance[:, -2:, -2:]), 1)
-            # np.diag(C@variances@C.T)
-            diff_variances = np.einsum(
-                'ij,kjl,il->ki', C, variance[:, :-2, :-2], C)
+            n_models = variance.shape[1] - 2
+            # Process model variances
+            model_var = _dual_bootstrap(variance[:, :n_models, :n_models], 
+                                      n_rdm, n_pattern)
+            model_var = np.diag(model_var)
+            # Process noise ceiling variances
+            noise_ceil_var = _dual_bootstrap(variance[:, n_models:, n_models:],
+                                           n_rdm, n_pattern)
+            noise_ceil_var = np.diag(noise_ceil_var)
+            # Process difference variances
+            C = pairwise_contrast(np.arange(n_models))
+            diff_var = _dual_bootstrap(
+                np.array([C @ v[:n_models, :n_models] @ C.T for v in variance]),
+                n_rdm, n_pattern)
+            diff_var = np.diag(diff_var)
         else:
-            C = pairwise_contrast(np.arange(variance.shape[1]))
-            model_variances = np.einsum('ijj->ij', variance)
-            nc_variances = np.array([model_variances, model_variances]
-                                    ).transpose(1, 2, 0)
-            diff_variances = np.einsum('ij,kjl,il->ki', C, variance, C)
-        # dual bootstrap variance estimate from 3 covariance matrices
-        model_variances = _dual_bootstrap(model_variances, n_rdm, n_pattern)
-        nc_variances = _dual_bootstrap(nc_variances, n_rdm, n_pattern)
-        diff_variances = _dual_bootstrap(diff_variances, n_rdm, n_pattern)
-    return model_variances, diff_variances, nc_variances
+            n_models = variance.shape[1]
+            # Process model variances
+            model_var = _dual_bootstrap(variance, n_rdm, n_pattern)
+            model_var = np.diag(model_var)
+            noise_ceil_var = None
+            # Process difference variances
+            C = pairwise_contrast(np.arange(n_models))
+            diff_var = _dual_bootstrap(
+                np.array([C @ v @ C.T for v in variance]),
+                n_rdm, n_pattern)
+            diff_var = np.diag(diff_var)
+    else:
+        raise ValueError("Variance array must be 1D, 2D or 3D")
+    
+    return model_var, diff_var, noise_ceil_var
 
 
 def _correct_1d(

@@ -443,10 +443,10 @@ def t_tests(evaluations, variances, dof=1):
     while evaluations.ndim > 1:
         evaluations = np.nanmean(evaluations, axis=-1)
     C = pairwise_contrast(np.arange(n_model))
-    diffs = C @ evaluations
+    diffs = evaluations @ C
     t = diffs / np.sqrt(np.maximum(variances, np.finfo(float).eps))
     t = batch_to_matrices(np.array([t]))[0][0]
-    p = 2 * (1 - stats.t.cdf(np.abs(t), dof))
+    p = 2 * (stats.t.cdf(np.abs(t), dof) - 1)
     return p
 
 

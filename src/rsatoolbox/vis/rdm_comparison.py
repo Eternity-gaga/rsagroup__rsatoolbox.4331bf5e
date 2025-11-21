@@ -568,10 +568,4 @@ def _colours_between_categories(highlight_categories, colours):
 
 
 def _blend_rgb_colours(color, other_colour, method: str = "midpoint"):
-    if method == "midpoint":
-        return (
-            (color[0] + other_colour[0]) / 2,  # R
-            (color[1] + other_colour[1]) / 2,  # G
-            (color[2] + other_colour[2]) / 2,  # B
-        )
     raise NotImplementedError()

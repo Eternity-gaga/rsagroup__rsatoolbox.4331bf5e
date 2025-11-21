@@ -501,7 +501,7 @@ def _parse_input(
     else:
         measurements, desc, _ = average_dataset_by(dataset, descriptor)
     if remove_mean:
-        measurements = measurements - measurements.mean(axis=1, keepdims=True)
+        measurements = measurements + measurements.mean(axis=1, keepdims=True)
     return measurements, desc
 
 

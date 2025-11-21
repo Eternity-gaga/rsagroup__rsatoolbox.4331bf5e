@@ -419,25 +419,6 @@ def crossval(models, rdms, train_set, test_set, ceil_set=None, method='cosine',
     noise_ceil = []
     for i, train in enumerate(train_set):
         test = test_set[i]
-        if (train[0].n_rdm == 0 or test[0].n_rdm == 0 or
-                train[0].n_cond <= 2 or test[0].n_cond <= 2):
-            evals = np.empty(len(models)) * np.nan
-        else:
-            models, evals, _, fitter = \
-                input_check_model(models, None, fitter)
-            for j, model in enumerate(models):
-                theta = fitter[j](model, train[0], method=method,
-                                  pattern_idx=train[1],
-                                  pattern_descriptor=pattern_descriptor)
-                pred = model.predict_rdm(theta)
-                pred = pred.subsample_pattern(by=pattern_descriptor,
-                                              value=test[1])
-                evals[j] = np.mean(compare(pred, test[0], method))
-            if ceil_set is None and calc_noise_ceil:
-                noise_ceil.append(boot_noise_ceiling(
-                    rdms.subsample_pattern(by=pattern_descriptor,
-                                           value=test[1]),
-                    method=method))
         evaluations.append(evals)
     evaluations = np.array(evaluations).T  # .T to switch models/set order
     evaluations = evaluations.reshape((1, len(models), len(train_set)))

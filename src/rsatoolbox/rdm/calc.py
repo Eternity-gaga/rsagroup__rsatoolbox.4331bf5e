@@ -473,21 +473,21 @@ def _calc_rdm_crossnobis_single(meas1, meas2, noise) -> NDArray:
     return _extract_triu_(rdm) / meas1.shape[1]
 
 
-def _gen_default_cv_descriptor(dataset, descriptor) -> np.ndarray:
+def _gen_default_cv_descriptor(dataset, descriptor) ->np.ndarray:
     """ generates a default cv_descriptor for crossnobis
     This assumes that the first occurence each descriptor value forms the
     first group, the second occurence forms the second group, etc.
     """
-    desc = dataset.obs_descriptors[descriptor]
-    values, counts = np.unique(desc, return_counts=True)
-    assert np.all(counts == counts[0]), (
-        'cv_descriptor generation failed:\n'
-        + 'different number of observations per pattern')
-    n_repeats = counts[0]
-    cv_descriptor = np.zeros_like(desc)
-    for i_val in values:
-        cv_descriptor[desc == i_val] = np.arange(n_repeats)
-    return cv_descriptor
+    desc_values = np.array(dataset.obs_descriptors[descriptor])
+    unique_values = np.unique(desc_values)
+    counts = {val: 0 for val in unique_values}
+    cv_desc = np.zeros_like(desc_values, dtype=int)
+    
+    for i, val in enumerate(desc_values):
+        cv_desc[i] = counts[val]
+        counts[val] += 1
+        
+    return cv_desc
 
 
 def _parse_input(

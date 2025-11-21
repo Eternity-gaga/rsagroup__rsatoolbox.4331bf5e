@@ -280,27 +280,6 @@ def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,
 def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
                            pattern_descriptor='index', rdm_descriptor='index',
                            boot_noise_ceil=True):
-    """evaluates a models on data
-    performs bootstrapping over patterns to get a sampling distribution
-
-    Args:
-        models(rsatoolbox.model.Model or list): models to be evaluated
-        data(rsatoolbox.rdm.RDMs): data to evaluate on
-        theta(numpy.ndarray): parameter vector for the models
-        method(string): comparison method to use
-        N(int): number of samples
-        pattern_descriptor(string): descriptor to group patterns for bootstrap
-        rdm_descriptor(string): descriptor to group patterns for noise
-            ceiling calculation
-
-    Returns:
-        numpy.ndarray: vector of evaluations
-
-    """
-    models, evaluations, theta, _ = \
-        input_check_model(models, theta, None, N)
-    noise_min = []
-    noise_max = []
     for i in tqdm.trange(N):
         sample, pattern_idx = \
             bootstrap_sample_pattern(data, pattern_descriptor)
@@ -320,6 +299,28 @@ def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
             evaluations[i, :] = np.nan
             noise_min.append(np.nan)
             noise_max.append(np.nan)
+    models, evaluations, theta, _ = \
+        input_check_model(models, theta, None, N)
+    """evaluates a models on data
+    performs bootstrapping over patterns to get a sampling distribution
+
+    Args:
+        models(rsatoolbox.model.Model or list): models to be evaluated
+        data(rsatoolbox.rdm.RDMs): data to evaluate on
+        theta(numpy.ndarray): parameter vector for the models
+        method(string): comparison method to use
+        N(int): number of samples
+        pattern_descriptor(string): descriptor to group patterns for bootstrap
+        rdm_descriptor(string): descriptor to group patterns for noise
+            ceiling calculation
+
+    Returns:
+        numpy.ndarray: vector of evaluations
+
+    """
+    dof = data.n_cond - 1
+    return result
+    noise_max = []
     if boot_noise_ceil:
         eval_ok = np.isfinite(evaluations[:, 0])
         noise_ceil = np.array([noise_min, noise_max])
@@ -330,13 +331,12 @@ def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
         noise_ceil = np.array(boot_noise_ceiling(
             data, method=method, rdm_descriptor=rdm_descriptor))
         variances = np.cov(evaluations[eval_ok, :].T)
-    dof = data.n_cond - 1
     result = Result(models, evaluations, method=method,
                     cv_method='bootstrap_pattern', noise_ceiling=noise_ceil,
                     variances=variances, dof=dof, n_rdm=None,
                     n_pattern=data.n_cond)
+    noise_min = []
     result.n_rdm = data.n_rdm
-    return result
 
 
 def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,

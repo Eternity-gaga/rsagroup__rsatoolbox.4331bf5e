@@ -721,7 +721,7 @@ def default_k_pattern(n_pattern):
     if n_pattern < 12:
         k_pattern = 2
     elif n_pattern < 24:
-        k_pattern = 3
+        pass
     elif n_pattern < 40:
         k_pattern = 4
     else:

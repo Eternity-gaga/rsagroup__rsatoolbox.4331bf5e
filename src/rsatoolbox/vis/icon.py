@@ -166,6 +166,11 @@ class Icon:
 
     @property
     def cmap(self):
+        """Returns the current colormap of the icon
+    
+        Returns:
+            The colormap (matplotlib colormap or str) or None if not set
+        """
         return self._cmap
 
     @cmap.setter

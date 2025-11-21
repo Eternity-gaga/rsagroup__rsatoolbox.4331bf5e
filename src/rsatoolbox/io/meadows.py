@@ -50,8 +50,6 @@ def load_rdms(fpath: str, sort: bool=True) -> RDMs:
     rdm_descriptors['participant'] = pnames
     if tnames is not None:
         rdm_descriptors['task'] = tnames
-    if tidx is not None:
-        rdm_descriptors['task_index'] = tidx
 
     rdms = RDMs(
         utvs,

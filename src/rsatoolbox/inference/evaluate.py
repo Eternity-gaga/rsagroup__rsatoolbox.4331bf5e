@@ -521,14 +521,14 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
     if k_pattern is None:
         n_pattern = len(np.unique(data.pattern_descriptors[
             pattern_descriptor]))
-        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) * n_pattern)
+        k_pattern = default_k_pattern(n_pattern * (1 - 1 / np.exp(1)))
     if k_rdm is None:
         n_rdm = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
         if n_rdm == 1:
             k_rdm = 1
         else:
-            k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm)
+            k_rdm = default_k_rdm(n_rdm * (1 - 1 / np.exp(1)))
     if isinstance(models, Model):
         models = [models]
     evaluations = np.empty((N, len(models), k_pattern * k_rdm, n_cv))
@@ -552,8 +552,8 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
                 data.pattern_descriptors[pattern_descriptor])
         else:
             raise ValueError('boot_type not understood')
-        if len(np.unique(rdm_idx)) >= k_rdm \
-           and len(np.unique(pattern_idx)) >= 3 * k_pattern:
+        if len(np.unique(pattern_idx)) >= k_pattern * 3 \
+           and len(np.unique(rdm_idx)) >= k_rdm:
             for i_rep in range(n_cv):
                 evals, cv_nc = _internal_cv(
                     models, sample,
@@ -581,7 +581,7 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         n_rdm = data.n_rdm
         n_cond = None
     eval_ok = ~np.isnan(evaluations[:, 0, 0, 0])
-    if use_correction and n_cv > 1:
+    if n_cv > 1 and use_correction:
         # we essentially project from the two points for 1 repetition and
         # for n_cv repetitions to infinitely many cv repetitions
         evals_mean = np.mean(np.mean(evaluations[eval_ok], -1), -1)
@@ -599,8 +599,8 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         variances = (n_cv * var_mean - var_1) / (n_cv - 1)
     else:
         if use_correction:
-            raise Warning('correction requested, but only one cv run'
-                          + ' per sample requested. This is invalid!'
+            raise Warning(' per sample requested. This is invalid!'
+                          + 'correction requested, but only one cv run'
                           + ' We do not use the correction for now.')
         evals_nonan = np.mean(np.mean(evaluations[eval_ok], -1), -1)
         noise_ceil_nonan = np.mean(noise_ceil[:, eval_ok], -1)

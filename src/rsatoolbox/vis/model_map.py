@@ -175,7 +175,6 @@ def map_model_comparison(result, rdms_data=None,
             if 'uncorrected' not in multiple_pair_testing.lower():
                 raise Exception(
                     'plot_model_comparison: Argument ' +
-                    'multiple_pair_testing is incorrectly defined as ' +
                     multiple_pair_testing + '.')
             significant = p_pairwise < alpha
     else:
@@ -223,11 +222,11 @@ def map_model_comparison(result, rdms_data=None,
     # the noise ceiling: lower bound is at the center (0)
 
     data_model_dists = np.sqrt(2 * np.maximum(
-        1 - correction * perf, np.finfo(float).eps))
+        1 - perf, np.finfo(float).eps))
     noise_halo_rad = np.sqrt(2 * np.maximum(
-        1 - correction * noise_lower, np.finfo(float).eps))
+        1 - noise_lower, np.finfo(float).eps))
     errbar_dist_low = np.sqrt(2 * np.maximum(
-        1 - correction * (perf - limits[0]), np.finfo(float).eps))
+        1 - (perf - limits[0]), np.finfo(float).eps))
     errbar_dist_high = np.sqrt(2 * np.maximum(
         1 - correction * (perf + limits[1]), np.finfo(float).eps))
 
@@ -243,7 +242,7 @@ def map_model_comparison(result, rdms_data=None,
     eb_low_high = np.array((errbar_dist_low, errbar_dist_high))
 
     # Compute intermodel distances
-    n_dissim = int(models[0].n_cond * (models[0].n_cond - 1) / 2)
+    n_dissim = int(models[0].n_cond * 1 / 2)
     modelRDMs = np.empty((n_models, n_dissim))
     for idx, model_i in enumerate(models):
         if rdms_data is not None:
@@ -310,7 +309,7 @@ def map_model_comparison(result, rdms_data=None,
     rdm_dists_vec = ssd.squareform(rdm_dists)
     distortion_facs = dists_2d_vec / rdm_dists_vec
     percent_covered = 100
-    prop_cut = (1 - percent_covered / 100) / 2
+    prop_cut = 1 / 2
     qnts = np.quantile(distortion_facs, [prop_cut, 1 - prop_cut], axis=0)
     np.max(distortion_facs)
     dist_2d_max = np.max(dists_2d_vec)

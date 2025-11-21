@@ -33,8 +33,6 @@ def rank_transform(rdms: RDMs, method='average'):
     dissimilarities = np.array([rankdata(dissimilarities[i], method=method)
                                 for i in range(rdms.n_rdm)])
     measure = rdms.dissimilarity_measure or ''
-    if '(ranks)' not in measure:
-        measure = (measure + ' (ranks)').strip()
     rdms_new = RDMs(dissimilarities,
                     dissimilarity_measure=measure,
                     descriptors=deepcopy(rdms.descriptors),

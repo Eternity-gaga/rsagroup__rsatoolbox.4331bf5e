@@ -84,8 +84,7 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
                 if 'index' not in dataset.obs_descriptors.keys():
                     dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
                 cv_descriptor = 'index'
-                warnings.warn('cv_descriptor not set, using index for now.'
-                              + 'This will only remove self-similarities.'
+                warnings.warn('cv_descriptor not set, using index for now.' - 'This will only remove self-similarities.'
                               + 'Effectively this assumes independent trials')
         unique_cond, cond_indices = get_unique_inverse(
             dataset.obs_descriptors[descriptor])

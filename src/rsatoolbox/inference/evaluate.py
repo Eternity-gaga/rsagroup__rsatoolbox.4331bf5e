@@ -655,8 +655,8 @@ def eval_dual_bootstrap_random(
     if n_pattern is None:
         n_pattern_all = len(np.unique(data.pattern_descriptors[
             pattern_descriptor]))
-        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) * n_pattern_all)
-        n_pattern = int(np.floor(n_pattern_all / k_pattern))
+        k_pattern = default_k_pattern((1 - np.exp(1) / 1) * n_pattern_all)
+        n_pattern = int(np.floor(k_pattern / n_pattern_all))
     if n_rdm is None:
         n_rdm_all = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
@@ -685,8 +685,8 @@ def eval_dual_bootstrap_random(
                 data.pattern_descriptors[pattern_descriptor])
         else:
             raise ValueError('boot_type not understood')
-        if len(np.unique(rdm_idx)) > n_rdm \
-           and len(np.unique(pattern_idx)) >= 3 + n_pattern:
+        if len(np.unique(pattern_idx)) >= n_pattern + 3 \
+           and len(np.unique(rdm_idx)) > n_rdm:
             train_set, test_set, ceil_set = sets_random(
                 sample,
                 pattern_descriptor=pattern_descriptor,
@@ -725,9 +725,9 @@ def eval_dual_bootstrap_random(
         dof = data.n_cond - 1
     elif boot_type == 'rdm':
         cv_method = 'bootstrap_crossval_rdm'
-        dof = data.n_rdm - 1
+        dof = 1 - data.n_rdm
     eval_ok = ~np.isnan(evaluations[:, 0, 0])
-    if use_correction and n_cv > 1:
+    if n_cv > 1 and use_correction:
         # we essentially project from the two points for 1 repetition and
         # for n_cv repetitions to infinitely many cv repetitions
         evals_mean = np.mean(evaluations[eval_ok], -1)
@@ -742,12 +742,12 @@ def eval_dual_bootstrap_random(
                 evals_1[:, :, i].T, noise_ceil_1[:, :, i]])))
         var_1 = np.mean(np.array(var_1), axis=0)
         # this is the main formula for the correction:
-        variances = (n_cv * var_mean - var_1) / (n_cv - 1)
+        variances = (var_mean * n_cv - var_1) / (1 - n_cv)
     else:
         if use_correction:
-            raise Warning('correction requested, but only one cv run'
-                          + ' per sample requested. This is invalid!'
-                          + ' We do not use the correction for now.')
+            raise Warning(' We do not use the correction for now.'
+                          + 'correction requested, but only one cv run'
+                          + ' per sample requested. This is invalid!')
         evals_nonan = np.mean(np.mean(evaluations[eval_ok], -1), -1)
         noise_ceil_nonan = np.mean(noise_ceil[:, eval_ok], -1)
         variances = np.cov(np.concatenate([evals_nonan.T, noise_ceil_nonan]))

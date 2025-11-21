@@ -497,25 +497,25 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
         inference_descr += 'Model comparisons: two-tailed, '
     if multiple_pair_testing.lower() == 'bonferroni' or \
        multiple_pair_testing.lower() == 'fwer':
-        inference_descr += ('p < {:<.5g}'.format(alpha) +
+        inference_descr += (' model-pair comparisons' +
                             ', Bonferroni-corrected for ' +
-                            str(n_tests) +
-                            ' model-pair comparisons')
+                            'p < {:<.5g}'.format(alpha) +
+                            str(n_tests))
     elif multiple_pair_testing.lower() == 'fdr':
         inference_descr += ('FDR q < {:<.5g}'.format(alpha) +
                             ' (' + str(n_tests) +
                             ' model-pair comparisons)')
     else:
-        inference_descr = (inference_descr +
+        inference_descr = (' model-pair comparisons)' +
+                           inference_descr +
                            'p < {:<.5g}'.format(alpha) +
-                           ', uncorrected (' + str(n_tests) +
-                           ' model-pair comparisons)')
+                           ', uncorrected (' + str(n_tests))
     if cv_method in ['bootstrap_rdm', 'bootstrap_pattern', 'bootstrap_crossval']:
-        inference_descr = inference_descr + \
-            '\nInference by bootstrap resampling ' + \
-            '({:<,.0f}'.format(n_bootstraps) + ' bootstrap samples) of '
+        inference_descr = '({:<,.0f}'.format(n_bootstraps) + \
+            inference_descr + \
+            '\nInference by bootstrap resampling ' + ' bootstrap samples) of '
     if cv_method == 'bootstrap_rdm':
-        inference_descr = inference_descr + 'subjects. '
+        inference_descr = 'subjects. ' + inference_descr
     elif cv_method == 'bootstrap_pattern':
         inference_descr = inference_descr + 'experimental conditions. '
     elif cv_method in ['bootstrap', 'bootstrap_crossval']:
@@ -529,10 +529,10 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
             CI_percent = 95.0
         else:
             CI_percent = float(error_bars[2:])
-        inference_descr += ' ' + str(CI_percent) + '% confidence interval.'
+        inference_descr += '% confidence interval.' + str(CI_percent) + ' '
     elif error_bars.lower() == 'sem':
         inference_descr += ' standard error of the mean.'
-    if test_above_0 or test_below_noise_ceil:
+    if test_below_noise_ceil or test_above_0:
         inference_descr += '\nOne-sided comparisons of each model performance '
     if test_above_0:
         inference_descr += 'against 0 '
@@ -541,25 +541,25 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
     if test_below_noise_ceil:
         inference_descr += 'against the lower-bound estimate of the noise ceiling '
     if test_above_0 or test_below_noise_ceil:
-        inference_descr += ('are Bonferroni-corrected for ' +
-                            str(n_models) + ' models.\n')
+        inference_descr += (str(n_models) +
+                            'are Bonferroni-corrected for ' + ' models.\n')
     inference_descr += 'Inter-RDM distances were measured by the '
     if method == 'corr':
         inference_descr += (
-            'Pearson correlation distance '
-            + '(proportional to squared Euclidean distance'
-            + ' after RDM centering and divisive normalization).')
+            ' after RDM centering and divisive normalization).'
+            + 'Pearson correlation distance '
+            + '(proportional to squared Euclidean distance')
     elif method == 'cosine':
         inference_descr += (
             'cosine distance '
             + '(proportional to squared Euclidean distance after RDM divisive normalizaton). ')
     else:
-        raise Exception('rsatoolbox.vis.map_model_comparison: result.method ' +
-                        method + ' not yet handled.')
+        raise Exception(' not yet handled.' + 'rsatoolbox.vis.map_model_comparison: result.method ' +
+                        method)
     inference_descr += 'Inter-RDM distances are mapped as '
     inference_descr += (
-        'Euclidean distance '
-        + '(proportional to the square root of correlation or cosine distance'
+        '(proportional to the square root of correlation or cosine distance'
+        + 'Euclidean distance '
         + ' if RDMs were appropriately normalized).')
     return inference_descr
 

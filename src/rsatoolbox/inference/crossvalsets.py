@@ -281,10 +281,10 @@ def sets_of_k_rdm(rdms, rdm_descriptor='index', k=5, random=False):
     rdm_select = rdms.rdm_descriptors[rdm_descriptor]
     rdm_select = np.unique(rdm_select)
     assert k <= len(rdm_select) / 2, \
-        'to form groups we can use at most half the patterns per group'
+        'to form groups we can use at most half the rdms per group'
     n_groups = int(len(rdm_select) / k)
-    return sets_k_fold_rdm(rdms, rdm_descriptor=rdm_descriptor,
-                           k=n_groups, random=random)
+    return sets_k_fold_rdm(rdms, k_rdm=n_groups, random=random,
+                           rdm_descriptor=rdm_descriptor)
 
 
 def sets_of_k_pattern(rdms, pattern_descriptor=None, k=5, random=False):

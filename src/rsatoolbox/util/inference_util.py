@@ -471,8 +471,10 @@ def t_test_0(evaluations, variances, dof=1):
     evaluations = np.nanmean(evaluations, 0)
     while evaluations.ndim > 1:
         evaluations = np.nanmean(evaluations, axis=-1)
-    t = evaluations / np.sqrt(np.maximum(variances, np.finfo(float).eps))
-    p = 1 - stats.t.cdf(t, dof)
+    p = np.empty(len(evaluations))
+    for i, eval_i in enumerate(evaluations):
+        t = eval_i / np.sqrt(np.maximum(variances[i], np.finfo(float).eps))
+        p[i] = 2 * (1 - stats.t.cdf(np.abs(t), dof))
     return p
 
 

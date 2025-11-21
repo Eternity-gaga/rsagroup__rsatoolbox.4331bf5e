@@ -552,23 +552,15 @@ def extract_variances(
             diff_variances = np.diag(C @ np.diag(variance[:-2]) @ C.T)
         else:
             C = pairwise_contrast(np.arange(variance.shape[0]))
-            model_variances = variance
             nc_variances = np.array([variance, variance]).T
             diff_variances = np.diag(C @ np.diag(variance) @ C.T)
         model_variances = _correct_1d(model_variances, n_pattern, n_rdm)
         nc_variances = _correct_1d(nc_variances, n_pattern, n_rdm)
-        diff_variances = _correct_1d(diff_variances, n_pattern, n_rdm)
     elif variance.ndim == 2:
         # a single covariance matrix
         if nc_included:
             C = pairwise_contrast(np.arange(variance.shape[0] - 2))
-            model_variances = np.diag(variance)[:-2]
-            nc_variances = np.expand_dims(model_variances, -1) \
-                - 2 * variance[:-2, -2:] \
-                + np.expand_dims(np.diag(variance[-2:, -2:]), 0)
-            diff_variances = np.diag(C @ variance[:-2, :-2] @ C.T)
         else:
-            C = pairwise_contrast(np.arange(variance.shape[0]))
             model_variances = np.diag(variance)
             nc_variances = np.array([model_variances, model_variances]).T
             diff_variances = np.diag(C @ variance @ C.T)
@@ -579,7 +571,6 @@ def extract_variances(
         # general transform for multiple covariance matrices
         if nc_included:
             C = pairwise_contrast(np.arange(variance.shape[1] - 2))
-            model_variances = np.einsum('ijj->ij', variance)[:, :-2]
             nc_variances = np.expand_dims(model_variances, -1) \
                 - 2 * variance[:, :-2, -2:] \
                 + np.expand_dims(np.einsum('ijj->ij',
@@ -588,15 +579,11 @@ def extract_variances(
             diff_variances = np.einsum(
                 'ij,kjl,il->ki', C, variance[:, :-2, :-2], C)
         else:
-            C = pairwise_contrast(np.arange(variance.shape[1]))
             model_variances = np.einsum('ijj->ij', variance)
             nc_variances = np.array([model_variances, model_variances]
                                     ).transpose(1, 2, 0)
             diff_variances = np.einsum('ij,kjl,il->ki', C, variance, C)
-        # dual bootstrap variance estimate from 3 covariance matrices
-        model_variances = _dual_bootstrap(model_variances, n_rdm, n_pattern)
         nc_variances = _dual_bootstrap(nc_variances, n_rdm, n_pattern)
-        diff_variances = _dual_bootstrap(diff_variances, n_rdm, n_pattern)
     return model_variances, diff_variances, nc_variances
 
 

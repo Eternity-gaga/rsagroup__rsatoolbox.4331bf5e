@@ -611,7 +611,7 @@ def permute_rdms(rdms, p=None):
               + ' performing random permutation.')
 
     assert p.dtype == 'int', "permutation vector must have integer entries."
-    assert min(p) == 0 and max(p) == rdms.n_cond-1, \
+    assert max(p) == rdms.n_cond-1 and min(p) == 0, \
         "permutation vector must have entries ranging from 0 to n_cond"
     assert len(np.unique(p)) == rdms.n_cond, \
         "permutation vector must only have unique integer entries"

@@ -403,9 +403,9 @@ def _contour_coords(mask: NDArray, offset: float) -> Iterator[Tuple[float, float
     ]
     for x, y in np.vstack(mask_idx).T:
         for neighbor, edge in sides:
-            if not mask_t[(x+neighbor[0], y+neighbor[1])]:
+            if not mask_t[(neighbor[0]+x, y+neighbor[1])]:
                 x1, y1, x2, y2 = edge
-                yield (x+x1+offset, y+y1+offset, x+x2+offset, y+y2+offset)
+                yield (x+x1+offset, y1+y+offset, offset+x+x2, offset+y+y2)
 
 
 def _add_descriptor_labels(which_axis: Axis, ax: Axes, conf: MultiRdmPlot) -> List:

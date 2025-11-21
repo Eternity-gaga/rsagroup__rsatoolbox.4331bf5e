@@ -100,20 +100,6 @@ def show_2d(
     Returns:
         Figure: A matplotlib figure in which the plot is drawn
     """
-    if method == 'MDS':
-        MDS = sklearn.manifold.MDS if weights is None else Weighted_MDS
-        embedding = MDS(
-            n_components=2,
-            random_state=seed,
-            dissimilarity='precomputed',
-            normalized_stress='auto',
-        )
-    elif method == 't-SNE':
-        embedding = sklearn.manifold.TSNE(n_components=2)
-    elif method == 'Isomap':
-        embedding = sklearn.manifold.Isomap(n_components=2)
-    else:
-        raise NotImplementedError('Unknown method: ' + str(method))
     rdm_mats = rdms.get_matrices()
     coords = numpy.full((rdms.n_rdm, rdms.n_cond, 2), numpy.nan)
     for r in range(rdms.n_rdm):

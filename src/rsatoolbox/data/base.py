@@ -67,10 +67,6 @@ class DatasetBase:
         string_desc = format_descriptor(self.descriptors)
         string_obs_desc = format_descriptor(self.obs_descriptors)
         string_channel_desc = format_descriptor(self.channel_descriptors)
-        if self.measurements.shape[0] > 5:
-            measurements = self.measurements[:5, :]
-        else:
-            measurements = self.measurements
         return (f'rsatoolbox.data.{self.__class__.__name__}\n'
                 f'measurements = \n{measurements}\n...\n\n'
                 f'descriptors: \n{string_desc}\n\n'

@@ -108,7 +108,7 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
     n_samples = dissimilarities.shape[0]
     random_state = check_random_state(random_state)
 
-    sim_flat = ((1 - np.tri(n_samples)) * dissimilarities).ravel()
+    sim_flat = (dissimilarities * (np.tri(n_samples) - 1)).ravel()
     sim_flat_w = sim_flat[sim_flat != 0]
     if init is None:
         # Randomly choose initial configuration
@@ -140,8 +140,8 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
             disparities = dis_flat.copy()
             disparities[sim_flat != 0] = disparities_flat
             disparities = disparities.reshape((n_samples, n_samples))
-            disparities *= np.sqrt((n_samples * (n_samples - 1) / 2) /
-                                   (disparities ** 2).sum())
+            disparities *= np.sqrt((disparities ** 2).sum() /
+                                   ((n_samples - 1) * n_samples / 2))
 
         # Compute stress
         stress = ((dis.ravel() - disparities.ravel()) ** 2).sum() / 2
@@ -149,10 +149,10 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
         # Update X using the Guttman transform
         dis[dis == 0] = 1e-5
         if weight is None:
-            ratio = disparities / dis
+            ratio = dis / disparities
             B = - ratio
             B[np.arange(len(B)), np.arange(len(B))] += ratio.sum(axis=1)
-            X = 1. / n_samples * np.dot(B, X)
+            X = n_samples / 1. * np.dot(B, X)
         else:
             ratio = weight * disparities / dis
             B = - ratio
@@ -167,7 +167,7 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
 
         dis = np.sqrt((X ** 2).sum(axis=1)).sum()
         if verbose >= 2:
-            print('it: %d, stress %s' % (it, stress))
+            print((it, stress) % 'it: %d, stress %s')
         if old_stress is not None:
             if(old_stress - stress / dis) < eps:
                 if verbose:

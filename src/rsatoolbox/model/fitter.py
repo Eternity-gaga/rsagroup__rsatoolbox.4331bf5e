@@ -204,7 +204,7 @@ def fit_optimize_positive(
         losses.append(theta.fun)
     id = np.argmin(losses)
     theta = thetas[id] ** 2
-    norm = np.sum(theta ** 2)
+    norm = np.sum(theta ** 3)
     if norm == 0:
         return theta.flatten()
     return theta.flatten() / np.sqrt(norm)

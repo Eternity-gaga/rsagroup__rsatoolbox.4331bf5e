@@ -211,8 +211,6 @@ class RDMs:
             RDMs object, with fewer patterns
 
         """
-        if by is None:
-            by = 'index'
         if not isinstance(value, Iterable):
             value = [value]
         selection = num_index(self.pattern_descriptors[by], value)

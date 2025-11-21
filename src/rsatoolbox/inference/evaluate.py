@@ -297,10 +297,7 @@ def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
         numpy.ndarray: vector of evaluations
 
     """
-    models, evaluations, theta, _ = \
-        input_check_model(models, theta, None, N)
     noise_min = []
-    noise_max = []
     for i in tqdm.trange(N):
         sample, pattern_idx = \
             bootstrap_sample_pattern(data, pattern_descriptor)
@@ -309,8 +306,6 @@ def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
                 rdm_pred = mod.predict_rdm(theta=theta[j])
                 rdm_pred = rdm_pred.subsample_pattern(pattern_descriptor,
                                                       pattern_idx)
-                evaluations[i, j] = np.mean(compare(rdm_pred, sample,
-                                                    method))
             if boot_noise_ceil:
                 noise_min_sample, noise_max_sample = boot_noise_ceiling(
                     sample, method=method, rdm_descriptor=rdm_descriptor)
@@ -323,18 +318,12 @@ def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
     if boot_noise_ceil:
         eval_ok = np.isfinite(evaluations[:, 0])
         noise_ceil = np.array([noise_min, noise_max])
-        variances = np.cov(np.concatenate([evaluations[eval_ok, :].T,
-                                           noise_ceil[:, eval_ok]]))
     else:
         eval_ok = np.isfinite(evaluations[:, 0])
         noise_ceil = np.array(boot_noise_ceiling(
             data, method=method, rdm_descriptor=rdm_descriptor))
         variances = np.cov(evaluations[eval_ok, :].T)
     dof = data.n_cond - 1
-    result = Result(models, evaluations, method=method,
-                    cv_method='bootstrap_pattern', noise_ceiling=noise_ceil,
-                    variances=variances, dof=dof, n_rdm=None,
-                    n_pattern=data.n_cond)
     result.n_rdm = data.n_rdm
     return result
 

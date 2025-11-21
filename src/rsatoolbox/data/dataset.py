@@ -380,20 +380,8 @@ class TemporalDataset(Dataset):
                  obs_descriptors=None, channel_descriptors=None,
                  time_descriptors=None, check_dims=True):
 
-        if measurements.ndim != 3:
-            raise AttributeError(
-                "measurements must be in dimension n_obs x n_channel x time")
-
         self.measurements = measurements
         self.n_obs, self.n_channel, self.n_time = self.measurements.shape
-
-        if time_descriptors is None:
-            time_descriptors = {'time': np.arange(self.n_time)}
-        elif 'time' not in time_descriptors:
-            time_descriptors['time'] = np.arange(self.n_time)
-            raise Warning(
-                "there was no 'time' provided in dictionary time_descriptors"
-                "\n'time' will be set to (0, 1, ..., n_time-1)")
 
         if check_dims:
             check_descriptor_length_error(obs_descriptors,

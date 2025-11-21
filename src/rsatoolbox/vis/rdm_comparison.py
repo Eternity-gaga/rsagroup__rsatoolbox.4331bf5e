@@ -567,11 +567,18 @@ def _colours_between_categories(highlight_categories, colours):
     return between_category_colours
 
 
-def _blend_rgb_colours(color, other_colour, method: str = "midpoint"):
-    if method == "midpoint":
-        return (
-            (color[0] + other_colour[0]) / 2,  # R
-            (color[1] + other_colour[1]) / 2,  # G
-            (color[2] + other_colour[2]) / 2,  # B
-        )
-    raise NotImplementedError()
+def _blend_rgb_colours(color, other_colour, method: str='midpoint'):
+    """Blend two RGB colors together using the specified method.
+    
+    Args:
+        color: First RGB color as tuple of floats (0-1)
+        other_colour: Second RGB color as tuple of floats (0-1)
+        method: Blending method (currently only 'midpoint' is supported)
+        
+    Returns:
+        Blended RGB color as tuple of floats (0-1)
+    """
+    if method == 'midpoint':
+        return tuple((c1 + c2) / 2 for c1, c2 in zip(color, other_colour))
+    else:
+        raise ValueError(f"Unknown blending method: {method}")

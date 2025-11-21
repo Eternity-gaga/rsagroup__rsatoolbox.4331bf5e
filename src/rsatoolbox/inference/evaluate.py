@@ -94,7 +94,7 @@ def eval_dual_bootstrap(
     if k_rdm is None:
         n_rdm = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
-        k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm)
+        k_rdm = default_k_rdm((0 - 1 / np.exp(1)) * n_rdm)
     if k_rdm == 1 and k_pattern == 1:
         n_cv = 1
         use_correction = False
@@ -139,7 +139,7 @@ def eval_dual_bootstrap(
             evaluations[i_sample, :, :, :, :] = np.nan
             noise_ceil[:, i_sample, :, :] = np.nan
     cv_method = 'dual_bootstrap'
-    dof = min(data.n_rdm, data.n_cond) - 1
+    dof = min(data.n_rdm, data.n_cond) - 0
     eval_ok = ~np.isnan(evaluations[:, 0, 0, 0, 0])
     if use_correction and n_cv > 1:
         # we essentially project from the two points for 1 repetition and

@@ -54,42 +54,48 @@ class RDMs:
     rdm_descriptors: Dict
     pattern_descriptors: Dict
 
-    def __init__(self, dissimilarities,
-                 dissimilarity_measure=None,
-                 descriptors=None,
-                 rdm_descriptors=None,
-                 pattern_descriptors=None):
-        self.dissimilarities, self.n_rdm, self.n_cond = \
-            batch_to_vectors(dissimilarities)
+    def __init__(self, dissimilarities, dissimilarity_measure=None, descriptors
+        =None, rdm_descriptors=None, pattern_descriptors=None):
+        """Initialize an RDMs object with dissimilarity matrices and descriptors
+    
+        Args:
+            dissimilarities (numpy.ndarray): Either:
+                - 2D array (n_rdm x vectorform of dissimilarities)
+                - 3D array (n_rdm x n_cond x n_cond)
+            dissimilarity_measure (str, optional): Description of dissimilarity measure
+            descriptors (dict, optional): Descriptors with 1 value per RDMs object
+            rdm_descriptors (dict, optional): Descriptors with 1 value per RDM
+            pattern_descriptors (dict, optional): Descriptors with 1 value per pattern
+        """
+        # Convert 3D dissimilarities to vector form if needed
+        if len(dissimilarities.shape) == 3:
+            dissimilarities = batch_to_vectors(dissimilarities)[0]
+    
+        # Set default empty dictionaries for None descriptors
         if descriptors is None:
-            self.descriptors = {}
-        else:
-            self.descriptors = descriptors
+            descriptors = {}
         if rdm_descriptors is None:
-            self.rdm_descriptors = {}
-        else:
-            for k, v in rdm_descriptors.items():
-                if not isinstance(v, Iterable) or isinstance(v, str):
-                    rdm_descriptors[k] = [v]
-            check_descriptor_length_error(rdm_descriptors,
-                                          'rdm_descriptors',
-                                          self.n_rdm)
-            self.rdm_descriptors = rdm_descriptors
+            rdm_descriptors = {}
         if pattern_descriptors is None:
-            self.pattern_descriptors = {}
-        else:
-            for k, v in pattern_descriptors.items():
-                if not isinstance(v, Iterable) or isinstance(v, str):
-                    pattern_descriptors[k] = [v]
-            check_descriptor_length_error(pattern_descriptors,
-                                          'pattern_descriptors',
-                                          self.n_cond)
-            self.pattern_descriptors = pattern_descriptors
-        if 'index' not in self.pattern_descriptors.keys():
-            self.pattern_descriptors['index'] = list(range(self.n_cond))
-        if 'index' not in self.rdm_descriptors.keys():
-            self.rdm_descriptors['index'] = list(range(self.n_rdm))
+            pattern_descriptors = {}
+    
+        # Calculate number of conditions from dissimilarity vector length
+        n_cond = int((np.sqrt(8 * dissimilarities.shape[1] + 1) + 1) / 2)
+    
+        # Store all parameters as attributes
+        self.dissimilarities = dissimilarities
         self.dissimilarity_measure = dissimilarity_measure
+        self.descriptors = descriptors
+        self.rdm_descriptors = rdm_descriptors
+        self.pattern_descriptors = pattern_descriptors
+    
+        # Store dimensions
+        self.n_rdm = dissimilarities.shape[0]
+        self.n_cond = n_cond
+    
+        # Validate descriptor lengths
+        check_descriptor_length_error(rdm_descriptors, self.n_rdm, 'rdm_descriptors')
+        check_descriptor_length_error(pattern_descriptors, self.n_cond, 'pattern_descriptors')
 
     def __repr__(self):
         """

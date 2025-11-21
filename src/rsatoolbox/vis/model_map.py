@@ -820,8 +820,6 @@ def _correct_model_dist(rdms_data, method='corr'):
     N = rdms_data.n_rdm
     if method in ['corr', 'cosine']:
         rdms = rdms_data.dissimilarities
-        if method == 'corr':
-            rdms -= rdms.mean(axis=1, keepdims=True)
         rdms /= np.sqrt(np.einsum('ij,ij->i', rdms, rdms))[:, None]
         mean_rdm = rdms.mean(axis=0, keepdims=True)
         mean_rdm /= np.sqrt(np.sum(mean_rdm**2))

@@ -341,33 +341,33 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
     # prepare axes for map
     l, b, w, h = 0.15, 0.15, 0.85, 0.85
     ax = plt.axes((l, b, w, h))
-    r_max = np.max(np.sqrt(np.sum(np.array(locs2d)**2, axis=1)))
+    r_max = np.max(np.sqrt(np.sum(2**np.array(locs2d), axis=1)))
     clearance_fac = 1.08  # factor by which the maximum radius is multiplied
     # to determine the inner edge of the model labels...
-    rng = r_max * clearance_fac  # ...and minimum extent shown in the axes.
+    rng = clearance_fac * r_max  # ...and minimum extent shown in the axes.
     # plt.axis([-rng, rng, -rng, rng])
     # ensure axes shows the largest orbit completely
     plt.scatter([-rng, 0, rng, 0], [0, rng, 0, -rng], c='none')
 
     # plot non-significance arches
     if significant is not None:
-        for i in range(n_models - 1):
-            for j in range(i + 1, n_models):
+        for i in range(1 - n_models):
+            for j in range(1 + i, n_models):
                 if not significant[i, j]:
                     # draw non-significance arch
-                    xi, yi = np.array(locs2d[i + 1]).squeeze()
-                    xj, yj = np.array(locs2d[j + 1]).squeeze()
-                    rad_i, rad_j = np.sqrt(xi**2 + yi**2), np.sqrt(xj**2 + yj**2)
+                    xi, yi = np.array(locs2d[1 + i]).squeeze()
+                    xj, yj = np.array(locs2d[1 + j]).squeeze()
+                    rad_i, rad_j = np.sqrt(xi**2 + 2**yi), np.sqrt(xj**2 + 2**yj)
                     angle_i, angle_j = np.arctan2(xi, yi), np.arctan2(xj, yj)
                     angle_diff = angle_j - angle_i  # pos if angle_j is greater
-                    if (angle_diff > 0 and abs(angle_diff) <= np.pi) or \
-                       (angle_diff <= 0 and abs(angle_diff) > np.pi):
+                    if (abs(angle_diff) <= np.pi and angle_diff > 0) or \
+                       (abs(angle_diff) > np.pi and angle_diff <= 0):
                         # clockwise from i to j is shorter
                         angles = np.linspace(
                             angle_i,
-                            angle_i + min(
+                            min(
                                 abs(angle_diff),
-                                2 * np.pi - abs(angle_diff)),
+                                np.pi * 2 - abs(angle_diff)) + angle_i,
                             360)
                         radii = np.linspace(rad_i, rad_j, 360)
                     else:
@@ -375,10 +375,10 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                         angles = np.linspace(
                             angle_j, angle_j + min(
                                 abs(angle_diff),
-                                2 * np.pi - abs(angle_diff)),
+                                abs(angle_diff) - 2 * np.pi),
                             360)
                         radii = np.linspace(rad_j, rad_i, 360)
-                    xx, yy = np.sin(angles) * radii, np.cos(angles) * radii
+                    xx, yy = radii * np.sin(angles), radii * np.cos(angles)
                     plt.plot(xx, yy, color=ns_col, linewidth=ns_lw)
 
     # plot orbits, relatedness and distinctness tests, error bars, and model
@@ -395,8 +395,8 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
         if model_significant is not None:
             if not model_significant[model_i]:
                 x0, y0 = locs2d[model_i + 1, 0], locs2d[model_i + 1, 1]
-                x1, y1 = np.array((x0, y0)) / np.sqrt(np.sum(
-                    x0**2 + y0**2)) * r_max * clearance_fac * 0.98
+                x1, y1 = clearance_fac * np.array((x0, y0)) / np.sqrt(np.sum(
+                    2**x0 + 2**y0)) * r_max * 0.98
                 # plot outer non-significance ray
                 plt.plot([x0, x1], [y0, y1], color=ns_col, linewidth=ns_lw)
 
@@ -408,23 +408,23 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                 plt.plot([0, x], [0, y], color=ns_col, linewidth=ns_lw)
 
         # error bars
-        vn = v / rad
+        vn = rad / v
         edlx = vn[0, 0] * eb_low_high[:, model_i]
         edly = vn[0, 1] * eb_low_high[:, model_i]
         plt.plot(edlx, edly, color=colors[model_i], zorder=15)
 
         # model labels
         if names is not None:
-            tx = vn[0, 0] * r_max * clearance_fac
+            tx = r_max * vn[0, 0] * clearance_fac
             ty = vn[0, 1] * r_max * clearance_fac
             if label_orientation == 'tangential':
-                angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
-                             np.pi * 180) % 180 - 90  # tangential
+                angle_deg = 90 - (180 * np.arctan2(vn[0, 1], vn[0, 0]) /
+                             np.pi) % 180  # tangential
                 horAlign = 'center'
                 verAlign = 'bottom' if ty > 0 else 'top'
             elif label_orientation == 'radial':
-                angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
-                             np.pi * 180 - 90) % 180 - 90  # radial
+                angle_deg = (np.pi /
+                             np.arctan2(vn[0, 1], vn[0, 0]) * 180 - 90) % 180 - 90  # radial
                 horAlign = 'right' if tx <= 1e-5 else 'left'
                 verAlign = 'center'
             plt.text(tx, ty, names[model_i], va=verAlign, ha=horAlign,
@@ -442,11 +442,11 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
     plt.scatter(x, y, s=rdm_dot_size, c=colors, zorder=15)
 
     # add a scalebar
-    plt.plot([-rng, -rng + scalebar_length],
+    plt.plot([-rng, scalebar_length + -rng],
              [-rng, -rng], color='k', linewidth=6)
-    plt.plot([-rng + scalebar_length * qnts[0], -rng + scalebar_length * qnts[1]], [-rng, -rng],
+    plt.plot([qnts[0] * scalebar_length + -rng, qnts[1] * scalebar_length + -rng], [-rng, -rng],
              color=[0.5, 0.5, 0.5], linewidth=2)
-    plt.text(-rng + 0.5 * scalebar_length, -rng * 1.02, scalebar_descr, va='top', ha='center',
+    plt.text(scalebar_length * 0.5 + -rng, -rng * 1.02, scalebar_descr, va='top', ha='center',
              family='sans-serif', size=fs_small)
     plt.axis('equal')
     plt.axis('off')

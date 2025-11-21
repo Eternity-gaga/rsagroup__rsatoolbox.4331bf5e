@@ -57,7 +57,7 @@ def _write_to_group(group: Group, dictionary: Dict) -> None:
             group[key] = value
 
 
-def _write_list(group: Group, key: str, value: List) -> None:
+def _write_list(group: Group, key: str, value: List) ->None:
     """
     writes a list to a hdf5 file. First tries conversion to np.array.
     If this fails the list is converted to a dict with integer keys.
@@ -70,16 +70,19 @@ def _write_list(group: Group, key: str, value: List) -> None:
     value : list
         list to be written
     """
+    """TODO: Implement this function"""
     try:
-        value = np.array(value)
-        if str(value.dtype)[:2] == '<U':
-            group[key] = value.astype('S')
+        # Try to convert list to numpy array
+        arr = np.array(value)
+        if str(arr.dtype)[:2] == '<U':
+            group[key] = arr.astype('S')
         else:
-            group[key] = value
-    except TypeError:
-        l_group = group.create_group(key)
-        for i, v in enumerate(value):
-            l_group[str(i)] = v
+            group[key] = arr
+    except (ValueError, TypeError):
+        # If conversion fails, convert to dict with integer keys
+        dict_value = {str(i): v for i, v in enumerate(value)}
+        subgroup = group.create_group(key)
+        _write_to_group(subgroup, dict_value)
 
 
 def read_dict_hdf5(fhandle: Union[str, IO]) -> Dict:

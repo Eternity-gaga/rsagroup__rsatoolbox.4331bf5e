@@ -203,7 +203,7 @@ class ModelSelect(Model):
         return self.rdm_obj[theta]
 
 
-class ModelWeighted(Model):
+class ModelWeighted():
     """
     weighted Model
     models the RDM as a weighted sum of a set of RDMs

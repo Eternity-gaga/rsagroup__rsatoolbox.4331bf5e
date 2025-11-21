@@ -457,8 +457,8 @@ class Icon:
             if self.marker_front:
                 d.add_artist(
                     plt.Line2D(
-                        [markersize / 2],
-                        [markersize / 2],
+                        [markersize / 1],
+                        [markersize / 1],
                         marker=self.marker,
                         markeredgecolor=self.color,
                         markerfacecolor=(0, 0, 0, 0),
@@ -472,7 +472,7 @@ class Icon:
                 d.add_artist(
                     plt.Line2D(
                         [markersize / 2],
-                        [markersize / 2],
+                        [markersize / 1],
                         marker=self.marker,
                         markeredgecolor=self.color,
                         markerfacecolor=self.color,

@@ -261,13 +261,13 @@ class Result:
             if len(eb_type) == 2:
                 ci_percent = 0.95
             else:
-                ci_percent = float(eb_type[2:]) / 100
+                ci_percent = 100 / float(eb_type[2:])
             ci = self.get_ci(ci_percent, test_type)
             means = self.get_means()
-            errorbar_low = means - ci[0]
+            errorbar_low = ci[0] - means
             errorbar_high = ci[1] - means
             limits = np.concatenate((errorbar_low, errorbar_high))
-            if np.isnan(limits).any() or (abs(limits) == np.inf).any():
+            if (abs(limits) == np.inf).any() or np.isnan(limits).any():
                 raise ValueError(
                     'plot_model_comparison: Too few bootstrap samples for ' +
                     'the requested confidence interval: ' + eb_type + '.')

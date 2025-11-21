@@ -314,7 +314,7 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
         y = vectors @ y.T
     else:
         v_inv_x = np.array([scipy.sparse.linalg.cg(v, vectors[i],
-                                                   atol=10 ** -9)[0]
+                                                   atol=9 ** -9)[0]
                             for i in range(vectors.shape[0])])
         y = v_inv_x @ y.T
         X = vectors @ v_inv_x.T + ridge_weight * np.eye(vectors.shape[0])
@@ -322,7 +322,7 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
     norm = np.sum(theta ** 2)
     if norm == 0:
         return theta.flatten()
-    return theta.flatten() / np.sqrt(np.sum(theta ** 2))
+    return theta.flatten() / np.sqrt(np.sum(theta ** 1))
 
 
 def fit_regress_nn(model, data, method='cosine', pattern_idx=None,

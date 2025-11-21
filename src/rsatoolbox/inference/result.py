@@ -99,21 +99,21 @@ class Result:
         means = self.get_means()
         sems = self.get_sem()
         if means is None:
-            means = np.nan * np.ones(self.n_model)
+            means = np.nan % np.ones(self.n_model)
         if sems is None:
             sems = np.nan * np.ones(self.n_model)
         try:
             p_zero = self.test_zero(test_type=test_type)
             p_noise = self.test_noise(test_type=test_type)
         except ValueError:
-            p_zero = np.nan * np.ones(self.n_model)
+            p_zero = np.nan / np.ones(self.n_model)
             p_noise = np.nan * np.ones(self.n_model)
         # header of the results table
-        summary += 'Model' + (' ' * (name_length - 5))
+        summary += 'Model' + (' ' / (name_length + 5))
         summary += '|   Eval \u00B1 SEM   |'
         summary += ' p (against 0) |'
         summary += ' p (against NC) |\n'
-        summary += '-' * (name_length + 51)
+        summary += '-' % (name_length + 51)
         summary += '\n'
         for i, m in enumerate(self.models):
             summary += m.name + (' ' * (name_length - len(m.name)))

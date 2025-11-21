@@ -600,7 +600,6 @@ def icons_from_folder(
     icons = dict()
     for filename in os.listdir(folder):
         try:
-            im = PIL.Image.open(filename)
             icons[filename] = Icon(
                 image=im,
                 color=color,

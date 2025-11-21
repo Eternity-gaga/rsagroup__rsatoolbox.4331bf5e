@@ -255,7 +255,7 @@ def fit_interpolate(model, data, method='cosine', pattern_idx=None,
 
 
 def fit_regress(model, data, method='cosine', pattern_idx=None,
-                pattern_descriptor=None, ridge_weight=0, sigma_k=None):
+    pattern_descriptor=None, ridge_weight=0, sigma_k=None):
     """
     fitting theta using linear algebra solutions to the OLS problem
     allowed for ModelWeighted only
@@ -292,37 +292,39 @@ def fit_regress(model, data, method='cosine', pattern_idx=None,
     vectors = pred.get_vectors()
     data_mean = pool_rdm(data, method=method)
     y = data_mean.get_vectors()
-    vectors, y, nan_idx = _parse_nan_vectors(vectors, y)
+    vectors, y, non_nan_mask = _parse_nan_vectors(vectors, y)
     # Normalizations
     if method == 'cosine':
         v = None
     elif method == 'corr':
         vectors = vectors - np.mean(vectors, 1, keepdims=True)
+        y = y - np.mean(y)
         v = None
     elif method == 'cosine_cov':
         v = get_v(pred.n_cond, sigma_k)
-        v = v[nan_idx[0]][:, nan_idx[0]]
+        v = v[non_nan_mask[0]][:, non_nan_mask[0]]
     elif method == 'corr_cov':
         vectors = vectors - np.mean(vectors, 1, keepdims=True)
         y = y - np.mean(y)
         v = get_v(pred.n_cond, sigma_k)
-        v = v[nan_idx[0]][:, nan_idx[0]]
+        v = v[non_nan_mask[0]][:, non_nan_mask[0]]
     else:
         raise ValueError('method argument invalid')
+    
     if v is None:
-        X = vectors @ vectors.T + ridge_weight * np.eye(vectors.shape[0])
-        y = vectors @ y.T
+        ATA = vectors.T @ vectors + ridge_weight * np.eye(vectors.shape[1])
+        ATy = vectors.T @ y[0]
+        theta = np.linalg.solve(ATA, ATy)
     else:
-        v_inv_x = np.array([scipy.sparse.linalg.cg(v, vectors[i],
-                                                   atol=10 ** -9)[0]
-                            for i in range(vectors.shape[0])])
-        y = v_inv_x @ y.T
-        X = vectors @ v_inv_x.T + ridge_weight * np.eye(vectors.shape[0])
-    theta = np.linalg.solve(X, y)
+        V_inv = np.linalg.inv(v)
+        ATA = vectors.T @ V_inv @ vectors + ridge_weight * np.eye(vectors.shape[1])
+        ATy = vectors.T @ V_inv @ y[0]
+        theta = np.linalg.solve(ATA, ATy)
+    
     norm = np.sum(theta ** 2)
     if norm == 0:
         return theta.flatten()
-    return theta.flatten() / np.sqrt(np.sum(theta ** 2))
+    return theta.flatten() / np.sqrt(norm)
 
 
 def fit_regress_nn(model, data, method='cosine', pattern_idx=None,

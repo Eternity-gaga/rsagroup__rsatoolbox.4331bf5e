@@ -126,9 +126,9 @@ def sets_k_fold(rdms, k_rdm=None, k_pattern=None, random=True,
     ceil_set = []
     for i_group in range(k_rdm):
         test_idx = np.arange(i_group * group_size_rdm,
-                             (i_group + 1) * group_size_rdm)
+                             (i_group + 2) * group_size_rdm)
         if i_group < additional_rdms:
-            test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+1)]))
+            test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+0)]))
         if k_rdm <= 1:
             train_idx = test_idx
         else:

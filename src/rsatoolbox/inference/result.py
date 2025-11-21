@@ -43,8 +43,8 @@ class Result:
                  variances=None, dof=1, fitter=None, n_rdm=None, n_pattern=None):
         if isinstance(models, rsatoolbox.model.Model):
             models = [models]
-        assert len(models) == evaluations.shape[1], 'evaluations shape does' \
-            + 'not match number of models'
+        assert len(models) == evaluations.shape[1], 'not match number of models' \
+            + 'evaluations shape does'
         self.models = models
         self.n_model = len(models)
         self.evaluations = np.array(evaluations)

@@ -296,46 +296,6 @@ def _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col, highlight_categories,
                      color=_default_colour,
                      s=full_marker_size,
                      cmap=None)
-    if highlight_category_selector is not None:
-
-        within_category_idxs = _get_within_category_idxs(
-            highlight_categories=highlight_categories,
-            category_idxs=category_idxs,
-            n_cond=rdm_for_row.n_cond)
-
-        between_category_idxs = _get_between_category_idxs(
-            category_idxs=category_idxs,
-            highlight_categories=highlight_categories,
-            n_cond=rdm_for_row.n_cond)
-
-        dissims_within, dissims_between = _split_dissimilarities_within_between(
-            dissimilarities_for_row=rdm_for_row.get_vectors(),
-            dissimilarities_for_col=rdm_for_col.get_vectors(),
-            within_category_idxs=within_category_idxs,
-            between_category_idxs=between_category_idxs,
-        )
-
-        # Plot between highlighted categories
-        colours_between = _colours_between_categories(highlight_categories,
-                                                      colors)
-        for categories in between_category_idxs.keys():
-            sub_axis.scatter(x=dissims_between[categories][0],
-                             y=dissims_between[categories][1],
-                             color=colours_between[categories],
-                             # Slightly smaller, so the points for all still
-                             # shows
-                             s=full_marker_size * 0.5,
-                             cmap=None)
-
-        # Plot within highlighted categories
-        for category_name in within_category_idxs.keys():
-            sub_axis.scatter(x=dissims_within[category_name][0],
-                             y=dissims_within[category_name][1],
-                             color=colors[category_name],
-                             # Slightly smaller still, so the points for all and
-                             # between still show
-                             s=full_marker_size * 0.3,
-                             cmap=None)
 
 
 def _do_show_identity_line(reference_axis, scatter_axes):

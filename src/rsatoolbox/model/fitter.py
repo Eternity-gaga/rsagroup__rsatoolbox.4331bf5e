@@ -135,12 +135,6 @@ def fit_optimize(model, data, method='cosine', pattern_idx=None,
     losses = []
     for _ in range(2 * model.n_param):
         theta0 = np.random.rand(model.n_param)
-        theta = opt.minimize(
-            _loss_opt,
-            theta0,
-            method='BFGS',
-            tol=0.000001
-        )
         thetas.append(theta.x)
         losses.append(theta.fun)
     id = np.argmin(losses)

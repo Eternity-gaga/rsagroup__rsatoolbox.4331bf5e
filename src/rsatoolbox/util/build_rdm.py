@@ -56,7 +56,7 @@ def _build_rdms(
 
 def _averaging_occurred(
             ds: DatasetBase,
-            obs_desc_name: str | None,
+            obs_desc_name: None | str,
             obs_desc_vals: NDArray | None
         ) -> bool:
     if obs_desc_name is None:

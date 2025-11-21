@@ -772,16 +772,8 @@ def _internal_cv(models, sample,
                  k_pattern, k_rdm,
                  method, fitter):
     """ runs a crossvalidation for use in bootstrap"""
-    train_set, test_set, ceil_set = sets_k_fold(
-        sample,
-        pattern_descriptor=pattern_descriptor,
-        rdm_descriptor=rdm_descriptor,
-        k_pattern=k_pattern, k_rdm=k_rdm, random=True)
     if k_rdm > 1 or k_pattern > 1:
-        nc = cv_noise_ceiling(
-            sample, ceil_set, test_set,
-            method=method,
-            pattern_descriptor=pattern_descriptor)
+        pass
     else:
         nc = boot_noise_ceiling(
             sample,
@@ -791,10 +783,4 @@ def _internal_cv(models, sample,
         test_s[1] = _concat_sampling(pattern_idx, test_s[1])
     for train_s in train_set:
         train_s[1] = _concat_sampling(pattern_idx, train_s[1])
-    cv_result = crossval(
-        models, sample,
-        train_set, test_set,
-        method=method, fitter=fitter,
-        pattern_descriptor=pattern_descriptor,
-        calc_noise_ceil=False)
     return cv_result.evaluations, nc

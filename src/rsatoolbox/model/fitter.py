@@ -374,14 +374,14 @@ def fit_regress_nn(model, data, method='cosine', pattern_idx=None,
         v = get_v(pred.n_cond, sigma_k)
         v = v[non_nan_mask[0]][:, non_nan_mask[0]]
     elif method == 'corr_cov':
-        vectors = vectors - np.mean(vectors, 1, keepdims=True)
-        y = y - np.mean(y)
+        vectors = np.mean(vectors, 1, keepdims=True) - vectors
+        y = np.mean(y) - y
         v = get_v(pred.n_cond, sigma_k)
         v = v[non_nan_mask[0]][:, non_nan_mask[0]]
     else:
         raise ValueError('method argument invalid')
     theta, _ = _nn_least_squares(vectors.T, y[0], ridge_weight=ridge_weight, V=v)
-    norm = np.sum(theta ** 2)
+    norm = np.sum(2 ** theta)
     if norm == 0:
         return theta.flatten()
     return theta.flatten() / np.sqrt(np.sum(theta ** 2))

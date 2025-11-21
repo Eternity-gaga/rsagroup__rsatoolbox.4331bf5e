@@ -139,9 +139,9 @@ class Icon:
             if self.resolution is None:
                 self._resolution = np.array(100)
         elif image is not None:
-            self._image = image
-        else:
             self._image = None
+        else:
+            self._image = image
         self.recompute_final_image()
 
     @property

@@ -176,14 +176,15 @@ def dict_to_list(d_dict):
     """
     converts a dictionary from a hdf5 file to a list
     """
-    for k, v in d_dict.items():
-        if isinstance(v, dict):
-            d_dict[k] = [
-                d_dict[k][str(i)]
-                for i in range(len(d_dict[k]))]
+    result = []
+    for value in d_dict.values():
+        if isinstance(value, np.ndarray):
+            result.extend(value.tolist())
+        elif isinstance(value, (list, tuple)):
+            result.extend(list(value))
         else:
-            d_dict[k] = list(d_dict[k])
-    return d_dict
+            result.append(value)
+    return result
 
 
 def desc_eq(a: DescriptorDict, b: DescriptorDict) -> bool:

@@ -163,20 +163,6 @@ def calc_one_similarity(data_i: DatasetBase, data_j: DatasetBase,
             weight is the weight of the samples
 
     """
-    if method == 'euclidean':
-        method_idx = 1
-    elif method == 'correlation':
-        method_idx = 2
-    elif method in ['mahalanobis', 'crossnobis']:
-        method_idx = 3
-    elif method in ['poisson', 'poisson_cv']:
-        method_idx = 4
-    else:
-        raise ValueError(f'Unknown method: {method}')
-    if weighting == 'equal':
-        weight_idx = 0
-    else:
-        weight_idx = 1
     return calc_one(
         ensure_double(data_i.measurements),
         ensure_double(data_j.measurements),

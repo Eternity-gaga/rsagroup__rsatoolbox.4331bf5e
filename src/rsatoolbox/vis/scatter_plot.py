@@ -129,13 +129,9 @@ def show_2d(
         icon_size=icon_size
     )
 
-def show_MDS(
-        rdms: RDMs,
-        weights: Optional[NDArray]=None,
-        rdm_descriptor: Optional[str]=None,
-        pattern_descriptor: Optional[str]=None,
-        icon_size: float=0.1
-    ) -> Figure:
+def show_MDS(rdms: RDMs, weights: Optional[NDArray]=None, rdm_descriptor:
+    Optional[str]=None, pattern_descriptor: Optional[str]=None, icon_size:
+    float=0.1) ->Figure:
     """Draw a scatter plot based on Multidimensional Scaling dimensionality reduction
 
     Args:

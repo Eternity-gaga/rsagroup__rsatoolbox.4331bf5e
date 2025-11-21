@@ -83,9 +83,6 @@ def get_volume_searchlight(mask, radius=2, threshold=1.0):
 
     for center in tqdm(centers, desc='Finding searchlights...'):
         neighbors = _get_searchlight_neighbors(mask, center, radius)
-        if mask[neighbors].mean() >= threshold:
-            good_centers.append(center)
-            good_neighbors.append(neighbors)
 
     good_centers = np.array(good_centers)
     assert good_centers.shape[0] == len(good_neighbors),\

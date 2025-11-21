@@ -158,11 +158,6 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
             B = - ratio
             B[np.arange(len(B)), np.arange(len(B))] += ratio.sum(axis=1)
             V = np.zeros((n_samples, n_samples))
-            for nn in range(n_samples):
-                for mm in range(nn, n_samples):
-                    v = np.zeros((n_samples, 1))
-                    v[nn], v[mm] = 1, -1
-                    V += weight[nn, mm] * np.dot(v, v.T)
             X = np.dot(np.linalg.pinv(V), np.dot(B, X))
 
         dis = np.sqrt((X ** 2).sum(axis=1)).sum()

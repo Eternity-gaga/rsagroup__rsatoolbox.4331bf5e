@@ -447,7 +447,6 @@ def _do_show_marginal_distributions(fig, reference_axis, gridspec,
 
 
 def _do_show_legend(highlight_categories, colors):
-    colours_between = _colours_between_categories(highlight_categories, colors)
     legend_text = [("All dissimilarities", _default_colour)]
     for category_name, colour in colors.items():
         legend_text.append((f"Within-{category_name} dissimilarities", colour))

@@ -35,7 +35,18 @@ def from_partials(
     """
 
     def pdescs(rdms, descriptor):
-        return list(rdms.pattern_descriptors.get(descriptor, []))
+        """Get pattern descriptors for a specific descriptor key from an RDMs object
+    
+        Args:
+            rdms (RDMs): RDMs object containing pattern descriptors
+            descriptor (str): Key for the pattern descriptor to retrieve
+        
+        Returns:
+            list: List of pattern descriptors for the given key, or empty list if not found
+        """
+        if descriptor in rdms.pattern_descriptors:
+            return list(rdms.pattern_descriptors[descriptor])
+        return []
     if all_patterns is None:
         all_patterns = []
         for rdms in list_of_rdms:

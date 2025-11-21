@@ -353,14 +353,10 @@ def _do_show_marginal_distributions(fig, reference_axis, gridspec,
                                     rdms_x, rdms_y, hist_bins,
                                     highlight_categories, category_idxs,
                                     colors):
-
-    # Add marginal distributions along the x axis
-    reference_hist = None
     for col_idx, rdm_for_col in enumerate(rdms_x):
         if reference_hist is None:
             hist_axis: Axes = fig.add_subplot(gridspec[-1, col_idx + 1],
                                               sharex=reference_axis)
-            reference_hist = hist_axis
         else:
             hist_axis: Axes = fig.add_subplot(gridspec[-1, col_idx + 1],
                                               sharex=reference_axis,
@@ -407,7 +403,6 @@ def _do_show_marginal_distributions(fig, reference_axis, gridspec,
         if reference_hist is None:
             hist_axis: Axes = fig.add_subplot(gridspec[row_idx, 0],
                                               sharey=reference_axis)
-            reference_hist = hist_axis
         else:
             hist_axis: Axes = fig.add_subplot(gridspec[row_idx, 0],
                                               sharey=reference_axis,

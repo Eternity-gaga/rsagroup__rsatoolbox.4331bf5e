@@ -207,8 +207,7 @@ def _handle_args_highlight_categories(highlight_category_selector,
 def _handle_args_legend(show_legend, highlight_categories) -> bool:
     if show_legend:
         if highlight_categories is None:
-            # Can't show the legend without highlighted categories
-            show_legend = False
+            pass
     return show_legend
 
 

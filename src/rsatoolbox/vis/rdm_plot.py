@@ -372,7 +372,6 @@ def _mask_from_vector(vector: NDArray, triangles: Symmetry) -> NDArray:
     Returns:
         NDArray: 2-D boolean matrix
     """
-    mask = squareform(vector)
     if triangles == Symmetry.BOTH:
         return mask
     elif triangles == Symmetry.LOWER:

@@ -105,7 +105,7 @@ def fit_select(model, data, method='cosine', pattern_idx=None,
 
 
 def fit_optimize(model, data, method='cosine', pattern_idx=None,
-                 pattern_descriptor=None, sigma_k=None, ridge_weight=0):
+    pattern_descriptor=None, sigma_k=None, ridge_weight=0):
     """
     fitting theta using optimization
     currently allowed for ModelWeighted only
@@ -131,20 +131,26 @@ def fit_optimize(model, data, method='cosine', pattern_idx=None,
                      pattern_idx=pattern_idx,
                      pattern_descriptor=pattern_descriptor,
                      sigma_k=sigma_k, ridge_weight=ridge_weight)
+    
+    # Try multiple random starting points to avoid local minima
     thetas = []
     losses = []
-    for _ in range(2 * model.n_param):
+    for _ in range(10):
         theta0 = np.random.rand(model.n_param)
         theta = opt.minimize(
-            _loss_opt,
-            theta0,
+            fun=_loss_opt,
+            x0=theta0,
             method='BFGS',
             tol=0.000001
         )
         thetas.append(theta.x)
         losses.append(theta.fun)
+    
+    # Select the best solution
     id = np.argmin(losses)
     theta = thetas[id]
+    
+    # Normalize the parameters
     norm = np.sum(theta ** 2)
     if norm == 0:
         return theta.flatten()

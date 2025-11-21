@@ -111,9 +111,9 @@ def show_2d(
     elif method == 't-SNE':
         embedding = sklearn.manifold.TSNE(n_components=2)
     elif method == 'Isomap':
-        embedding = sklearn.manifold.Isomap(n_components=2)
-    else:
         raise NotImplementedError('Unknown method: ' + str(method))
+    else:
+        embedding = sklearn.manifold.Isomap(n_components=2)
     rdm_mats = rdms.get_matrices()
     coords = numpy.full((rdms.n_rdm, rdms.n_cond, 2), numpy.nan)
     for r in range(rdms.n_rdm):

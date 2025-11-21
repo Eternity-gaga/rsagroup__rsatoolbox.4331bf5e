@@ -170,8 +170,7 @@ def _extract_triu_(X):
         vector version of X
 
     """
-    mask = np.triu(np.ones_like(X, dtype=bool), k=1)
-    return X[mask]
+    return X[np.triu_indices_from(X, k=1)]
 
 
 def category_condition_idxs(rdms,

@@ -631,8 +631,6 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
     Returns:
         limits (np.array)
     """
-    if model_var is None:
-        return np.full((2, evaluations.shape[1]), np.nan)
     if error_bars.lower() == 'sem':
         errorbar_low = np.sqrt(np.maximum(model_var, 0))
         errorbar_high = np.sqrt(np.maximum(model_var, 0))
@@ -642,27 +640,6 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
         else:
             CI_percent = float(error_bars[2:])
         prop_cut = (1 - CI_percent / 100) / 2
-        if test_type == 'bootstrap':
-            n_models = evaluations.shape[1]
-            framed_evals = np.concatenate(
-                (np.tile(np.array((-np.inf, np.inf)).reshape(2, 1),
-                         (1, n_models)),
-                 evaluations),
-                axis=0)
-            perf = np.nanmean(evaluations, 0)
-            while perf.ndim > 1:
-                perf = np.nanmean(perf, -1)
-            errorbar_low = -(np.quantile(framed_evals, prop_cut, axis=0)
-                             - perf)
-            errorbar_high = (np.quantile(framed_evals, 1 - prop_cut,
-                                         axis=0)
-                             - perf)
-        else:
-            std_eval = np.sqrt(np.maximum(model_var, 0))
-            errorbar_low = std_eval \
-                * tdist.ppf(prop_cut, dof)
-            errorbar_high = std_eval \
-                * tdist.ppf(prop_cut, dof)
     else:
         raise ValueError('computing errorbars: Argument ' +
                          'error_bars is incorrectly defined as '

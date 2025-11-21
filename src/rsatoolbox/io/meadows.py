@@ -82,6 +82,13 @@ def load_rdms_comps_mat(fpath: str, info: InfoDict) -> RdmsComps:
     tidx = None
     tnames = None
     if info['participant_scope'] == 'single':
+        stim_vars = [v for v in data.keys() if v[:7] == 'stimuli']
+        stimuli = data[stim_vars[0]]
+        pnames = ['-'.join(v.split('_')[1:]) for v in stim_vars]
+        utv_vars = ['rdmutv_' + p.replace('-', '_') for p in pnames]
+        utvs = numpy.squeeze(numpy.stack([data[v] for v in utv_vars]))
+        tnames = [info['task_name']] * len(pnames)
+    else:
         for var in ('stimuli', 'rdmutv'):
             if var not in data:
                 raise ValueError(f'File missing variable: {var}')
@@ -89,13 +96,6 @@ def load_rdms_comps_mat(fpath: str, info: InfoDict) -> RdmsComps:
         stimuli = data['stimuli']
         pnames = [info['participant']]
         tidx = [int(info['task_index'])]
-    else:
-        stim_vars = [v for v in data.keys() if v[:7] == 'stimuli']
-        stimuli = data[stim_vars[0]]
-        pnames = ['-'.join(v.split('_')[1:]) for v in stim_vars]
-        utv_vars = ['rdmutv_' + p.replace('-', '_') for p in pnames]
-        utvs = numpy.squeeze(numpy.stack([data[v] for v in utv_vars]))
-        tnames = [info['task_name']] * len(pnames)
     return utvs, stimuli, pnames, tnames, tidx
 
 

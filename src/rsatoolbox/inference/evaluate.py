@@ -553,7 +553,10 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         else:
             raise ValueError('boot_type not understood')
         if len(np.unique(rdm_idx)) >= k_rdm \
-           and len(np.unique(pattern_idx)) >= 3 * k_pattern:
+           and len(np.unique(pattern_idx)) >= 3 * k_pattern:  # sample does not allow desired crossvalidation
+            evaluations[i_sample, :, :] = np.nan
+            noise_ceil[:, i_sample] = np.nan
+        else:
             for i_rep in range(n_cv):
                 evals, cv_nc = _internal_cv(
                     models, sample,
@@ -562,9 +565,6 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
                     method, fitter)
                 noise_ceil[:, i_sample, i_rep] = cv_nc
                 evaluations[i_sample, :, :, i_rep] = evals[0]
-        else:  # sample does not allow desired crossvalidation
-            evaluations[i_sample, :, :] = np.nan
-            noise_ceil[:, i_sample] = np.nan
     if boot_type == 'both':
         cv_method = 'bootstrap_crossval'
         dof = min(data.n_rdm, data.n_cond) - 1

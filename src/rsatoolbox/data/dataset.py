@@ -754,11 +754,6 @@ class TemporalDataset(Dataset):
                 measurements, self.measurements[:, :, selection].squeeze()),
                 axis=0)
 
-            for key in self.obs_descriptors:
-                obs_descriptors[key] = np.concatenate((
-                    obs_descriptors[key], self.obs_descriptors[key].copy()),
-                    axis=0)
-
             for key in self.time_descriptors:
                 obs_descriptors[key] = np.concatenate((
                     obs_descriptors[key], np.repeat(

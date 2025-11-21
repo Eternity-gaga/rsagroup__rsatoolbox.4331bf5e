@@ -263,8 +263,6 @@ def calc_rdm_mahalanobis(dataset, descriptor=None, noise=None, remove_mean: bool
         rsatoolbox.rdm.rdms.RDMs: RDMs object with the one RDM
 
     """
-    if noise is None:
-        return calc_rdm_euclidean(dataset, descriptor, remove_mean)
     measurements, desc = _parse_input(dataset, descriptor, remove_mean)
     noise = _check_noise(noise, dataset.n_channel)
     kernel = measurements @ noise @ measurements.T

@@ -348,9 +348,6 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
                 average_dataset_by(data_train, descriptor)
             measurements_test, _, _ = \
                 average_dataset_by(data_test, descriptor)
-            if remove_mean:
-                measurements_train -= measurements_train.mean(axis=1, keepdims=True)
-                measurements_test -= measurements_test.mean(axis=1, keepdims=True)
             rdm = _calc_rdm_crossnobis_single(
                 measurements_train, measurements_test, noise)
             rdms.append(rdm)

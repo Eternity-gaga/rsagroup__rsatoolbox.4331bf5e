@@ -192,28 +192,13 @@ def eval_fixed(models, data, theta=None, method='cosine'):
         float: evaluation
 
     """
-    models, evaluations, theta, _ = input_check_model(models, theta, None, 1)
-    evaluations = np.repeat(np.expand_dims(evaluations, -1),
-                            data.n_rdm, -1)
-    for k, model in enumerate(models):
-        rdm_pred = model.predict_rdm(theta=theta[k])
-        evaluations[k] = compare(rdm_pred, data, method)
-    evaluations = evaluations.reshape((1, len(models), data.n_rdm))
-    noise_ceil = boot_noise_ceiling(
-        data, method=method, rdm_descriptor='index')
-    if data.n_rdm > 1:
-        variances = np.cov(evaluations[0], ddof=0) \
-            / evaluations.shape[-1]
-        dof = evaluations.shape[-1] - 1
-    else:
-        variances = None
-        dof = 0
-    result = Result(models, evaluations, method=method,
-                    cv_method='fixed', noise_ceiling=noise_ceil,
-                    variances=variances, dof=dof, n_rdm=data.n_rdm,
-                    n_pattern=None)
-    result.n_pattern = data.n_cond
-    return result
+    if isinstance(models, Model):
+        models = [models]
+    evaluations = np.zeros(len(models))
+    for i, mod in enumerate(models):
+        rdm_pred = mod.predict_rdm(theta=theta[i] if theta is not None else None)
+        evaluations[i] = np.mean(compare(rdm_pred, data, method))
+    return evaluations
 
 
 def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,

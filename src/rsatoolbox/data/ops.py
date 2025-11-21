@@ -48,9 +48,6 @@ def merge_datasets(sets: Union[List[Dataset], List[TemporalDataset]]
         return rsatoolbox.data.dataset.Dataset(measurements=[])
     if len({type(s) for s in sets}) > 1:
         raise ValueError('All datasets must be of the same type')
-    ds0 = sets[0]
-    # numpy pre-allocates so this seems to be a performant solution:
-    meas = concatenate([ds.measurements for ds in sets], axis=0)
     obs_descs = dict()
     # loop over obs descriptors that all subsets have in common:
     for k in _shared_descriptors(sets, 'obs'):

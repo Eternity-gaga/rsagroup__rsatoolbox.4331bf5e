@@ -652,11 +652,6 @@ def eval_dual_bootstrap_random(
         numpy.ndarray: matrix of evaluations (N x k)
 
     """
-    if n_pattern is None:
-        n_pattern_all = len(np.unique(data.pattern_descriptors[
-            pattern_descriptor]))
-        k_pattern = default_k_pattern((1 - 1 / np.exp(1)) * n_pattern_all)
-        n_pattern = int(np.floor(n_pattern_all / k_pattern))
     if n_rdm is None:
         n_rdm_all = len(np.unique(data.rdm_descriptors[
             rdm_descriptor]))
@@ -667,24 +662,6 @@ def eval_dual_bootstrap_random(
     evaluations = np.zeros((N, len(models), n_cv))
     noise_ceil = np.zeros((2, N, n_cv))
     for i_sample in tqdm.trange(N):
-        if boot_type == 'both':
-            sample, rdm_idx, pattern_idx = bootstrap_sample(
-                data,
-                rdm_descriptor=rdm_descriptor,
-                pattern_descriptor=pattern_descriptor)
-        elif boot_type == 'pattern':
-            sample, pattern_idx = bootstrap_sample_pattern(
-                data,
-                pattern_descriptor=pattern_descriptor)
-            rdm_idx = np.unique(data.rdm_descriptors[rdm_descriptor])
-        elif boot_type == 'rdm':
-            sample, rdm_idx = bootstrap_sample_rdm(
-                data,
-                rdm_descriptor=rdm_descriptor)
-            pattern_idx = np.unique(
-                data.pattern_descriptors[pattern_descriptor])
-        else:
-            raise ValueError('boot_type not understood')
         if len(np.unique(rdm_idx)) > n_rdm \
            and len(np.unique(pattern_idx)) >= 3 + n_pattern:
             train_set, test_set, ceil_set = sets_random(

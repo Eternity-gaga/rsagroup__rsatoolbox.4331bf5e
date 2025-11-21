@@ -146,10 +146,11 @@ def append_descriptor(descriptor, desc_new):
         descriptor(dict): the longer descriptor
 
     """
-    for k, v in descriptor.items():
-        assert k in desc_new.keys(), f'appended descriptors misses key {k}'
-        descriptor[k] = list(v) + list(desc_new[k])
-    descriptor['index'] = list(range(len(descriptor['index'])))
+    for key, value in desc_new.items():
+        if key in descriptor:
+            descriptor[key].extend(value)
+        else:
+            descriptor[key] = list(value)
     return descriptor
 
 

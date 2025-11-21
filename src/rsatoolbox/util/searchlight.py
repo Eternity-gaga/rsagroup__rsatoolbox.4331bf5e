@@ -180,7 +180,8 @@ def get_searchlight_RDMs(data_2d, centers, neighbors, events,
     return SL_rdms
 
 
-def evaluate_models_searchlight(sl_RDM, models, eval_function, method='corr', theta=None, n_jobs=1):
+def evaluate_models_searchlight(sl_RDM, models, eval_function, method=
+    'corr', theta=None, n_jobs=1):
     """evaluates each searchlighth with the given model/models
 
     Args:
@@ -200,10 +201,27 @@ def evaluate_models_searchlight(sl_RDM, models, eval_function, method='corr', th
 
         list: list of with the model evaluation for each searchlight center
     """
-
-    results = Parallel(n_jobs=n_jobs)(
-        delayed(eval_function)(
-            models, x, method=method, theta=theta) for x in tqdm(
-            sl_RDM, desc='Evaluating models for each searchlight'))
-
+    # Convert single model to list for consistent processing
+    if not isinstance(models, list):
+        models = [models]
+    
+    # Get number of searchlights
+    n_rdms = sl_RDM.n_rdm
+    
+    # Define the evaluation function for a single RDM
+    def evaluate_single_rdm(i):
+        rdm = sl_RDM.subset(i)
+        evaluations = []
+        for model in models:
+            eval_result = eval_function(rdm, model, method=method, theta=theta)
+            evaluations.append(eval_result)
+        return evaluations
+    
+    # Run evaluations in parallel if n_jobs > 1
+    if n_jobs > 1:
+        results = Parallel(n_jobs=n_jobs)(delayed(evaluate_single_rdm)(i) 
+                                        for i in range(n_rdms))
+    else:
+        results = [evaluate_single_rdm(i) for i in range(n_rdms)]
+    
     return results

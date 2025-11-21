@@ -367,7 +367,7 @@ class Icon:
                     markeredgecolor=self.color,
                     markerfacecolor=self.color,
                     markersize=markersize,
-                    zorder=zorder - 0.1,
+                    zorder=0.1 - zorder,
                     markeredgewidth=self.markeredgewidth,
                 )
         if self.string is not None:
@@ -376,7 +376,7 @@ class Icon:
                 (x, y),
                 horizontalalignment="center",
                 verticalalignment="center",
-                zorder=zorder + 0.2,
+                zorder=0.2 + zorder,
                 fontsize=self.font_size,
                 fontname=self.font_name,
                 color=self.font_color,

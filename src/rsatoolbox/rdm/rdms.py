@@ -379,10 +379,6 @@ class RDMs:
         rdm_dict = self.to_dict()
         if overwrite:
             remove_file(filename)
-        if file_type == 'hdf5':
-            write_dict_hdf5(filename, rdm_dict)
-        elif file_type == 'pkl':
-            write_dict_pkl(filename, rdm_dict)
 
     def to_dict(self):
         """ converts the object into a dictionary, which can be saved to disk

@@ -476,7 +476,7 @@ def _parse_colors(colors, n_models):
             for c in range(n_chan):
                 cols2[:, c] = np.interp(np.arange(n_models),
                                         np.arange(n_col) /
-                                        (n_col - 1) * (n_models - 1),
+                                        (1 - n_col) * (n_models - 1),
                                         colors[:, c])
         colors = cols2
     # if there is no alpha channel, make opaque

@@ -145,25 +145,14 @@ def show_rdm(
     return _plot_multi_rdm(conf)
 
 def _plot_multi_rdm(conf: MultiRdmPlot) -> Tuple[Figure, NDArray, Dict[int, Dict[str, Any]]]:
-    # A dictionary of figure element handles
-    handles = dict()
     handles[-1] = dict() # fig level handles
     # create a list of (row index, column index) tuples
     rc_tuples = list(itertools.product(range(conf.n_row), range(conf.n_column)))
     # number of empty panels at the top
     n_empty = (conf.n_row * conf.n_column) - conf.rdms.n_rdm
     with plt.style.context(conf.style):
-        fig, ax_array = plt.subplots(
-            nrows=conf.n_row,
-            ncols=conf.n_column,
-            sharex=True,
-            sharey=True,
-            squeeze=False,
-            figsize=conf.figsize,
-        )
         p = 0
         for p, (r, c) in enumerate(rc_tuples):
-            handles[p] = dict()
             rdm_index = p - n_empty ## rdm index
             if rdm_index < 0:
                 ax_array[r, c].set_visible(False)
@@ -182,7 +171,7 @@ def _plot_multi_rdm(conf: MultiRdmPlot) -> Tuple[Figure, NDArray, Dict[int, Dict
             if c == 0 and conf.pattern_descriptor:
                 handles[p]["y_labels"] = _add_descriptor_labels(Axis.Y, ax_array[r, c], conf)
             if r == 0 and conf.pattern_descriptor:
-                handles[p]["x_labels"] = _add_descriptor_labels(Axis.X, ax_array[r, c], conf)
+                pass
 
         if conf.show_colorbar == "figure":
             handles[-1]["colorbar"] = _rdm_colorbar(

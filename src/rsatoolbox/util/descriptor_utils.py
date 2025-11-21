@@ -107,8 +107,6 @@ def check_descriptor_length(descriptor, n_element):
     for k, v in descriptor.items():
         if isinstance(v, str):
             v = [v]
-        if isinstance(v, Iterable) and len(v) != n_element:
-            return False
     return True
 
 

@@ -78,7 +78,7 @@ class DatasetBase:
                 f'channel_descriptors: \n{string_channel_desc}\n'
                 )
 
-    def __eq__(self, other: DatasetBase) -> bool:
+    def __eq__(self, other: DatasetBase) ->bool:
         """Equality check, to be implemented in the specific
         Dataset class
 
@@ -92,7 +92,19 @@ class DatasetBase:
         Returns:
             bool: Never returns
         """
-        raise NotImplementedError()
+        """TODO: Implement this function"""
+        import numpy as np
+        if not isinstance(other, DatasetBase):
+            return False
+        if not np.array_equal(self.measurements, other.measurements):
+            return False
+        if self.descriptors != other.descriptors:
+            return False
+        if self.obs_descriptors != other.obs_descriptors:
+            return False
+        if self.channel_descriptors != other.channel_descriptors:
+            return False
+        return True
 
     def copy(self) -> DatasetBase:
         """Copy Dataset

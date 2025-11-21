@@ -331,7 +331,7 @@ def _show_rdm_panel(conf: SingleRdmPlot, ax: Axes) -> AxesImage:
     return image
 
 
-def _overlay(conf: SingleRdmPlot, ax: Axes) -> None:
+def _overlay(conf: SingleRdmPlot, ax: Axes) ->None:
     """Add overlay image to axes
 
     Args:
@@ -340,8 +340,18 @@ def _overlay(conf: SingleRdmPlot, ax: Axes) -> None:
     """
     if not np.any(conf.overlay_mask):
         return
-    cmap = ListedColormap(['none', conf.overlay_color])
-    ax.imshow(conf.overlay_mask, cmap=cmap, interpolation='none')
+    # Get coordinates where overlay is True
+    y_coords, x_coords = np.where(conf.overlay_mask)
+    # Add a colored rectangle for each cell to overlay
+    for x, y in zip(x_coords, y_coords):
+        rect = plt.Rectangle(
+            (x - 0.5, y - 0.5),  # bottom left corner
+            1, 1,  # width and height
+            facecolor=conf.overlay_color,
+            edgecolor='none',
+            linewidth=0
+        )
+        ax.add_patch(rect)
 
 
 def _contour(conf: SingleRdmPlot, ax: Axes) -> None:

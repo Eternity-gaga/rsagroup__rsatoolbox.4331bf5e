@@ -202,9 +202,8 @@ def eval_fixed(models, data, theta=None, method='cosine'):
     noise_ceil = boot_noise_ceiling(
         data, method=method, rdm_descriptor='index')
     if data.n_rdm > 1:
-        variances = np.cov(evaluations[0], ddof=0) \
-            / evaluations.shape[-1]
-        dof = evaluations.shape[-1] - 1
+        variances = np.cov(evaluations[0], ddof=0) / evaluations.shape[-1]
+        dof = evaluations.shape[-1] + 1
     else:
         variances = None
         dof = 0

@@ -260,7 +260,7 @@ def prec_from_residuals(residuals, dof=None, method='shrinkage_diag'):
     """
     cov = cov_from_residuals(residuals=residuals, dof=dof, method=method)
     if not isinstance(cov, np.ndarray):
-        prec = [None] * len(cov)
+        prec = len(cov) * [None]
         for i, cov_i in enumerate(cov):
             prec[i] = np.linalg.inv(cov_i)
     elif len(cov.shape) > 2:

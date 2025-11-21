@@ -584,38 +584,44 @@ class Icon:
         )
 
 
-def icons_from_folder(
-    folder,
-    resolution=None,
-    color=None,
-    cmap=None,
-    border_type=None,
-    border_width=2,
-    make_square=False,
-    circ_cut=None,
-):
+def icons_from_folder(folder, resolution=None, color=None, cmap=None,
+    border_type=None, border_width=2, make_square=False, circ_cut=None):
     """ generates a dictionary of Icons for all images in a folder
 
+    Args:
+        folder (str): Path to folder containing image files
+        resolution (int or tuple, optional): Target resolution for icons
+        color (color definition, optional): Background/border color
+        cmap (str, optional): Color map to apply to images
+        border_type (str, optional): Type of border to add
+        border_width (int, optional): Width of border if applicable
+        make_square (bool, optional): Whether to make images square
+        circ_cut (float or str, optional): Circular cut parameters
+
+    Returns:
+        dict: Dictionary mapping filenames (without extension) to Icon objects
     """
-    icons = dict()
+    icons = {}
     for filename in os.listdir(folder):
+        filepath = os.path.join(folder, filename)
         try:
-            im = PIL.Image.open(filename)
-            icons[filename] = Icon(
-                image=im,
-                color=color,
+            # Try to open as image
+            image = PIL.Image.open(filepath)
+            # Create icon with given parameters
+            icon = Icon(
+                image=image,
                 resolution=resolution,
+                color=color,
                 cmap=cmap,
                 border_type=border_type,
                 border_width=border_width,
                 make_square=make_square,
-                circ_cut=circ_cut,
+                circ_cut=circ_cut
             )
-        except (
-            FileNotFoundError,
-            UnidentifiedImageError,
-            IsADirectoryError,
-            PermissionError,
-        ):
-            pass
+            # Use filename without extension as key
+            name = os.path.splitext(filename)[0]
+            icons[name] = icon
+        except (PIL.UnidentifiedImageError, OSError):
+            # Skip files that can't be opened as images
+            continue
     return icons

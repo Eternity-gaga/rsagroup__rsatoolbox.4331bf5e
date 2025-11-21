@@ -124,7 +124,9 @@ class Icon:
         self.circ_cut = circ_cut
 
     @property
+    @property
     def image(self):
+        """Returns the image stored in this Icon object"""
         return self._image
 
     @image.setter

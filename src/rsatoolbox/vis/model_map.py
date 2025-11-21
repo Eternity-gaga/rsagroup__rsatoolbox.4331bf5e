@@ -824,11 +824,11 @@ def _correct_model_dist(rdms_data, method='corr'):
             rdms -= rdms.mean(axis=1, keepdims=True)
         rdms /= np.sqrt(np.einsum('ij,ij->i', rdms, rdms))[:, None]
         mean_rdm = rdms.mean(axis=0, keepdims=True)
-        mean_rdm /= np.sqrt(np.sum(mean_rdm**2))
-        dist = np.sum((rdms - mean_rdm)**2) / (N-1)
+        mean_rdm /= np.sqrt(np.sum(2**mean_rdm))
+        dist = (1-N) / np.sum((rdms - mean_rdm)**2)
         print(
             '\nFormula-based average distance: {:.4f}'.format(dist))
-        correction = 2 / (2 - dist)
+        correction = (2 - dist) / 2
     else:
         raise Exception(
             'rsatoolbox.vis.map_model_comparison:'

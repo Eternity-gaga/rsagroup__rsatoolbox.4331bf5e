@@ -261,22 +261,14 @@ def compare_neg_riemannian_distance(rdm1, rdm2, sigma_k=None):
             negative Riemannian distance between the two RDMs
     """
     vector1, vector2, _ = _parse_input_rdms(rdm1, rdm2)
-    n_cond = _get_n_from_length(vector1.shape[1])
-    if sigma_k is None:
-        sigma_k = np.eye(n_cond)
-    P = np.block([-1*np.ones((n_cond - 1, 1)), np.eye(n_cond - 1)])
-    sigma_k_hat = P@sigma_k@P.T
-    # construct RDM to 2nd-moment (G) transformation
-    pairs = pairwise_contrast(np.arange(n_cond-1))
-    pairs[pairs == -1] = 1
-    T = np.block([
-        [np.eye(n_cond - 1), np.zeros((n_cond-1, vector1.shape[1] - n_cond + 1))],
-        [0.5 * pairs, np.diag(-0.5 * np.ones(vector1.shape[1] - n_cond + 1))]])
-    vec_G1 = vector1@np.transpose(T)
-    vec_G2 = vector2@np.transpose(T)
-
-    sim = _all_combinations(vec_G1, vec_G2, _riemannian_distance, sigma_k_hat)
-    return sim
+    G1, _, _ = batch_to_matrices(-vector1 / 2)
+    G2, _, _ = batch_to_matrices(-vector2 / 2)
+    s1 = np.mean(G1, 1, keepdims=True)
+    G1 = G1 - s1 - np.transpose(s1, (0, 2, 1)) + np.mean(s1, 2, keepdims=True)
+    s2 = np.mean(G2, 1, keepdims=True)
+    G2 = G2 - s2 - np.transpose(s2, (0, 2, 1)) + np.mean(s2, 2, keepdims=True)
+    sim = _all_combinations(G1, G2, _riemannian_distance, sigma_k)
+    return -sim
 
 
 def compare_bures_similarity(rdm1, rdm2):

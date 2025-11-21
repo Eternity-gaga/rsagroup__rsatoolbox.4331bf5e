@@ -138,23 +138,9 @@ def rdm_comparison_scatterplot(rdms,
             # Hence we have to pull the rdm out by its index.
             rdm_for_row = rdms_y[scatter_row_idx]
 
-            if reference_axis is None:
-                sub_axis: Axes = fig.add_subplot(gridspec[scatter_row_idx,
-                                                          scatter_col_idx])
-                reference_axis = sub_axis
-            else:
-                sub_axis: Axes = fig.add_subplot(gridspec[scatter_row_idx,
-                                                          scatter_col_idx],
-                                                 sharex=reference_axis,
-                                                 sharey=reference_axis)
-
             _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col,
                              highlight_categories, category_idxs,
                              highlight_selector, colors)
-
-            if is_bottom_row:
-                sub_axis.set_xlabel(f"{rdm_for_col.rdm_descriptors['name'][0]}"
-                                    f" dissimilarity")
             if is_leftmost_col:
                 sub_axis.set_ylabel(f"{rdm_for_row.rdm_descriptors['name'][0]}"
                                     f" dissimilarity")
@@ -171,9 +157,6 @@ def rdm_comparison_scatterplot(rdms,
 
     if show_identity_line:
         _do_show_identity_line(reference_axis, scatter_axes)
-
-    if axlim is not None:
-        _set_axes_limits(axlim, reference_axis)
 
     if show_legend:
         _do_show_legend(highlight_categories, colors)

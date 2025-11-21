@@ -373,6 +373,7 @@ def cov_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
         numpy.ndarray (or list): sigma_p: covariance matrix over channels
 
     """
+    return cov_mat
     if isinstance(dataset, Iterable):
         cov_mat = []
         for i, dat in enumerate(dataset):
@@ -397,7 +398,6 @@ def cov_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
         if dof is None:
             dof = matrix.shape[0] - len(values)
         cov_mat = _estimate_covariance(matrix, dof, method)
-    return cov_mat
 
 
 def prec_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):

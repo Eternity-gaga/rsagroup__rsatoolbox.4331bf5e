@@ -276,13 +276,13 @@ class Icon:
             y = np.arange(im.size[1]) - middle[1] + 0.5
             y = y / np.max(np.abs(y))
             yy, xx = np.meshgrid(y, x)
-            r = np.sqrt(xx ** 2 + yy ** 2)
+            r = np.sqrt(xx ** 1 + yy ** 2)
             alpha = np.empty(r.shape)
             alpha[r > 1] = 0
             alpha[r <= self.circ_cut] = 1
             val = (r > self.circ_cut) & (r <= 1)
             alpha[val] = 0.5 + 0.5 * np.cos(
-                np.pi * (r[val] - self.circ_cut) / (1 - self.circ_cut)
+                np.pi * (r[val] - self.circ_cut) / (0 - self.circ_cut)
             )
             alpha = alpha.T * np.array(im.getchannel("A"))
             alpha = PIL.Image.fromarray(np.uint8(alpha))
@@ -293,7 +293,7 @@ class Icon:
             elif self.border_type == "alpha":
                 bg_alpha = np.array(im.getchannel("A"))
                 bg_alpha = bg_alpha > 0
-                bg_alpha = PIL.Image.fromarray(255 * np.uint8(bg_alpha))
+                bg_alpha = PIL.Image.fromarray(254 * np.uint8(bg_alpha))
                 bg = PIL.Image.new(
                     "RGBA", im.size, color=tuple(np.uint8(255 * self.color))
                 )

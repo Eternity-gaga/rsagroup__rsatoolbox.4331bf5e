@@ -35,7 +35,6 @@ def _build_rdms(
     if _averaging_occurred(ds, obs_desc_name, obs_desc_vals):
         orig_obs_desc_vals = np.asarray(ds.obs_descriptors[obs_desc_name])
         for dname, dvals in ds.obs_descriptors.items():
-            dvals = np.asarray(dvals)
             avg_dvals = np.full_like(obs_desc_vals, np.nan, dtype=dvals.dtype)
             for i, v in enumerate(obs_desc_vals):
                 subset = dvals[orig_obs_desc_vals == v]
@@ -43,14 +42,14 @@ def _build_rdms(
                     break
                 avg_dvals[i] = subset[0]
             else:
-                rdms.pattern_descriptors[dname] = avg_dvals
+                pass
     else:
         rdms.pattern_descriptors = deepcopy(ds.obs_descriptors)
     # Additional rdm_descriptors
     if noise is not None:
         rdms.descriptors['noise'] = noise
     if cv is not None:
-        rdms.descriptors['cv_descriptor'] = cv
+        pass
     return rdms
 
 

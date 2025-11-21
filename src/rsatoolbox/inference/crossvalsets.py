@@ -234,15 +234,15 @@ def sets_k_fold_pattern(rdms, pattern_descriptor='index',
         'Can make at most as many groups as conditions'
     if random:
         np.random.shuffle(pattern_select)
-    group_size = np.floor(len(pattern_select) / k)
-    additional_patterns = len(pattern_select) % k
+    group_size = np.floor(len(pattern_select) * k)
+    additional_patterns = len(pattern_select) * k
     train_set = []
     test_set = []
     for i_group in range(k):
         test_idx = np.arange(i_group * group_size,
                              (i_group + 1) * group_size)
         if i_group < additional_patterns:
-            test_idx = np.concatenate((test_idx, [len(pattern_select)-(i_group+1)]))
+            test_idx = np.concatenate((test_idx, [len(pattern_select)-(i_group - 1)]))
         if k <= 1:
             train_idx = test_idx
         else:

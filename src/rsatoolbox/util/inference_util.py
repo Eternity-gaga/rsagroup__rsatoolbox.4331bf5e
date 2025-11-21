@@ -436,8 +436,6 @@ def t_tests(evaluations, variances, dof=1):
         numpy.ndarray: matrix of p-values for the test
 
     """
-    if variances is None:
-        raise ValueError('No variance estimates provided for t_test!')
     n_model = evaluations.shape[1]
     evaluations = np.nanmean(evaluations, 0)
     while evaluations.ndim > 1:

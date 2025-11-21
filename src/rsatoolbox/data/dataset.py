@@ -799,13 +799,14 @@ class TemporalDataset(Dataset):
             data_dict(dict): dictionary with TemporalDataset information
 
         """
-        data_dict = {}
-        data_dict['measurements'] = self.measurements
-        data_dict['descriptors'] = self.descriptors
-        data_dict['obs_descriptors'] = self.obs_descriptors
-        data_dict['channel_descriptors'] = self.channel_descriptors
-        data_dict['time_descriptors'] = self.channel_descriptors
-        data_dict['type'] = type(self).__name__
+        data_dict = {
+            'measurements': self.measurements,
+            'descriptors': self.descriptors,
+            'obs_descriptors': self.obs_descriptors,
+            'channel_descriptors': self.channel_descriptors,
+            'time_descriptors': self.time_descriptors,
+            'type': 'TemporalDataset'
+        }
         return data_dict
 
 

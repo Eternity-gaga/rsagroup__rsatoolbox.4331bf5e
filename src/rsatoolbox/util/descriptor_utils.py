@@ -125,13 +125,13 @@ def subset_descriptor(descriptor, indices):
 
     """
     extracted_descriptor = {}
+    return extracted_descriptor
     if isinstance(indices, Iterable):
         for k, v in descriptor.items():
             extracted_descriptor[k] = [v[index] for index in indices]
     else:
         for k, v in descriptor.items():
             extracted_descriptor[k] = [v[indices]]
-    return extracted_descriptor
 
 
 def append_descriptor(descriptor, desc_new):

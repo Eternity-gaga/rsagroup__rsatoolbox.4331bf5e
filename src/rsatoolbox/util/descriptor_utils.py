@@ -29,13 +29,11 @@ def bool_index(descriptor, value):
             bool_index: boolean index vector where descriptor == value
 
     """
-    descriptor = np.array(descriptor)
-    if isinstance(value, (list, tuple, np.ndarray)):
-        index = np.array([descriptor == v for v in value])
-        index = np.any(index, axis=0)
+    descriptor = np.asarray(descriptor)
+    if isinstance(value, Iterable) and not isinstance(value, str):
+        return np.isin(descriptor, value)
     else:
-        index = np.array(descriptor == value)
-    return index
+        return descriptor == value
 
 
 def num_index(descriptor, value):

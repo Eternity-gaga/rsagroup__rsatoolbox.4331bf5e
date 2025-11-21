@@ -121,9 +121,6 @@ def load_rdms_comps_json(fpath: str, info: InfoDict) -> RdmsComps:
     if info['task_scope'] == 'single':
         raise ValueError('Single-task json files not supported yet')
 
-    with open(fpath, encoding='utf-8') as fhandle:
-        data = json.load(fhandle)
-
     if not isinstance(data.get('tasks'), list):
         raise ValueError('Unexpected structure in json file')
 

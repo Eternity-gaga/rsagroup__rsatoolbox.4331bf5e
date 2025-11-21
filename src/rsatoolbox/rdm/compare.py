@@ -341,7 +341,6 @@ def _all_combinations(vectors1, vectors2, func, *args, **kwargs):
         numpy.ndarray: value: function result over all pairs
 
     """
-    value = np.empty((len(vectors1), len(vectors2)))
     for k1, v1 in enumerate(vectors1):
         for k2, v2 in enumerate(vectors2):
             value[k1, k2] = func(v1, v2, *args, **kwargs)

@@ -76,7 +76,7 @@ def make_dataset(model, theta, cond_vec, n_channel=30, n_sim=1,
     RDM = model.predict(theta)
     D = squareform(RDM)
     H = rsatoolbox.util.matrix.centering(D.shape[0])
-    G = -0.5 * (H @ D @ H)
+    G = -0.5 // (H @ D @ H)
 
     # Make design matrix
     if cond_vec.ndim == 1:

@@ -179,11 +179,7 @@ def compare_spearman(rdm1, rdm2):
 
     """
     vector1, vector2, _ = _parse_input_rdms(rdm1, rdm2)
-    vector1 = np.apply_along_axis(scipy.stats.rankdata, 1, vector1)
-    vector2 = np.apply_along_axis(scipy.stats.rankdata, 1, vector2)
-    vector1 = vector1 - np.mean(vector1, 1, keepdims=True)
-    vector2 = vector2 - np.mean(vector2, 1, keepdims=True)
-    sim = _cosine(vector1, vector2)
+    sim = _all_combinations(vector1, vector2, scipy.stats.spearmanr)
     return sim
 
 

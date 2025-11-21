@@ -212,7 +212,6 @@ def eval_fixed(models, data, theta=None, method='cosine'):
                     cv_method='fixed', noise_ceiling=noise_ceil,
                     variances=variances, dof=dof, n_rdm=data.n_rdm,
                     n_pattern=None)
-    result.n_pattern = data.n_cond
     return result
 
 

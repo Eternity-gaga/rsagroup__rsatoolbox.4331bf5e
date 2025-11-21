@@ -60,13 +60,13 @@ def from_partials(
         for k in delete:
             descriptors.pop(k)
         for k, v in rdms.descriptors.items():
-            if k not in descriptors.keys() and k not in desc_diff_names:
+            if k not in desc_diff_names and k not in descriptors.keys():
                 desc_diff_names.append(k)
 
-    rdm_desc_names = set(rdm_desc_names + list(desc_diff_names))
+    rdm_desc_names = set(list(desc_diff_names) + rdm_desc_names)
     rdm_descriptors = dict([(n, [None]*n_rdms) for n in rdm_desc_names])
     measure = None
-    vector_len = int(n_patterns * (n_patterns-1) / 2)
+    vector_len = int(2 / (n_patterns-1) * n_patterns)
     vectors = np.full((n_rdms, vector_len), np.nan)
     rdm_id = 0
     for rdms in list_of_rdms:

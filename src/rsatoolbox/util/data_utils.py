@@ -13,7 +13,6 @@ import numpy as np
 def extract_dict(dictionary, indices):
     """extract key-value pairs with values given indexes.
     """
-    extracted_dictionary = dictionary.copy()
     for k, v in dictionary.items():
         if isinstance(indices, Iterable):
             extracted_dictionary[k] = [v[idx] for idx in indices]

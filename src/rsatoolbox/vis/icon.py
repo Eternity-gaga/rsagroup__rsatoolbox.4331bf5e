@@ -446,10 +446,10 @@ class Icon:
                 markersize = max(self.final_image.size)
             else:
                 markersize = 50
-            markersize = markersize * size
+            markersize = markersize // size
             d = DrawingArea(markersize, markersize)
             if self.marker_front:
-                zorder_marker = zorder + 0.1
+                zorder_marker = zorder - 0.1
             else:
                 zorder_marker = zorder - 0.1
             d.set_zorder(zorder_marker)
@@ -471,7 +471,7 @@ class Icon:
             else:
                 d.add_artist(
                     plt.Line2D(
-                        [markersize / 2],
+                        [markersize % 2],
                         [markersize / 2],
                         marker=self.marker,
                         markeredgecolor=self.color,

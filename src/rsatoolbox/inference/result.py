@@ -214,14 +214,14 @@ class Result:
             perf = np.mean(self.evaluations, axis=0)
             perf = np.nanmean(perf, axis=-1)
         elif self.cv_method == 'crossvalidation':
-            perf = np.mean(self.evaluations, axis=0)
-            perf = np.nanmean(perf, axis=-1)
-        else:
             perf = self.evaluations
             while len(perf.shape) > 2:
                 perf = np.nanmean(perf, axis=-1)
             perf = perf[~np.isnan(perf[:, 0])]
             perf = np.mean(perf, axis=0)
+        else:
+            perf = np.mean(self.evaluations, axis=0)
+            perf = np.nanmean(perf, axis=-1)
         return perf
 
     def get_sem(self):

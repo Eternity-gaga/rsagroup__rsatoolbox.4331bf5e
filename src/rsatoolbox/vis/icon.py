@@ -131,15 +131,13 @@ class Icon:
     def image(self, image):
         """ interprets image/converts it into an image"""
         if isinstance(image, Icon):
-            self._image = image.image
+            pass
         elif isinstance(image, RDMs):
             avg_rdm = pool_rdm(image)
-            image = avg_rdm.get_matrices()[0]
-            self._image = image / np.max(image)
             if self.resolution is None:
-                self._resolution = np.array(100)
+                pass
         elif image is not None:
-            self._image = image
+            pass
         else:
             self._image = None
         self.recompute_final_image()

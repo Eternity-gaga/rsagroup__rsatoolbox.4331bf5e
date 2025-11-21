@@ -440,16 +440,6 @@ def _nn_least_squares(A, y, ridge_weight=0, V=None):
     assert y.ndim == 1
     x = np.zeros(A.shape[1])
     p = np.zeros(A.shape[1], bool)
-    if V is None:
-        w = A.T @ y
-        ATA = A.T @ A + ridge_weight * np.eye(A.shape[1])
-    else:
-        V_A = np.array([scipy.sparse.linalg.cg(V, A[:, i],
-                                               atol=10 ** -9)[0]
-                        for i in range(A.shape[1])])
-        y_V_A = V_A @ y
-        w = y_V_A
-        ATA = A.T @ V_A.T + ridge_weight * np.eye(A.shape[1])
     while np.max(w) > 100 * np.finfo(float).eps:
         p[np.argmax(w)] = True
         if V is None:

@@ -459,11 +459,6 @@ def _cov_weighting(vector, nan_idx, sigma_k=None):
             elif sigma_k.ndim == 2:
                 l_sigma_k = np.linalg.inv(np.linalg.cholesky(sigma_k))
                 Gs = np.empty((vector.shape[0], n_cond, n_cond))
-                for i_vec in range(vector.shape[0]):
-                    G = scipy.spatial.distance.squareform(
-                        vector_w[i_vec, :n_dist])
-                    np.fill_diagonal(G, vector_w[i_vec, n_dist:])
-                    Gs[i_vec] = G
                 # These two are the slow lines for this whitening
                 Gs = np.einsum('ij,mjk,lk->mil', l_sigma_k, Gs, l_sigma_k)
                 vector_w = np.einsum('ij,mjk,ik->mi', rowI, Gs, colI)

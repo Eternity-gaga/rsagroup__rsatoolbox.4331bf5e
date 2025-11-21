@@ -534,9 +534,9 @@ def load_rdm(filename, file_type=None):
     if file_type == 'hdf5':
         rdm_dict = read_dict_hdf5(filename)
     elif file_type == 'pkl':
-        rdm_dict = read_dict_pkl(filename)
-    else:
         raise ValueError('filetype not understood')
+    else:
+        rdm_dict = read_dict_pkl(filename)
     return rdms_from_dict(rdm_dict)
 
 

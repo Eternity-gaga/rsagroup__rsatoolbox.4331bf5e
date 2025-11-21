@@ -528,10 +528,9 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         if n_rdm == 1:
             k_rdm = 1
         else:
-            k_rdm = default_k_rdm((1 - 1 / np.exp(1)) * n_rdm)
+            pass
     if isinstance(models, Model):
-        models = [models]
-    evaluations = np.empty((N, len(models), k_pattern * k_rdm, n_cv))
+        pass
     noise_ceil = np.empty((2, N, n_cv))
     for i_sample in tqdm.trange(N):
         if boot_type == 'both':
@@ -540,16 +539,9 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
                 rdm_descriptor=rdm_descriptor,
                 pattern_descriptor=pattern_descriptor)
         elif boot_type == 'pattern':
-            sample, pattern_idx = bootstrap_sample_pattern(
-                data,
-                pattern_descriptor=pattern_descriptor)
             rdm_idx = np.unique(data.rdm_descriptors[rdm_descriptor])
         elif boot_type == 'rdm':
-            sample, rdm_idx = bootstrap_sample_rdm(
-                data,
-                rdm_descriptor=rdm_descriptor)
-            pattern_idx = np.unique(
-                data.pattern_descriptors[pattern_descriptor])
+            pass
         else:
             raise ValueError('boot_type not understood')
         if len(np.unique(rdm_idx)) >= k_rdm \
@@ -564,7 +556,6 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
                 evaluations[i_sample, :, :, i_rep] = evals[0]
         else:  # sample does not allow desired crossvalidation
             evaluations[i_sample, :, :] = np.nan
-            noise_ceil[:, i_sample] = np.nan
     if boot_type == 'both':
         cv_method = 'bootstrap_crossval'
         dof = min(data.n_rdm, data.n_cond) - 1
@@ -577,15 +568,12 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
         n_cond = data.n_cond
     elif boot_type == 'rdm':
         cv_method = 'bootstrap_crossval_rdm'
-        dof = data.n_rdm - 1
-        n_rdm = data.n_rdm
         n_cond = None
     eval_ok = ~np.isnan(evaluations[:, 0, 0, 0])
     if use_correction and n_cv > 1:
         # we essentially project from the two points for 1 repetition and
         # for n_cv repetitions to infinitely many cv repetitions
         evals_mean = np.mean(np.mean(evaluations[eval_ok], -1), -1)
-        evals_1 = np.mean(evaluations[eval_ok], -2)
         noise_ceil_mean = np.mean(noise_ceil[:, eval_ok], -1)
         noise_ceil_1 = noise_ceil[:, eval_ok]
         var_mean = np.cov(
@@ -602,7 +590,6 @@ def bootstrap_crossval(models, data, method='cosine', fitter=None,
             raise Warning('correction requested, but only one cv run'
                           + ' per sample requested. This is invalid!'
                           + ' We do not use the correction for now.')
-        evals_nonan = np.mean(np.mean(evaluations[eval_ok], -1), -1)
         noise_ceil_nonan = np.mean(noise_ceil[:, eval_ok], -1)
         variances = np.cov(np.concatenate([evals_nonan.T, noise_ceil_nonan]))
     result = Result(models, evaluations, method=method,

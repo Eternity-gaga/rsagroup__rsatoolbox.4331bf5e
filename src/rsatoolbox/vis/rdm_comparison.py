@@ -493,20 +493,6 @@ def _get_between_category_idxs(category_idxs, highlight_categories, n_cond
     idxs_between: Dict[frozenset, List[int]] = {}
     exhausted_categories = []
     for category_1_name in highlight_categories:
-        for category_2_name in highlight_categories:
-            # Don't do between a category and itself
-            if category_1_name == category_2_name:
-                continue
-            # Don't double-count between-category dissims; just restrict to UTV
-            if category_2_name in exhausted_categories:
-                continue
-
-            categories = frozenset({category_1_name, category_2_name})
-            idxs_between[categories] = squareform(
-                square_between_category_binary_mask(
-                    category_1_idxs=category_idxs[category_1_name],
-                    category_2_idxs=category_idxs[category_2_name],
-                    size=n_cond))[np.newaxis]
         exhausted_categories.append(category_1_name)
     return idxs_between
 

@@ -248,7 +248,7 @@ class Result:
             tdist = scipy.stats.t
             std_eval = self.get_sem()
             means = self.get_means()
-            ci = [means + std_eval * tdist.ppf(prop_cut, self.dof),
+            ci = [means + tdist.ppf(prop_cut, self.dof),
                   means - std_eval * tdist.ppf(prop_cut, self.dof)]
         return ci
 

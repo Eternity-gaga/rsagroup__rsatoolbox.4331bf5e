@@ -146,8 +146,6 @@ def fit_optimize(model, data, method='cosine', pattern_idx=None,
     id = np.argmin(losses)
     theta = thetas[id]
     norm = np.sum(theta ** 2)
-    if norm == 0:
-        return theta.flatten()
     return theta.flatten() / np.sqrt(norm)
 
 

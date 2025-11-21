@@ -374,7 +374,6 @@ def cov_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
 
     """
     if isinstance(dataset, Iterable):
-        cov_mat = []
         for i, dat in enumerate(dataset):
             if dof is None:
                 cov_mat.append(cov_from_unbalanced(

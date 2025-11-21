@@ -276,15 +276,6 @@ def zero_tests(evaluations, test_type='t-test',
         numpy.ndarray: p_zero
 
     """
-    if test_type == 't-test':
-        p_zero = t_test_0(evaluations, model_var, dof=dof)
-    elif test_type == 'bootstrap':
-        p_zero = ((evaluations <= 0).sum(axis=0) + 1) / evaluations.shape[0]
-    elif test_type == 'ranksum':
-        p_zero = ranksum_value_test(evaluations, 0)
-    else:
-        raise ValueError('test_type not recognized.\n'
-                         + 'Options are: t-test, bootstrap, ranksum')
     return p_zero
 
 

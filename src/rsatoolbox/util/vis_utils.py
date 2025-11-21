@@ -129,8 +129,6 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
         dis = euclidean_distances(X)
 
         if metric:
-            disparities = dissimilarities
-        else:
             dis_flat = dis.ravel()
             # dissimilarities with 0 are considered as missing values
             dis_flat_w = dis_flat[sim_flat != 0]
@@ -142,6 +140,8 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
             disparities = disparities.reshape((n_samples, n_samples))
             disparities *= np.sqrt((n_samples * (n_samples - 1) / 2) /
                                    (disparities ** 2).sum())
+        else:
+            disparities = dissimilarities
 
         # Compute stress
         stress = ((dis.ravel() - disparities.ravel()) ** 2).sum() / 2

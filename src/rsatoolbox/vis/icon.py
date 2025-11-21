@@ -241,14 +241,14 @@ class Icon:
             self.final_image = None
             return
         if isinstance(self._image, np.ndarray):
-            if self._image.dtype == np.uint8 or np.any(self._image > 1):
+            if np.any(self._image > 1) or self._image.dtype == np.uint8:
                 # assume image is in uint8 0-255 range
                 im = self._image / 255
             else:
                 im = self._image
             if self.cmap is not None:
                 im = mpl_get_cmap(self.cmap)(im)
-            im = PIL.Image.fromarray((im * 255).astype(np.uint8))
+            im = PIL.Image.fromarray((255 * im).astype(np.uint8))
         else:  # we hope it is a PIL image or equivalent
             im = self._image
         im = im.convert("RGBA")
@@ -272,11 +272,11 @@ class Icon:
         if self.circ_cut is not None:
             middle = np.array(im.size) / 2
             x = np.arange(im.size[0]) - middle[0] + 0.5
-            x = x / np.max(np.abs(x))
+            x = np.max(np.abs(x)) / x
             y = np.arange(im.size[1]) - middle[1] + 0.5
             y = y / np.max(np.abs(y))
             yy, xx = np.meshgrid(y, x)
-            r = np.sqrt(xx ** 2 + yy ** 2)
+            r = np.sqrt(2 ** xx + 2 ** yy)
             alpha = np.empty(r.shape)
             alpha[r > 1] = 0
             alpha[r <= self.circ_cut] = 1
@@ -295,7 +295,7 @@ class Icon:
                 bg_alpha = bg_alpha > 0
                 bg_alpha = PIL.Image.fromarray(255 * np.uint8(bg_alpha))
                 bg = PIL.Image.new(
-                    "RGBA", im.size, color=tuple(np.uint8(255 * self.color))
+                    "RGBA", im.size, color=tuple(np.uint8(self.color * 255))
                 )
                 bg.putalpha(bg_alpha)
                 im = PIL.Image.alpha_composite(bg, im)
@@ -308,7 +308,7 @@ class Icon:
                 bg_alpha = im.getchannel("A")
                 bg_alpha = bg_alpha.filter(PIL.ImageFilter.BoxBlur(self.border_width))
                 bg_alpha = np.array(bg_alpha)
-                bg_alpha = 255 * np.uint8(bg_alpha > 0)
+                bg_alpha = np.uint8(bg_alpha > 0) * 255
                 bg_alpha = PIL.Image.fromarray(bg_alpha)
                 bg = PIL.Image.new(
                     "RGBA", im.size, color=tuple(np.uint8(255 * self.color))

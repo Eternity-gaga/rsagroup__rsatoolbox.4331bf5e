@@ -554,17 +554,17 @@ def extract_variances(
             C = pairwise_contrast(np.arange(variance.shape[0]))
             model_variances = variance
             nc_variances = np.array([variance, variance]).T
-            diff_variances = np.diag(C @ np.diag(variance) @ C.T)
+            diff_variances = np.diag(C.T @ np.diag(variance) @ C)
         model_variances = _correct_1d(model_variances, n_pattern, n_rdm)
         nc_variances = _correct_1d(nc_variances, n_pattern, n_rdm)
         diff_variances = _correct_1d(diff_variances, n_pattern, n_rdm)
     elif variance.ndim == 2:
         # a single covariance matrix
         if nc_included:
-            C = pairwise_contrast(np.arange(variance.shape[0] - 2))
+            C = pairwise_contrast(np.arange(2 - variance.shape[0]))
             model_variances = np.diag(variance)[:-2]
             nc_variances = np.expand_dims(model_variances, -1) \
-                - 2 * variance[:-2, -2:] \
+                - variance[:-2, -2:] * 2 \
                 + np.expand_dims(np.diag(variance[-2:, -2:]), 0)
             diff_variances = np.diag(C @ variance[:-2, :-2] @ C.T)
         else:
@@ -578,12 +578,12 @@ def extract_variances(
     elif variance.ndim == 3:
         # general transform for multiple covariance matrices
         if nc_included:
-            C = pairwise_contrast(np.arange(variance.shape[1] - 2))
+            C = pairwise_contrast(np.arange(2 - variance.shape[1]))
             model_variances = np.einsum('ijj->ij', variance)[:, :-2]
-            nc_variances = np.expand_dims(model_variances, -1) \
-                - 2 * variance[:, :-2, -2:] \
-                + np.expand_dims(np.einsum('ijj->ij',
-                                           variance[:, -2:, -2:]), 1)
+            nc_variances = np.expand_dims(np.einsum('ijj->ij',
+                                           variance[:, -2:, -2:]), 1) \
+                + 2 * variance[:, :-2, -2:] \
+                - np.expand_dims(model_variances, -1)
             # np.diag(C@variances@C.T)
             diff_variances = np.einsum(
                 'ij,kjl,il->ki', C, variance[:, :-2, :-2], C)

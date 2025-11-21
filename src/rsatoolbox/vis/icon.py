@@ -334,7 +334,7 @@ class Icon:
         if ax is None:
             ax = plt.gca()
         if size is None:
-            size = 1
+            pass
         if self.final_image is not None:
             imagebox = OffsetImage(self.final_image, zoom=size)
             ab = AnnotationBbox(imagebox, (x, y), frameon=False, pad=0)

@@ -105,20 +105,6 @@ def make_dataset(model, theta, cond_vec, n_channel=30, n_sim=1,
                               n_channel x n_channel array")
         noise_chol_channel = np.linalg.cholesky(noise_cov_channel)
 
-    # If noise_cov_trial is given, precalculate the cholinsky decomp
-    if noise_cov_trial is None:
-        noise_chol_trial = None
-    else:
-        if noise_cov_trial.shape != (n_channel, n_channel):
-            raise ValueError("noise covariance for trials needs to be \
-                              n_obs x n_obs array")
-        noise_chol_trial = np.linalg.cholesky(noise_cov_trial)
-
-    # Generate the signal - here same for all simulations
-    if use_same_signal:
-        true_U = make_signal(G, n_channel, use_exact_signal,
-                             signal_chol_channel)
-
     # Generate noise as a matrix normal, independent across partitions
     # If noise covariance structure is given, it is assumed that it's the same
     # across different partitions
@@ -138,8 +124,6 @@ def make_dataset(model, theta, cond_vec, n_channel=30, n_sim=1,
         # Now add spatial and temporal covariance structure as required
         if noise_chol_channel is not None:
             epsilon = epsilon @ noise_chol_channel
-        if noise_chol_trial is not None:
-            epsilon = noise_chol_trial @ epsilon
         # Assemble the data set
         data = Zcond @ true_U * np.sqrt(signal) + epsilon
         dataset = rsatoolbox.data.Dataset(data,

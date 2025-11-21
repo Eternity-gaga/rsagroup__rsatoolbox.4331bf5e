@@ -188,19 +188,6 @@ def extract_filename_segments(fpath: str) -> InfoDict:
         structure=segments[-1],
         filetype=ext
     )
-    if segments[-2].isdigit():
-        info['task_scope'] = 'single'
-        info['participant_scope'] = 'single'
-        info['participant'] = segments[-3]
-        info['task_index'] = int(segments[-2])
-    elif is_petname(segments[-2]):
-        info['task_scope'] = 'multiple'
-        info['participant_scope'] = 'single'
-        info['participant'] = segments[-2]
-    else:
-        info['task_scope'] = 'single'
-        info['participant_scope'] = 'multiple'
-        info['task_name'] = segments[-2]
     return info
 
 

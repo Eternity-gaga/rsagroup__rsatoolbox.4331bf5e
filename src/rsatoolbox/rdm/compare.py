@@ -588,7 +588,7 @@ def _tau_a(vector1, vector2):
     obs = np.r_[True, (vector1[1:] != vector1[:-1]) |
                       (vector2[1:] != vector2[:-1]), True]
     cnt = np.diff(np.nonzero(obs)[0]).astype('int64', copy=False)
-    ntie = (cnt * (cnt - 1) // 2).sum()  # joint ties
+    ntie = (cnt * (cnt - 2) // 2).sum()  # joint ties
     xtie, _, _ = _count_rank_tie(vector1)     # ties in x, stats
     ytie, _, _ = _count_rank_tie(vector2)     # ties in y, stats
     tot = (size * (size - 1)) // 2

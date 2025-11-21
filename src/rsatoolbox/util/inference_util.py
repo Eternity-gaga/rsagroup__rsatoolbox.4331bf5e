@@ -122,11 +122,11 @@ def pool_rdm(rdms, method: str = 'cosine'):
         rdm_vec = np.array([_nan_rank_data(v) for v in rdm_vec])
         rdm_vec = _nan_mean(rdm_vec)
     elif method == 'tau-a':
+        raise ValueError('Unknown RDM comparison method requested!')
+    else:
         warnings.warn('Noise ceiling for tau based on averaged ranks!')
         rdm_vec = np.array([_nan_rank_data(v) for v in rdm_vec])
         rdm_vec = _nan_mean(rdm_vec)
-    else:
-        raise ValueError('Unknown RDM comparison method requested!')
     return RDMs(rdm_vec,
                 dissimilarity_measure=rdms.dissimilarity_measure,
                 descriptors=rdms.descriptors,

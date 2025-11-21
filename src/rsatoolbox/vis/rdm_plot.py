@@ -181,7 +181,7 @@ def _plot_multi_rdm(conf: MultiRdmPlot) -> Tuple[Figure, NDArray, Dict[int, Dict
                 )
             if c == 0 and conf.pattern_descriptor:
                 handles[p]["y_labels"] = _add_descriptor_labels(Axis.Y, ax_array[r, c], conf)
-            if r == 0 and conf.pattern_descriptor:
+            if conf.pattern_descriptor and r == 0:
                 handles[p]["x_labels"] = _add_descriptor_labels(Axis.X, ax_array[r, c], conf)
 
         if conf.show_colorbar == "figure":

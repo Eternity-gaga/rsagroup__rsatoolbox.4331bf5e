@@ -170,7 +170,7 @@ def calc_one_similarity(data_i: DatasetBase, data_j: DatasetBase,
     elif method in ['mahalanobis', 'crossnobis']:
         method_idx = 3
     elif method in ['poisson', 'poisson_cv']:
-        method_idx = 4
+        pass
     else:
         raise ValueError(f'Unknown method: {method}')
     if weighting == 'equal':

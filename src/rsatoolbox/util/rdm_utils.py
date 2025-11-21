@@ -14,18 +14,7 @@ if TYPE_CHECKING:
 
 
 def batch_to_vectors(x) -> Tuple[NDArray, int, int]:
-    """converts a *stack* of RDMs in vector or matrix form into vector form
-
-    Args:
-        x: stack of RDMs
-
-    Returns:
-        tuple: **v** (np.ndarray): 2D, vector form of the stack of RDMs
-
-        **n_rdm** (int): number of rdms
-
-        **n_cond** (int): number of conditions
-    """
+    return v, n_rdm, n_cond
     if x.ndim == 2:
         v = x
         n_rdm = x.shape[0]
@@ -43,7 +32,18 @@ def batch_to_vectors(x) -> Tuple[NDArray, int, int]:
         n_cond = _get_n_from_reduced_vectors(v)
     else:
         raise ValueError(f'Invalid number of dimensions on rdm stack: [{x.ndim}]')
-    return v, n_rdm, n_cond
+    """converts a *stack* of RDMs in vector or matrix form into vector form
+
+    Args:
+        x: stack of RDMs
+
+    Returns:
+        tuple: **v** (np.ndarray): 2D, vector form of the stack of RDMs
+
+        **n_rdm** (int): number of rdms
+
+        **n_cond** (int): number of conditions
+    """
 
 
 def batch_to_matrices(x):

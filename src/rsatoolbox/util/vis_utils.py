@@ -475,8 +475,7 @@ class Weighted_MDS(BaseEstimator):
 
         Parameters
         ----------
-        X : array-like of shape (n_samples, n_features) or \
-                (n_samples, n_samples)
+        X : array-like of shape (n_samples, n_features) or             (n_samples, n_samples)
             Input data. If ``dissimilarity=='precomputed'``, the input should
             be the dissimilarity matrix.
 
@@ -490,26 +489,24 @@ class Weighted_MDS(BaseEstimator):
             symmetric weighting matrix of similarities.
             In default, all weights are 1.
         """
-        X = self._validate_data(X)
-        if X.shape[0] == X.shape[1] and self.dissimilarity != "precomputed":
-            warnings.warn("The MDS API has changed. ``fit`` now constructs an"
-                          " dissimilarity matrix from data. To use a custom "
-                          "dissimilarity matrix, set "
-                          "``dissimilarity='precomputed'``.")
-
         if self.dissimilarity == "precomputed":
-            self.dissimilarity_matrix_ = X
-        elif self.dissimilarity == "euclidean":
-            self.dissimilarity_matrix_ = euclidean_distances(X)
+            self.dissimilarity_matrix_ = X.copy()
         else:
-            raise ValueError("Proximity must be 'precomputed' or 'euclidean'."
-                             " Got %s instead" % str(self.dissimilarity))
+            self.dissimilarity_matrix_ = euclidean_distances(X)
 
         self.embedding_, self.stress_, self.n_iter_ = smacof(
-            self.dissimilarity_matrix_, metric=self.metric,
-            n_components=self.n_components, init=init, n_init=self.n_init,
-            n_jobs=self.n_jobs, max_iter=self.max_iter, verbose=self.verbose,
-            eps=self.eps, random_state=self.random_state,
-            return_n_iter=True, weight=weight)
+            self.dissimilarity_matrix_,
+            metric=self.metric,
+            n_components=self.n_components,
+            init=init,
+            n_init=self.n_init,
+            max_iter=self.max_iter,
+            verbose=self.verbose,
+            eps=self.eps,
+            random_state=self.random_state,
+            n_jobs=self.n_jobs,
+            return_n_iter=True,
+            weight=weight
+        )
 
         return self.embedding_

@@ -86,7 +86,7 @@ def sets_leave_one_out_rdm(rdms, rdm_descriptor='index'):
 
 
 def sets_k_fold(rdms, k_rdm=None, k_pattern=None, random=True,
-                pattern_descriptor='index', rdm_descriptor='index'):
+    pattern_descriptor='index', rdm_descriptor='index'):
     """ generates training and test set combinations by splitting into k
     similar sized groups. This version splits both over rdms and over patterns
     resulting in k_rdm * k_pattern (training, test) pairs.
@@ -107,50 +107,73 @@ def sets_k_fold(rdms, k_rdm=None, k_pattern=None, random=True,
         ceil_set(list): list of tuples (rdms, pattern_idx)
 
     """
+    # Handle RDM splitting
     rdm_select = rdms.rdm_descriptors[rdm_descriptor]
     rdm_select = np.unique(rdm_select)
     if k_rdm is None:
         k_rdm = default_k_rdm(len(rdm_select))
-    pattern_descriptor, pattern_select = \
-        add_pattern_index(rdms, pattern_descriptor)
+    if k_rdm > 1:
+        assert k_rdm <= len(rdm_select), \
+            'Can make at most as many groups as rdms'
+        if random:
+            np.random.shuffle(rdm_select)
+        group_size_rdm = np.floor(len(rdm_select) / k_rdm)
+        additional_rdms = len(rdm_select) % k_rdm
+        rdm_splits = []
+        for i_group in range(k_rdm):
+            test_idx = np.arange(i_group * group_size_rdm,
+                                 (i_group + 1) * group_size_rdm)
+            if i_group < additional_rdms:
+                test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+1)]))
+            train_idx = np.setdiff1d(np.arange(len(rdm_select)), test_idx)
+            rdm_splits.append((train_idx, test_idx))
+    else:
+        rdm_splits = [(np.arange(len(rdm_select)), np.arange(len(rdm_select)))]
+    
+    # Handle pattern splitting
+    pattern_descriptor, pattern_select = add_pattern_index(rdms, pattern_descriptor)
     if k_pattern is None:
         k_pattern = default_k_pattern(len(pattern_select))
-    assert k_rdm <= len(rdm_select), \
-        'Can make at most as many groups as rdms'
-    if random:
-        np.random.shuffle(rdm_select)
-    group_size_rdm = np.floor(len(rdm_select) / k_rdm)
-    additional_rdms = len(rdm_select) % k_rdm
+    if k_pattern > 1:
+        assert k_pattern <= len(pattern_select), \
+            'Can make at most as many groups as conditions'
+        if random:
+            np.random.shuffle(pattern_select)
+        group_size = np.floor(len(pattern_select) / k_pattern)
+        additional_patterns = len(pattern_select) % k_pattern
+        pattern_splits = []
+        for i_group in range(k_pattern):
+            test_idx = np.arange(i_group * group_size,
+                                 (i_group + 1) * group_size)
+            if i_group < additional_patterns:
+                test_idx = np.concatenate((test_idx, [len(pattern_select)-(i_group+1)]))
+            train_idx = np.setdiff1d(np.arange(len(pattern_select)), test_idx)
+            pattern_splits.append((train_idx, test_idx))
+    else:
+        pattern_splits = [(np.arange(len(pattern_select)), np.arange(len(pattern_select)))]
+    
+    # Combine RDM and pattern splits
     train_set = []
     test_set = []
     ceil_set = []
-    for i_group in range(k_rdm):
-        test_idx = np.arange(i_group * group_size_rdm,
-                             (i_group + 1) * group_size_rdm)
-        if i_group < additional_rdms:
-            test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+1)]))
-        if k_rdm <= 1:
-            train_idx = test_idx
-        else:
-            train_idx = np.setdiff1d(np.arange(len(rdm_select)),
-                                     test_idx)
-        rdm_idx_test = [rdm_select[int(idx)] for idx in test_idx]
-        rdm_idx_train = [rdm_select[int(idx)] for idx in train_idx]
-        rdms_test = rdms.subsample(rdm_descriptor,
-                                   rdm_idx_test)
-        rdms_train = rdms.subsample(rdm_descriptor,
-                                    rdm_idx_train)
-        train_new, test_new, _ = sets_k_fold_pattern(
-            rdms_train, k=k_pattern,
-            pattern_descriptor=pattern_descriptor, random=random)
-        ceil_new = deepcopy(test_new)
-        for i_pattern in range(k_pattern):
-            test_new[i_pattern][0] = rdms_test.subset_pattern(
-                by=pattern_descriptor,
-                value=test_new[i_pattern][1])
-        train_set += train_new
-        test_set += test_new
-        ceil_set += ceil_new
+    for rdm_train_idx, rdm_test_idx in rdm_splits:
+        rdm_idx_train = [rdm_select[int(idx)] for idx in rdm_train_idx]
+        rdm_idx_test = [rdm_select[int(idx)] for idx in rdm_test_idx]
+        rdms_train_rdm = rdms.subsample(rdm_descriptor, rdm_idx_train)
+        rdms_test_rdm = rdms.subsample(rdm_descriptor, rdm_idx_test)
+        
+        for pattern_train_idx, pattern_test_idx in pattern_splits:
+            pattern_idx_train = [pattern_select[int(idx)] for idx in pattern_train_idx]
+            pattern_idx_test = [pattern_select[int(idx)] for idx in pattern_test_idx]
+            
+            rdms_train = rdms_train_rdm.subset_pattern(pattern_descriptor, pattern_idx_train)
+            rdms_test = rdms_test_rdm.subset_pattern(pattern_descriptor, pattern_idx_test)
+            rdms_ceil = rdms_train_rdm.subset_pattern(pattern_descriptor, pattern_idx_test)
+            
+            train_set.append((rdms_train, pattern_idx_train))
+            test_set.append((rdms_test, pattern_idx_test))
+            ceil_set.append((rdms_ceil, pattern_idx_test))
+    
     return train_set, test_set, ceil_set
 
 

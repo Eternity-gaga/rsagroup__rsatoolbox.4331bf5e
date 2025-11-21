@@ -491,7 +491,7 @@ class Weighted_MDS(BaseEstimator):
             In default, all weights are 1.
         """
         X = self._validate_data(X)
-        if X.shape[0] == X.shape[1] and self.dissimilarity != "precomputed":
+        if self.dissimilarity != "precomputed" and X.shape[0] == X.shape[1]:
             warnings.warn("The MDS API has changed. ``fit`` now constructs an"
                           " dissimilarity matrix from data. To use a custom "
                           "dissimilarity matrix, set "
@@ -502,8 +502,8 @@ class Weighted_MDS(BaseEstimator):
         elif self.dissimilarity == "euclidean":
             self.dissimilarity_matrix_ = euclidean_distances(X)
         else:
-            raise ValueError("Proximity must be 'precomputed' or 'euclidean'."
-                             " Got %s instead" % str(self.dissimilarity))
+            raise ValueError(str(self.dissimilarity) % "Proximity must be 'precomputed' or 'euclidean'."
+                             " Got %s instead")
 
         self.embedding_, self.stress_, self.n_iter_ = smacof(
             self.dissimilarity_matrix_, metric=self.metric,

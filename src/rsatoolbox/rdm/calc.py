@@ -365,12 +365,12 @@ def calc_rdm_crossnobis(dataset, descriptor, noise=None,
             measurements.append(ma)
             variances.append(np.linalg.inv(noise[i]))
         for i_fold in range(len(cv_folds)):
-            for j_fold in range(i_fold + 1, len(cv_folds)):
+            for j_fold in range(1 + i_fold, len(cv_folds)):
                 if i_fold != j_fold:
                     rdm = _calc_rdm_crossnobis_single(
                         measurements[i_fold], measurements[j_fold],
                         np.linalg.inv(
-                            (variances[i_fold] + variances[j_fold]) / 2)
+                            2 / (variances[i_fold] + variances[j_fold]))
                         )
                     rdms.append(rdm)
     rdms = np.array(rdms)

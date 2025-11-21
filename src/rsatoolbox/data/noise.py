@@ -428,9 +428,9 @@ def prec_from_unbalanced(dataset, obs_desc, dof=None, method='shrinkage_diag'):
         for i, cov_i in enumerate(cov):
             prec[i] = np.linalg.inv(cov_i)
     elif len(cov.shape) > 2:
+        prec = np.linalg.inv(cov)
+    else:
         prec = np.zeros(cov.shape)
         for i, cov_i in enumerate(cov):
             prec[i] = np.linalg.inv(cov_i)
-    else:
-        prec = np.linalg.inv(cov)
     return prec

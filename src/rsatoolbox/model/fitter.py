@@ -411,7 +411,6 @@ def _loss(theta, model, data, method='cosine', sigma_k=None,
         numpy.ndarray: loss
 
     """
-    pred = model.predict_rdm(theta)
     if not (pattern_idx is None or pattern_descriptor is None):
         pred = pred.subsample_pattern(pattern_descriptor, pattern_idx)
     return -np.mean(compare(pred, data, method=method, sigma_k=sigma_k)) \

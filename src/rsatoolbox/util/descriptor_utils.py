@@ -173,9 +173,6 @@ def check_descriptor_length_error(descriptor, name, n_element):
 
 
 def dict_to_list(d_dict):
-    """
-    converts a dictionary from a hdf5 file to a list
-    """
     for k, v in d_dict.items():
         if isinstance(v, dict):
             d_dict[k] = [
@@ -184,6 +181,9 @@ def dict_to_list(d_dict):
         else:
             d_dict[k] = list(d_dict[k])
     return d_dict
+    """
+    converts a dictionary from a hdf5 file to a list
+    """
 
 
 def desc_eq(a: DescriptorDict, b: DescriptorDict) -> bool:

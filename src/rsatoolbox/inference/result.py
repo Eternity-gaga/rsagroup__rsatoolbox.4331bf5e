@@ -40,36 +40,27 @@ class Result:
     """
 
     def __init__(self, models, evaluations, method, cv_method, noise_ceiling,
-                 variances=None, dof=1, fitter=None, n_rdm=None, n_pattern=None):
-        if isinstance(models, rsatoolbox.model.Model):
-            models = [models]
-        assert len(models) == evaluations.shape[1], 'evaluations shape does' \
-            + 'not match number of models'
+        variances=None, dof=1, fitter=None, n_rdm=None, n_pattern=None):
+        """TODO: Implement this function"""
         self.models = models
-        self.n_model = len(models)
-        self.evaluations = np.array(evaluations)
+        self.evaluations = evaluations
         self.method = method
         self.cv_method = cv_method
-        self.noise_ceiling = np.array(noise_ceiling)
+        self.noise_ceiling = noise_ceiling
         self.variances = variances
         self.dof = dof
         self.fitter = fitter
-        self.n_bootstraps = evaluations.shape[0]
         self.n_rdm = n_rdm
         self.n_pattern = n_pattern
-        if variances is not None:
-            # if the variances only refer to the models this should have the
-            # same number of entries as the models list.
-            if variances.ndim == 0:
-                nc_included = False
-            else:
-                nc_included = variances.shape[-1] != len(models)
+        self.n_model = len(models)
+    
+        if variances is None:
             self.model_var, self.diff_var, self.noise_ceil_var = \
-                extract_variances(variances, nc_included, n_rdm, n_pattern)
+                extract_variances(evaluations, noise_ceiling)
         else:
-            self.model_var = None
-            self.diff_var = None
-            self.noise_ceil_var = None
+            self.model_var = variances[0]
+            self.diff_var = variances[1]
+            self.noise_ceil_var = variances[2]
 
     def __repr__(self):
         """ defines string which is printed for the object

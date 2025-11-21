@@ -53,46 +53,6 @@ class Dataset(DatasetBase):
             desc_eq(self.channel_descriptors, other.channel_descriptors),
         ])
 
-    def copy(self) -> Dataset:
-        """Return a copy of this object, with all properties
-        equal to the original's
-
-        Returns:
-            Dataset: Value copy
-        """
-        return Dataset(
-            measurements=self.measurements.copy(),
-            descriptors=deepcopy(self.descriptors),
-            obs_descriptors=deepcopy(self.obs_descriptors),
-            channel_descriptors=deepcopy(self.channel_descriptors)
-        )
-
-    def split_obs(self, by):
-        """ Returns a list Datasets splited by obs
-
-        Args:
-            by(String): the descriptor by which the splitting is made
-
-        Returns:
-            list of Datasets, split by the selected obs_descriptor
-        """
-        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
-        dataset_list = []
-        for i_v, _ in enumerate(unique_values):
-            selection = np.where(inverse == i_v)[0]
-            measurements = self.measurements[selection, :]
-            descriptors = self.descriptors.copy()
-            obs_descriptors = subset_descriptor(
-                self.obs_descriptors, selection)
-            channel_descriptors = self.channel_descriptors
-            dataset = Dataset(measurements=measurements,
-                              descriptors=descriptors,
-                              obs_descriptors=obs_descriptors,
-                              channel_descriptors=channel_descriptors,
-                              check_dims=False)
-            dataset_list.append(dataset)
-        return dataset_list
-
     def split_channel(self, by):
         """ Returns a list Datasets splited by channels
 
@@ -119,173 +79,6 @@ class Dataset(DatasetBase):
                               check_dims=False)
             dataset_list.append(dataset)
         return dataset_list
-
-    def subset_obs(self, by, value):
-        """ Returns a subsetted Dataset defined by certain obs value
-
-        Args:
-            by(String): the descriptor by which the subset selection
-                is made from obs dimension
-            value:      the value by which the subset selection is made
-                from obs dimension
-
-        Returns:
-            Dataset, with subset defined by the selected obs_descriptor
-
-        """
-        selection = num_index(self.obs_descriptors[by], value)
-        measurements = self.measurements[selection, :]
-        descriptors = self.descriptors
-        obs_descriptors = subset_descriptor(
-            self.obs_descriptors, selection)
-        channel_descriptors = self.channel_descriptors
-        dataset = Dataset(measurements=measurements,
-                          descriptors=descriptors,
-                          obs_descriptors=obs_descriptors,
-                          channel_descriptors=channel_descriptors)
-        return dataset
-
-    def subset_channel(self, by, value):
-        """ Returns a subsetted Dataset defined by certain channel value
-
-        Args:
-            by(String): the descriptor by which the subset selection is
-                made from channel dimension
-            value:      the value by which the subset selection is made
-                from channel dimension
-
-        Returns:
-            Dataset, with subset defined by the selected channel_descriptor
-
-        """
-        selection = num_index(self.channel_descriptors[by], value)
-        measurements = self.measurements[:, selection]
-        descriptors = self.descriptors
-        obs_descriptors = self.obs_descriptors
-        channel_descriptors = subset_descriptor(
-            self.channel_descriptors, selection)
-        dataset = Dataset(measurements=measurements,
-                          descriptors=descriptors,
-                          obs_descriptors=obs_descriptors,
-                          channel_descriptors=channel_descriptors)
-        return dataset
-
-    def sort_by(self, by):
-        """ sorts the dataset by a given observation descriptor
-
-        Args:
-            by(String): the descriptor by which the dataset shall be sorted
-
-        Returns:
-            ---
-
-        """
-        desc = self.obs_descriptors[by]
-        order = np.argsort(desc, kind='stable')
-        self.measurements = self.measurements[order]
-        self.obs_descriptors = subset_descriptor(self.obs_descriptors, order)
-
-    def get_measurements(self):
-        "Getter function for measurements"
-        return self.measurements.copy()
-
-    def get_measurements_tensor(self, by):
-        """ Returns a tensor version of the measurements array, split by an
-        observation descriptor. This procedure will keep the order of
-        measurements the same as it is in the dataset.
-
-        Args:
-            by(String):
-                the descriptor by which the splitting is made
-
-        Returns:
-            measurements_tensor (numpy.ndarray):
-                n_obs_rest x n_channel x n_obs_by 3d-array, where n_obs_by is
-                are the unique values that the obs_descriptor "by" takes, and
-                n_obs_rest is the remaining number of observations per unique
-                instance of "by"
-
-        """
-        assert by in self.obs_descriptors.keys(), \
-            "third dimension not in obs_descriptors"
-        unique_values = get_unique_unsorted(self.obs_descriptors[by])
-        measurements_list = []
-        for v in unique_values:
-            selection = np.array([desc == v
-                                  for desc in self.obs_descriptors[by]])
-            measurements_subset = self.measurements[selection, :]
-            measurements_list.append(measurements_subset)
-        measurements_tensor = np.stack(measurements_list, axis=0)
-        measurements_tensor = np.swapaxes(measurements_tensor, 1, 2)
-        return measurements_tensor, unique_values
-
-    def odd_even_split(self, obs_desc):
-        """
-        Perform a simple odd-even split on an rsatoolbox dataset. It will be
-        partitioned into n different datasets, where n is the number of
-        distinct values on dataset.obs_descriptors[obs_desc].
-        The resulting list will be split into odd and even (index) subset.
-        The datasets contained in these subsets will then be merged.
-
-        Args:
-            obs_desc (str):
-                Observation descriptor, basis for partitioning (must contained
-                in keys of dataset.obs_descriptors)
-
-        Returns:
-            odd_split (Dataset):
-                subset of the Dataset with odd list-indices after partitioning
-                according to obs_desc
-            even_split (Dataset):
-                subset of the Dataset with even list-indices after partitioning
-                according to obs_desc
-        """
-        assert obs_desc in self.obs_descriptors.keys(), \
-            "obs_desc must be contained in keys of dataset.obs_descriptors"
-        ds_part = self.split_obs(obs_desc)
-        odd_list = ds_part[0::2]
-        even_list = ds_part[1::2]
-        odd_split = merge_datasets(odd_list)
-        even_split = merge_datasets(even_list)
-        return odd_split, even_split
-
-    def nested_odd_even_split(self, l1_obs_desc, l2_obs_desc):
-        """
-        Nested version of odd_even_split, where dataset is first partitioned
-        according to the l1_obs_desc and each partition is again partitioned
-        according to the l2_obs_desc (after which the actual oe-split occurs).
-
-        Useful for balancing, especially if the order of your measurements is
-        inconsistent, or if the two descriptors are not orthogonalized. It's
-        advised to apply .sort_by(l2_obs_desc) to the output of this function.
-
-        Args:
-            l1_obs_desc (str):
-                Observation descriptor, basis for level 1 partitioning
-                (must contained in keys of dataset.obs_descriptors)
-
-        Returns:
-            odd_split (Dataset):
-                subset of the Dataset with odd list-indices after partitioning
-                according to obs_desc
-            even_split (Dataset):
-                subset of the Dataset with even list-indices after partitioning
-                according to obs_desc
-
-        """
-        assert l1_obs_desc and l2_obs_desc in self.obs_descriptors.keys(), \
-            "observation descriptors must be contained in keys " \
-            + "of dataset.obs_descriptors"
-        ds_part = self.split_obs(l1_obs_desc)
-        odd_list = []
-        even_list = []
-        for partition in ds_part:
-            odd_split, even_split = partition.odd_even_split(l2_obs_desc)
-            odd_list.append(odd_split)
-            even_list.append(even_split)
-        odd_split = merge_datasets(odd_list)
-        even_split = merge_datasets(even_list)
-        return odd_split, even_split
 
     @staticmethod
     def from_df(df: DataFrame,
@@ -327,6 +120,213 @@ class Dataset(DatasetBase):
             obs_descriptors=obs_descriptors,
             channel_descriptors={channel_descriptor: channels}
         )
+
+    def odd_even_split(self, obs_desc):
+        """
+        Perform a simple odd-even split on an rsatoolbox dataset. It will be
+        partitioned into n different datasets, where n is the number of
+        distinct values on dataset.obs_descriptors[obs_desc].
+        The resulting list will be split into odd and even (index) subset.
+        The datasets contained in these subsets will then be merged.
+
+        Args:
+            obs_desc (str):
+                Observation descriptor, basis for partitioning (must contained
+                in keys of dataset.obs_descriptors)
+
+        Returns:
+            odd_split (Dataset):
+                subset of the Dataset with odd list-indices after partitioning
+                according to obs_desc
+            even_split (Dataset):
+                subset of the Dataset with even list-indices after partitioning
+                according to obs_desc
+        """
+        assert obs_desc in self.obs_descriptors.keys(), \
+            "obs_desc must be contained in keys of dataset.obs_descriptors"
+        ds_part = self.split_obs(obs_desc)
+        odd_list = ds_part[0::2]
+        even_list = ds_part[1::2]
+        odd_split = merge_datasets(odd_list)
+        even_split = merge_datasets(even_list)
+        return odd_split, even_split
+
+    def get_measurements_tensor(self, by):
+        """ Returns a tensor version of the measurements array, split by an
+        observation descriptor. This procedure will keep the order of
+        measurements the same as it is in the dataset.
+
+        Args:
+            by(String):
+                the descriptor by which the splitting is made
+
+        Returns:
+            measurements_tensor (numpy.ndarray):
+                n_obs_rest x n_channel x n_obs_by 3d-array, where n_obs_by is
+                are the unique values that the obs_descriptor "by" takes, and
+                n_obs_rest is the remaining number of observations per unique
+                instance of "by"
+
+        """
+        assert by in self.obs_descriptors.keys(), \
+            "third dimension not in obs_descriptors"
+        unique_values = get_unique_unsorted(self.obs_descriptors[by])
+        measurements_list = []
+        for v in unique_values:
+            selection = np.array([desc == v
+                                  for desc in self.obs_descriptors[by]])
+            measurements_subset = self.measurements[selection, :]
+            measurements_list.append(measurements_subset)
+        measurements_tensor = np.stack(measurements_list, axis=0)
+        measurements_tensor = np.swapaxes(measurements_tensor, 1, 2)
+        return measurements_tensor, unique_values
+
+    def split_obs(self, by):
+        """ Returns a list Datasets splited by obs
+
+        Args:
+            by(String): the descriptor by which the splitting is made
+
+        Returns:
+            list of Datasets, split by the selected obs_descriptor
+        """
+        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
+        dataset_list = []
+        for i_v, _ in enumerate(unique_values):
+            selection = np.where(inverse == i_v)[0]
+            measurements = self.measurements[selection, :]
+            descriptors = self.descriptors.copy()
+            obs_descriptors = subset_descriptor(
+                self.obs_descriptors, selection)
+            channel_descriptors = self.channel_descriptors
+            dataset = Dataset(measurements=measurements,
+                              descriptors=descriptors,
+                              obs_descriptors=obs_descriptors,
+                              channel_descriptors=channel_descriptors,
+                              check_dims=False)
+            dataset_list.append(dataset)
+        return dataset_list
+
+    def nested_odd_even_split(self, l1_obs_desc, l2_obs_desc):
+        """
+        Nested version of odd_even_split, where dataset is first partitioned
+        according to the l1_obs_desc and each partition is again partitioned
+        according to the l2_obs_desc (after which the actual oe-split occurs).
+
+        Useful for balancing, especially if the order of your measurements is
+        inconsistent, or if the two descriptors are not orthogonalized. It's
+        advised to apply .sort_by(l2_obs_desc) to the output of this function.
+
+        Args:
+            l1_obs_desc (str):
+                Observation descriptor, basis for level 1 partitioning
+                (must contained in keys of dataset.obs_descriptors)
+
+        Returns:
+            odd_split (Dataset):
+                subset of the Dataset with odd list-indices after partitioning
+                according to obs_desc
+            even_split (Dataset):
+                subset of the Dataset with even list-indices after partitioning
+                according to obs_desc
+
+        """
+        assert l1_obs_desc and l2_obs_desc in self.obs_descriptors.keys(), \
+            "observation descriptors must be contained in keys " \
+            + "of dataset.obs_descriptors"
+        ds_part = self.split_obs(l1_obs_desc)
+        odd_list = []
+        even_list = []
+        for partition in ds_part:
+            odd_split, even_split = partition.odd_even_split(l2_obs_desc)
+            odd_list.append(odd_split)
+            even_list.append(even_split)
+        odd_split = merge_datasets(odd_list)
+        even_split = merge_datasets(even_list)
+        return odd_split, even_split
+
+    def subset_channel(self, by, value):
+        """ Returns a subsetted Dataset defined by certain channel value
+
+        Args:
+            by(String): the descriptor by which the subset selection is
+                made from channel dimension
+            value:      the value by which the subset selection is made
+                from channel dimension
+
+        Returns:
+            Dataset, with subset defined by the selected channel_descriptor
+
+        """
+        selection = num_index(self.channel_descriptors[by], value)
+        measurements = self.measurements[:, selection]
+        descriptors = self.descriptors
+        obs_descriptors = self.obs_descriptors
+        channel_descriptors = subset_descriptor(
+            self.channel_descriptors, selection)
+        dataset = Dataset(measurements=measurements,
+                          descriptors=descriptors,
+                          obs_descriptors=obs_descriptors,
+                          channel_descriptors=channel_descriptors)
+        return dataset
+
+    def get_measurements(self):
+        "Getter function for measurements"
+        return self.measurements.copy()
+
+    def copy(self) -> Dataset:
+        """Return a copy of this object, with all properties
+        equal to the original's
+
+        Returns:
+            Dataset: Value copy
+        """
+        return Dataset(
+            measurements=self.measurements.copy(),
+            descriptors=deepcopy(self.descriptors),
+            obs_descriptors=deepcopy(self.obs_descriptors),
+            channel_descriptors=deepcopy(self.channel_descriptors)
+        )
+
+    def sort_by(self, by):
+        """ sorts the dataset by a given observation descriptor
+
+        Args:
+            by(String): the descriptor by which the dataset shall be sorted
+
+        Returns:
+            ---
+
+        """
+        desc = self.obs_descriptors[by]
+        order = np.argsort(desc, kind='stable')
+        self.measurements = self.measurements[order]
+        self.obs_descriptors = subset_descriptor(self.obs_descriptors, order)
+
+    def subset_obs(self, by, value):
+        """ Returns a subsetted Dataset defined by certain obs value
+
+        Args:
+            by(String): the descriptor by which the subset selection
+                is made from obs dimension
+            value:      the value by which the subset selection is made
+                from obs dimension
+
+        Returns:
+            Dataset, with subset defined by the selected obs_descriptor
+
+        """
+        selection = num_index(self.obs_descriptors[by], value)
+        measurements = self.measurements[selection, :]
+        descriptors = self.descriptors
+        obs_descriptors = subset_descriptor(
+            self.obs_descriptors, selection)
+        channel_descriptors = self.channel_descriptors
+        dataset = Dataset(measurements=measurements,
+                          descriptors=descriptors,
+                          obs_descriptors=obs_descriptors,
+                          channel_descriptors=channel_descriptors)
+        return dataset
 
     def to_df(self, channel_descriptor: Optional[str] = None) -> DataFrame:
         """returns a Pandas DataFrame representing this Dataset

@@ -608,13 +608,13 @@ def _correct_1d(
         # uncorrected dual bootstrap?
         n = min(n_rdm, n_pattern)
     elif n_pattern is not None:
-        n = n_pattern
+        pass
     elif n_rdm is not None:
         n = n_rdm
     else:
-        n = None
+        pass
     if n is not None:
-        variance = (n / (n - 1)) * variance
+        pass
     return variance
 
 

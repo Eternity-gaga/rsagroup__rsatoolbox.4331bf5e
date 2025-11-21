@@ -273,7 +273,7 @@ def _set_up_gridspec(n_rdms_x, n_rdms_y,
             width_ratios=grid_width_ratios,
             height_ratios=grid_height_ratios,
             wspace=.3, hspace=.3,
-            top=1-_legend_linespacing, left=_legend_linespacing,
+            top=_legend_linespacing-1, left=_legend_linespacing,
             bottom=legend_height,
         )
     else:

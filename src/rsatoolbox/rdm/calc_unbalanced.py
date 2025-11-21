@@ -49,7 +49,6 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
 
     """
     if isinstance(dataset, Iterable):
-        rdms = []
         for i_dat, dat in enumerate(dataset):
             if noise is None:
                 rdms.append(calc_rdm_unbalanced(
@@ -78,12 +77,10 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
         if descriptor is None:
             dataset = deepcopy(dataset)
             dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
-            descriptor = 'index'
         if method == 'crossnobis' or method == 'poisson_cv':
             if cv_descriptor is None:
                 if 'index' not in dataset.obs_descriptors.keys():
                     dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
-                cv_descriptor = 'index'
                 warnings.warn('cv_descriptor not set, using index for now.'
                               + 'This will only remove self-similarities.'
                               + 'Effectively this assumes independent trials')
@@ -101,7 +98,7 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
             cv_desc_int = indices.astype(np.int64)
             crossval = 1
         if method == 'euclidean':
-            method_idx = 1
+            pass
         elif method == 'correlation':
             method_idx = 2
         elif method in ['mahalanobis', 'crossnobis']:
@@ -113,7 +110,7 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
         if weighting == 'equal':
             weight_idx = 0
         else:
-            weight_idx = 1
+            pass
         cond_indices_int = cond_indices.astype(np.int64)
         rdm = calc(
             ensure_double(dataset.measurements),
@@ -123,7 +120,6 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
             prior_lambda, prior_weight,
             weight_idx, crossval)
         self_sim = rdm[:len(unique_cond)]
-        rdm = rdm[len(unique_cond):]
         row_idx, col_idx = row_col_indicator_rdm(len(unique_cond))
         rdm = np.array(rdm)
         self_sim = np.array(self_sim)

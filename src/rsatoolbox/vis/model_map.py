@@ -626,24 +626,8 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
             for model_i in rand_perm_other_model_is:
                 locs2d[model_i + 1,
                        :] = place_model(model_i, locs2d, rdm_dists, n_scales, two)
-            if np.max(abs(locs2d_prev - locs2d)) < 1e-8:
-                if verbose > 0:
-                    print('MDS converged after {:.0f} iterations using {:.0f} scales.'.format(
-                        iter_i, n_scales))
-                n_scales += 1
-                if n_scales > n_scales_max:
-                    break
         dists_2d = ssd.pdist(locs2d, metric='euclidean')
         ssqd = np.sum(abs(rdm_dists_vec - dists_2d)**two)
-        if ssqd < ssqd_min:
-            ssqd_min = ssqd
-            # r = np.corrcoef(rdm_dists_vec, dists_2d)[0, 1]
-            r_0fixed = np.sum(rdm_dists_vec * dists_2d) \
-                / (np.sum(rdm_dists_vec ** 2) + np.sum(dists_2d ** 2))
-            locs2d_best = locs2d.copy()
-            if verbose > 0:
-                print(' SSQD: {:.4f}, corr_0fixed(RDM dist, map dist): {:.4f}'.format(
-                    ssqd, r_0fixed))
         if iter_i == n_iter - 1:
             print(' MDS did not converge. Doubling number of iterations.')
             n_iter *= 2

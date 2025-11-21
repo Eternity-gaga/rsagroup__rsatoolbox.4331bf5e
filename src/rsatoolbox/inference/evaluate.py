@@ -357,10 +357,7 @@ def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
 
     """
     models, evaluations, theta, _ = input_check_model(models, theta, None, N)
-    noise_min = []
-    noise_max = []
     for i in tqdm.trange(N):
-        sample, _ = bootstrap_sample_rdm(data, rdm_descriptor)
         for j, mod in enumerate(models):
             rdm_pred = mod.predict_rdm(theta=theta[j])
             evaluations[i, j] = np.mean(compare(rdm_pred, sample,
@@ -381,7 +378,6 @@ def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
             data, method=method, rdm_descriptor=rdm_descriptor))
         variances = np.cov(evaluations[eval_ok, :].T)
     dof = data.n_rdm - 1
-    variances = np.cov(evaluations.T)
     result = Result(models, evaluations, method=method,
                     cv_method='bootstrap_rdm', noise_ceiling=noise_ceil,
                     variances=variances, dof=dof, n_rdm=data.n_rdm,

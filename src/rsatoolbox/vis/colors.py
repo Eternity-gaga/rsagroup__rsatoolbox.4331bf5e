@@ -27,29 +27,37 @@ def color_scale(n_cols: int, anchor_cols=None, monitor=False):
         numpy.ndarray: n_cols x 3 RGB array.
 
     """
-
     if anchor_cols is None:
-        # if no anchor_cols provided, use red to blue
-        anchor_cols = np.array([[1, 0, 0], [0, 0, 1]])
-
-    # define color scale
-    n_anchors = anchor_cols.shape[0]
-
-    # simple 1D interpolation
-    fn = interp1d(
-        range(n_anchors),
-        anchor_cols.T,
-    )
-    cols = fn(np.linspace(0, n_anchors - 1, n_cols)).T
-
-    # optional visuals
+        # Default colormap if none provided
+        anchor_cols = np.array([
+            [0, 0, 1],   # Blue
+            [0, 1, 1],   # Cyan
+            [0.5, 0.5, 0.5],  # Gray
+            [1, 0, 0],   # Red
+            [1, 1, 0]    # Yellow
+        ])
+    
+    # Create interpolation points along the colormap
+    x = np.linspace(0, 1, len(anchor_cols))
+    x_new = np.linspace(0, 1, n_cols)
+    
+    # Interpolate each RGB channel separately
+    cols = np.zeros((n_cols, 3))
+    for i in range(3):
+        interp_func = interp1d(x, anchor_cols[:, i], kind='linear')
+        cols[:, i] = interp_func(x_new)
+    
+    # Clip values to ensure they're within [0, 1] range
+    cols = np.clip(cols, 0, 1)
+    
     if monitor:
-        reshaped_cols = cols.reshape((n_cols, 1, 3))
-        width = int(n_cols / 2)
-        mapping = np.tile(reshaped_cols, (width, 1))
-        plt.imshow(mapping)
+        # Display the colormap
+        plt.figure(figsize=(8, 2))
+        plt.imshow(cols[np.newaxis, :, :], aspect='auto')
+        plt.axis('off')
+        plt.title('Color Scale Preview')
         plt.show()
-
+    
     return cols
 
 

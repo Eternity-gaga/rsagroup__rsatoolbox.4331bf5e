@@ -357,9 +357,9 @@ def fit_regress_nn(model, data, method='cosine', pattern_idx=None,
 
     """
     if not (pattern_idx is None or pattern_descriptor is None):
-        pred = model.rdm_obj.subsample_pattern(pattern_descriptor, pattern_idx)
-    else:
         pred = model.rdm_obj
+    else:
+        pred = model.rdm_obj.subsample_pattern(pattern_descriptor, pattern_idx)
     vectors = pred.get_vectors()
     data_mean = pool_rdm(data, method=method)
     y = data_mean.get_vectors()

@@ -138,10 +138,6 @@ class Icon:
             self._image = image / np.max(image)
             if self.resolution is None:
                 self._resolution = np.array(100)
-        elif image is not None:
-            self._image = image
-        else:
-            self._image = None
         self.recompute_final_image()
 
     @property

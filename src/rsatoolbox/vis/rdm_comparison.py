@@ -182,25 +182,35 @@ def rdm_comparison_scatterplot(rdms,
 
 
 def _handle_args_highlight_categories(highlight_category_selector,
-                                      highlight_categories,
-                                      reference_rdms
-                                      ) -> Optional[Dict[str, List[int]]]:
-    # Handle category highlighting args
-    _msg_arg_highlight = "Arguments `highlight_selector` and " \
-                         "`highlight_categories` must be compatible."
-    try:
-        if highlight_category_selector is None:
-            assert highlight_categories is None
-            # If we get here we'll never use this value, but we need to satisfy
-            # the static analyser that it's initialised under all code paths..
-            category_idxs = None
-        else:
-            assert highlight_categories is not None
-            category_idxs = category_condition_idxs(reference_rdms,
-                                                    highlight_category_selector)
-            assert all(c in category_idxs.keys() for c in highlight_categories)
-    except AssertionError as exc:
-        raise ValueError(_msg_arg_highlight) from exc
+    highlight_categories, reference_rdms) ->Optional[Dict[str, List[int]]]:
+    """Process arguments for highlighting categories in RDM scatterplot.
+    
+    Args:
+        highlight_category_selector: Either a pattern descriptor string or list
+            of category labels for each condition
+        highlight_categories: List of category labels to highlight
+        reference_rdms: RDMs object used as reference for condition indices
+        
+    Returns:
+        Dictionary mapping category names to lists of condition indices,
+        or None if no highlighting should be done
+    """
+    if highlight_category_selector is None or highlight_categories is None:
+        return None
+        
+    if isinstance(highlight_category_selector, str):
+        # Get condition indices using pattern descriptor
+        category_idxs = category_condition_idxs(
+            reference_rdms, highlight_category_selector)
+    else:
+        # Assume highlight_category_selector is list of category labels
+        category_idxs = {}
+        for category in highlight_categories:
+            category_idxs[category] = [
+                i for i, cat in enumerate(highlight_category_selector)
+                if cat == category
+            ]
+            
     return category_idxs
 
 

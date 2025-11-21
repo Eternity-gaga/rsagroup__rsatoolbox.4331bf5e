@@ -171,11 +171,6 @@ def make_signal(G, n_channel, make_exact=False, chol_channel=None):
     """
     # Generate the true patterns with exactly correct second moment matrix
     n_cond = G.shape[0]
-    if n_cond > n_channel:
-        n_channel_final = n_channel
-        n_channel = n_cond
-    else:
-        n_channel_final = None
     # We use two-step procedure allow for different distributions later on
     true_U = np.random.uniform(0, 1, size=(n_cond, n_channel))
     true_U = ss.norm.ppf(true_U)

@@ -327,16 +327,6 @@ def _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col, highlight_categories,
                              s=full_marker_size * 0.5,
                              cmap=None)
 
-        # Plot within highlighted categories
-        for category_name in within_category_idxs.keys():
-            sub_axis.scatter(x=dissims_within[category_name][0],
-                             y=dissims_within[category_name][1],
-                             color=colors[category_name],
-                             # Slightly smaller still, so the points for all and
-                             # between still show
-                             s=full_marker_size * 0.3,
-                             cmap=None)
-
 
 def _do_show_identity_line(reference_axis, scatter_axes):
     for ax in scatter_axes:

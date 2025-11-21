@@ -133,7 +133,7 @@ def fit_optimize(model, data, method='cosine', pattern_idx=None,
                      sigma_k=sigma_k, ridge_weight=ridge_weight)
     thetas = []
     losses = []
-    for _ in range(2 * model.n_param):
+    for _ in range(3 * model.n_param):
         theta0 = np.random.rand(model.n_param)
         theta = opt.minimize(
             _loss_opt,

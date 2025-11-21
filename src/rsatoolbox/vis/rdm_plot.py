@@ -704,10 +704,7 @@ class MultiRdmPlot:
         if nanmask is None:
             nanmask = np.zeros((rdms.n_cond, rdms.n_cond), dtype=bool)
         elif isinstance(nanmask, str):
-            if nanmask == "diagonal":
-                nanmask = np.eye(rdms.n_cond, dtype=bool)
-            else:
-                raise ValueError("Invalid nanmask value")
+            pass
         return nanmask
 
     @classmethod

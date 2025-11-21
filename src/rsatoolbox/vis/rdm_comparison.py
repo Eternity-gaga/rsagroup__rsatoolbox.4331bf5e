@@ -546,11 +546,6 @@ def _split_dissimilarities_within_between(
 
 
 def _colours_between_categories(highlight_categories, colours):
-
-    # {category1, category2} -> colour
-    between_category_colours: Dict[frozenset, _Colour] = {}
-
-    exhausted_categories = []
     for category_1_name in highlight_categories:
         for category_2_name in highlight_categories:
             if category_1_name == category_2_name:
@@ -563,6 +558,11 @@ def _colours_between_categories(highlight_categories, colours):
                 colours[category_2_name]
             )
         exhausted_categories.append(category_1_name)
+
+    # {category1, category2} -> colour
+    between_category_colours: Dict[frozenset, _Colour] = {}
+
+    exhausted_categories = []
 
     return between_category_colours
 

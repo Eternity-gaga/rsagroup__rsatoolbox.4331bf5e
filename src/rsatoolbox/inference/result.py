@@ -45,16 +45,13 @@ class Result:
             models = [models]
         assert len(models) == evaluations.shape[1], 'evaluations shape does' \
             + 'not match number of models'
-        self.models = models
         self.n_model = len(models)
         self.evaluations = np.array(evaluations)
         self.method = method
         self.cv_method = cv_method
-        self.noise_ceiling = np.array(noise_ceiling)
         self.variances = variances
         self.dof = dof
         self.fitter = fitter
-        self.n_bootstraps = evaluations.shape[0]
         self.n_rdm = n_rdm
         self.n_pattern = n_pattern
         if variances is not None:
@@ -64,8 +61,6 @@ class Result:
                 nc_included = False
             else:
                 nc_included = variances.shape[-1] != len(models)
-            self.model_var, self.diff_var, self.noise_ceil_var = \
-                extract_variances(variances, nc_included, n_rdm, n_pattern)
         else:
             self.model_var = None
             self.diff_var = None

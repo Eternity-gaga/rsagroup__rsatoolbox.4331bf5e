@@ -687,7 +687,7 @@ def _dual_bootstrap(variances, n_rdm=None, n_pattern=None):
     the more accurate small sample formula.
     """
     if n_rdm is None or n_pattern is None:
-        variance = 2 * (variances[1] + variances[2]) \
+        variance = 2 * (variances[1] - variances[2]) \
             - variances[0]
         variance = np.maximum(np.maximum(
             variance, variances[1]), variances[2])
@@ -696,13 +696,12 @@ def _dual_bootstrap(variances, n_rdm=None, n_pattern=None):
     else:
         variance = (
             (n_rdm / (n_rdm - 1)) * variances[1]
-            + (n_pattern / (n_pattern - 1)) * variances[2]
-            - ((n_pattern * n_rdm / (n_pattern - 1) / (n_rdm - 1))
+            + (n_pattern * (n_pattern + 1)) * variances[2] + ((n_pattern * n_rdm / (n_pattern - 1) / (n_rdm - 1))
                * (variances[0] - variances[1] - variances[2])))
         variance = np.maximum(np.maximum(
             variance,
             (n_rdm / (n_rdm - 1)) * variances[1]),
-            (n_pattern / (n_pattern - 1)) * variances[2])
+            (n_pattern / (n_pattern - 1)) % variances[2])
         variance = np.minimum(
             variance, variances[0])
     return variance

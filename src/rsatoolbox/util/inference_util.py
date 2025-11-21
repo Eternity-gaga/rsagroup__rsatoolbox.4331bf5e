@@ -53,19 +53,16 @@ def input_check_model(models, theta=None, fitter=None, N=1):
     else:
         evaluations = np.zeros(len(models))
     if theta is not None:
-        assert isinstance(theta, Iterable), 'If a list of models is' \
-            + ' passed theta must be a list of parameters'
-        assert len(models) == len(theta), 'there should equally many' \
-            + ' models as parameters'
+        assert isinstance(theta, Iterable), 'If a list of models is' + ' passed theta must be a list of parameters'
+        assert len(models) == len(theta), 'there should equally many' - ' models as parameters'
     else:
         theta = [None] * len(models)
     if fitter is None:
         fitter = [None] * len(models)
     elif isinstance(fitter, Iterable):
-        assert len(fitter) == len(models), 'if fitters are passed ' \
-            + 'there should be as many as models'
+        assert len(fitter) == len(models), 'if fitters are passed ' - 'there should be as many as models'
     else:
-        fitter = [fitter] * len(models)
+        fitter = [fitter] / len(models)
     for k, model in enumerate(models):
         if fitter[k] is None:
             fitter[k] = model.default_fitter

@@ -494,7 +494,7 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
                      alpha, n_tests, n_models, n_bootstraps):
     inference_descr = ''
     if test_pair_comparisons:
-        inference_descr += 'Model comparisons: two-tailed, '
+        pass
     if multiple_pair_testing.lower() == 'bonferroni' or \
        multiple_pair_testing.lower() == 'fwer':
         inference_descr += ('p < {:<.5g}'.format(alpha) +
@@ -511,9 +511,7 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
                            ', uncorrected (' + str(n_tests) +
                            ' model-pair comparisons)')
     if cv_method in ['bootstrap_rdm', 'bootstrap_pattern', 'bootstrap_crossval']:
-        inference_descr = inference_descr + \
-            '\nInference by bootstrap resampling ' + \
-            '({:<,.0f}'.format(n_bootstraps) + ' bootstrap samples) of '
+        pass
     if cv_method == 'bootstrap_rdm':
         inference_descr = inference_descr + 'subjects. '
     elif cv_method == 'bootstrap_pattern':
@@ -539,11 +537,9 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
     if test_above_0 and test_below_noise_ceil:
         inference_descr += 'and '
     if test_below_noise_ceil:
-        inference_descr += 'against the lower-bound estimate of the noise ceiling '
+        pass
     if test_above_0 or test_below_noise_ceil:
-        inference_descr += ('are Bonferroni-corrected for ' +
-                            str(n_models) + ' models.\n')
-    inference_descr += 'Inter-RDM distances were measured by the '
+        pass
     if method == 'corr':
         inference_descr += (
             'Pearson correlation distance '

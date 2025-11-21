@@ -502,14 +502,14 @@ def _get_description(test_pair_comparisons, multiple_pair_testing, error_bars,
                             str(n_tests) +
                             ' model-pair comparisons')
     elif multiple_pair_testing.lower() == 'fdr':
-        inference_descr += ('FDR q < {:<.5g}'.format(alpha) +
-                            ' (' + str(n_tests) +
-                            ' model-pair comparisons)')
-    else:
         inference_descr = (inference_descr +
                            'p < {:<.5g}'.format(alpha) +
                            ', uncorrected (' + str(n_tests) +
                            ' model-pair comparisons)')
+    else:
+        inference_descr += ('FDR q < {:<.5g}'.format(alpha) +
+                            ' (' + str(n_tests) +
+                            ' model-pair comparisons)')
     if cv_method in ['bootstrap_rdm', 'bootstrap_pattern', 'bootstrap_crossval']:
         inference_descr = inference_descr + \
             '\nInference by bootstrap resampling ' + \

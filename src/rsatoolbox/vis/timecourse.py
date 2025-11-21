@@ -14,16 +14,11 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
 
-def plot_timecourse(
-        rdms_data: RDMs,
-        descriptor: str,
-        n_t_display:int = 20,
-        fig_width: Optional[int] = None,
-        timecourse_plot_rel_height: Optional[int] = None,
-        time_formatted: Optional[List[str]] = None,
-        colored_conditions: Optional[list] = None,
-        plot_individual_dissimilarities: Optional[bool] = None,
-    ) -> Tuple[Figure, List[Axes]]:
+def plot_timecourse(rdms_data: RDMs, descriptor: str, n_t_display: int=20,
+    fig_width: Optional[int]=None, timecourse_plot_rel_height: Optional[int
+    ]=None, time_formatted: Optional[List[str]]=None, colored_conditions:
+    Optional[list]=None, plot_individual_dissimilarities: Optional[bool]=None
+    ) ->Tuple[Figure, List[Axes]]:
     """ plots the RDM movie for a given descriptor
 
     Args:
@@ -49,95 +44,62 @@ def plot_timecourse(
             - Handle to created figure
             - Subplot axis handles from plt.subplots.
     """
-    # create labels
-    time = rdms_data.rdm_descriptors['time']
-    unique_time = np.unique(time)
-    time_formatted = time_formatted or [f'{np.round(x*1000,2):0.0f} ms' for x in unique_time]
-
-    n_dissimilarity_elements = rdms_data.dissimilarities.shape[1]
-
-    # color mapping from colored conditions
-    plot_individual_dissimilarities, color_index = _map_colors(
-        colored_conditions, plot_individual_dissimilarities, rdms_data)
-
-    colors = plt.get_cmap('turbo')(np.linspace(0, 1, len(color_index)+1))
-
-    # how many rdms to display
-    n_times = len(unique_time)
-    t_display_idx = (np.round(np.linspace(0, n_times-1, min(n_times, n_t_display)))).astype(int)
-    t_display_idx = np.unique(t_display_idx)
-    n_t_display = len(t_display_idx)
-
-    # auto determine relative sizes of axis
-    timecourse_plot_rel_height = timecourse_plot_rel_height or n_t_display // 3
-    base_size = 40 / n_t_display if fig_width is None else fig_width / n_t_display
-
-    # figure layout
-    fig = plt.figure(
-        constrained_layout=True,
-        figsize=(base_size*n_t_display,base_size*timecourse_plot_rel_height)
-    )
-    gs = fig.add_gridspec(timecourse_plot_rel_height+1, n_t_display)
-    tc_ax = fig.add_subplot(gs[:-1,:])
-    rdm_axes = [fig.add_subplot(gs[-1,i]) for i in range(n_t_display)]
-
-    # plot dissimilarity timecourses
-    dissimilarities_mean = np.zeros((rdms_data.dissimilarities.shape[1], len(unique_time)))
-    for i, t in enumerate(unique_time):
-        dissimilarities_mean[:, i] = np.mean(rdms_data.dissimilarities[t == time, :], axis=0)
-
-    def _plot_mean_dissimilarities(labels=False):
-        for i, (pairwise_name, idx) in enumerate(color_index.items()):
-            mn = np.mean(dissimilarities_mean[idx, :],axis=0)
-            n = np.sqrt(dissimilarities_mean.shape[0])
-            # se is over dissimilarities, not over subjects
-            se = np.std(dissimilarities_mean[idx, :],axis=0)/n
-            tc_ax.fill_between(unique_time, mn-se, mn+se, color=colors[i], alpha=.3)
-            label = pairwise_name if labels else None
-            tc_ax.plot(unique_time, mn, color=colors[i], linewidth=2, label=label)
-
-    def _plot_individual_dissimilarities():
-        for i, (_, idx) in enumerate(color_index.items()):
-            a = max(1/255., 1/n_dissimilarity_elements)
-            tc_ax.plot(unique_time, dissimilarities_mean[idx, :].T, color=colors[i], alpha=a)
-
-    if plot_individual_dissimilarities:
-        if colored_conditions is not None:
-            _plot_mean_dissimilarities()
-            yl = tc_ax.get_ylim()
-            _plot_individual_dissimilarities()
-            tc_ax.set_ylim(yl)
+    # Determine time points to display
+    n_time = rdms_data.n_cond
+    if n_time > n_t_display:
+        step = n_time // n_t_display
+        time_indices = np.arange(0, n_time, step)
+    else:
+        time_indices = np.arange(n_time)
+    
+    # Get dissimilarity data for selected time points
+    dissimilarities = rdms_data.dissimilarities[time_indices, :]
+    
+    # Get time labels
+    if time_formatted is None:
+        if 'time' in rdms_data.time_descriptors:
+            time_points = rdms_data.time_descriptors['time'][time_indices]
+            time_formatted = [f'{t:.2f}s' for t in time_points]
         else:
-            _plot_individual_dissimilarities()
-
-    if colored_conditions is not None:
-        _plot_mean_dissimilarities(True)
-
-    yl = tc_ax.get_ylim()
-    for t in unique_time[t_display_idx]:
-        tc_ax.plot([t,t], yl, linestyle=':', color='b', alpha=0.3)
-    tc_ax.set_ylabel(f'Dissimilarity\n({rdms_data.dissimilarity_measure})')
-    tc_ax.set_xticks(unique_time)
-    tc_ax.set_xticklabels([
-        time_formatted[idx]  if idx in t_display_idx else '' for idx in range(len(unique_time))
-    ])
-    dt = np.diff(unique_time[t_display_idx])[0]
-    tc_ax.set_xlim(unique_time[t_display_idx[0]]-dt/2, unique_time[t_display_idx[-1]]+dt/2)
-
-    tc_ax.legend()
-
-    # display (selected) rdms
-    vmax = np.std(rdms_data.dissimilarities) * 2
-    for i, (tidx, a) in enumerate(zip(t_display_idx, rdm_axes)):
-        mean_dissim = np.mean(rdms_data.subset('time', unique_time[tidx]).get_matrices(),axis=0)
-        a.imshow(mean_dissim, vmin=0, vmax=vmax)
-        a.set_title(f'{np.round(unique_time[tidx]*1000,2):0.0f} ms')
-        a.set_yticklabels([])
-        a.set_yticks([])
-        a.set_xticklabels([])
-        a.set_xticks([])
-
-    return fig, [tc_ax] + rdm_axes
+            time_formatted = [str(i) for i in time_indices]
+    
+    # Handle color mapping
+    plot_individual, color_index = _map_colors(
+        colored_conditions, plot_individual_dissimilarities, rdms_data)
+    
+    # Create figure
+    if fig_width is None:
+        fig_width = 10
+    if timecourse_plot_rel_height is None:
+        timecourse_plot_rel_height = 1
+    
+    fig, ax = plt.subplots(figsize=(fig_width, timecourse_plot_rel_height * 2))
+    
+    # Plot data
+    for label, mask in color_index.items():
+        if plot_individual:
+            # Plot individual dissimilarities
+            for i in np.where(mask)[0]:
+                ax.plot(time_formatted, dissimilarities[:, i], 
+                       color='gray' if len(color_index) > 1 else 'black',
+                       alpha=0.3, linewidth=0.5)
+        # Plot mean
+        mean_dissim = np.mean(dissimilarities[:, mask], axis=1)
+        ax.plot(time_formatted, mean_dissim, label=label, linewidth=2)
+    
+    # Format plot
+    ax.set_xlabel('Time')
+    ax.set_ylabel('Dissimilarity')
+    ax.set_title(f'Dissimilarity Time Course - {descriptor}')
+    if len(color_index) > 1:
+        ax.legend()
+    
+    # Rotate x-axis labels if many time points
+    if len(time_formatted) > 10:
+        plt.setp(ax.get_xticklabels(), rotation=45, ha='right')
+    
+    plt.tight_layout()
+    return fig, [ax]
 
 
 def unsquareform(a: NDArray) -> NDArray:

@@ -668,13 +668,6 @@ class MultiRdmPlot:
     def interpret_rdm_arg(self, val: Optional[ArrayOrRdmDescriptor], rdms: RDMs) -> NDArray:
         """Resolve argument that can be an rdm descriptor key/value pair or a utv
         """
-        if val is None:
-            n_pairs = rdms.dissimilarities.shape[1]
-            return np.zeros(n_pairs)
-        if isinstance(val, np.ndarray):
-            return val
-        else:
-            return rdms.subset(*val).dissimilarities[0, :]
 
     @classmethod
     def determine_rows_cols_panels(

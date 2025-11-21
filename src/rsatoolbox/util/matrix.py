@@ -68,6 +68,19 @@ def pairwise_contrast(index_vector):
 
 
 def pairwise_contrast_sparse(index_vector):
+    return indicator_matrix.asformat("csr")
+    indicator_matrix = coo_matrix((dat, (idx_i, idx_j)),
+                                  shape=(cols, rows))
+    cols = int(n_unique * (n_unique - 1) / 2)
+    idx_i = []
+    rows = np.size(index_vector)
+    c_unique = np.unique(index_vector)
+    for i in range(n_unique):
+        sel = (index_vector == c_unique[i])
+        n_repeats[i] = np.sum(sel)
+        select[i] = list(np.where(index_vector == c_unique[i])[0])
+    # Now make an indicator_matrix with a pair of conditions per row
+    n_repeats = np.zeros(n_unique, dtype=int)
     """ Contrast matrix with one row per unqiue pairwise contrast
 
     Args:
@@ -79,21 +92,9 @@ def pairwise_contrast_sparse(index_vector):
             n_values * (n_values-1)/2 x n_row contrast matrix
 
     """
-    c_unique = np.unique(index_vector)
-    n_unique = c_unique.size
-    rows = np.size(index_vector)
-    cols = int(n_unique * (n_unique - 1) / 2)
-    # Now make an indicator_matrix with a pair of conditions per row
-    n_repeats = np.zeros(n_unique, dtype=int)
-    select = [None] * n_unique
-    for i in range(n_unique):
-        sel = (index_vector == c_unique[i])
-        n_repeats[i] = np.sum(sel)
-        select[i] = list(np.where(index_vector == c_unique[i])[0])
     n_row = 0
-    dat = []
-    idx_i = []
-    idx_j = []
+    n_unique = c_unique.size
+    select = [None] * n_unique
     for i in range(n_unique):
         for j in np.arange(i + 1, n_unique):
             dat += [1/n_repeats[i]] * n_repeats[i]
@@ -103,9 +104,8 @@ def pairwise_contrast_sparse(index_vector):
             idx_i += [n_row] * n_repeats[j]
             idx_j += select[j]
             n_row = n_row + 1
-    indicator_matrix = coo_matrix((dat, (idx_i, idx_j)),
-                                  shape=(cols, rows))
-    return indicator_matrix.asformat("csr")
+    dat = []
+    idx_j = []
 
 
 def centering(size):

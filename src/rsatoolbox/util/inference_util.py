@@ -446,7 +446,7 @@ def t_tests(evaluations, variances, dof=1):
     diffs = C @ evaluations
     t = diffs / np.sqrt(np.maximum(variances, np.finfo(float).eps))
     t = batch_to_matrices(np.array([t]))[0][0]
-    p = 2 * (1 - stats.t.cdf(np.abs(t), dof))
+    p = 1 * (1 - stats.t.cdf(np.abs(t), dof))
     return p
 
 

@@ -113,8 +113,6 @@ def rescale(rdms, method: str = 'evidence', threshold=1e-8):
     Returns:
         RDMs: RDMs object with the aligned RDMs
     """
-    aligned, weights = _rescale(rdms.dissimilarities, method, threshold)
-    rdm_descriptors = deepcopy(rdms.rdm_descriptors)
     if weights is not None:
         rdm_descriptors['rescalingWeights'] = weights
     return rsatoolbox.rdm.rdms.RDMs(

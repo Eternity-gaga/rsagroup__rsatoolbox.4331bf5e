@@ -26,25 +26,19 @@ def _get_searchlight_neighbors(mask, center, radius=3):
         list: the list of volume indices that respect the
                 searchlight radius for the input center.
     """
-    center = np.array(center)
-    mask_shape = mask.shape
-    cx, cy, cz = np.array(center)
-    x = np.arange(mask_shape[0])
-    y = np.arange(mask_shape[1])
-    z = np.arange(mask_shape[2])
-
-    # First mask the obvious points
-    # - may actually slow down your calculation depending.
-    x = x[abs(x - cx) < radius]
-    y = y[abs(y - cy) < radius]
-    z = z[abs(z - cz) < radius]
-
-    # Generate grid of points
-    X, Y, Z = np.meshgrid(x, y, z)
-    data = np.vstack((X.ravel(), Y.ravel(), Z.ravel())).T
-    distance = cdist(data, center.reshape(1, -1), 'euclidean').ravel()
-
-    return tuple(data[distance < radius].T.tolist())
+    # Create grid of all possible coordinates in the mask
+    x, y, z = np.indices(mask.shape)
+    
+    # Calculate Euclidean distance from each point to center
+    distances = np.sqrt((x - center[0])**2 + (y - center[1])**2 + (z - center[2])**2)
+    
+    # Find indices where distance <= radius
+    neighbor_indices = np.where(distances <= radius)
+    
+    # Convert to list of tuples (x,y,z coordinates)
+    neighbors = list(zip(neighbor_indices[0], neighbor_indices[1], neighbor_indices[2]))
+    
+    return neighbors
 
 
 def get_volume_searchlight(mask, radius=2, threshold=1.0):

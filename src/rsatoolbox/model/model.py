@@ -153,7 +153,6 @@ class ModelSelect(Model):
     theta should here be an integer index
     """
 
-    # Model Constructor
     def __init__(self, name, rdm):
         Model.__init__(self, name)
         if isinstance(rdm, RDMs):
@@ -167,10 +166,10 @@ class ModelSelect(Model):
                 raise NameError(
                     "RDM vector needs to have size of ncond*(ncond-1)/2")
             self.rdm = rdm
-        else:  # User passed matrixes
+        else:  # User passed matrices
             self.rdm_obj = RDMs(rdm)
             self.rdm, _, self.n_cond = batch_to_vectors(rdm)
-        self.n_param = 1
+        self.n_param = 1  # Only need one parameter (the index)
         self.n_rdm = self.rdm_obj.n_rdm
         self.default_fitter = fit_select
 
@@ -186,6 +185,9 @@ class ModelSelect(Model):
             rdm vector
 
         """
+        theta = int(theta)
+        if theta < 0 or theta >= self.n_rdm:
+            raise ValueError("theta must be a valid index for the RDMs")
         return self.rdm[theta]
 
     def predict_rdm(self, theta=0):
@@ -200,7 +202,14 @@ class ModelSelect(Model):
             rsatoolbox.rdm.RDMs: rdm object
 
         """
-        return self.rdm_obj[theta]
+        theta = int(theta)
+        if theta < 0 or theta >= self.n_rdm:
+            raise ValueError("theta must be a valid index for the RDMs")
+        return RDMs(
+            self.rdm[theta].reshape(1, -1),
+            dissimilarity_measure=self.rdm_obj.dissimilarity_measure,
+            descriptors=self.rdm_obj.descriptors,
+            pattern_descriptors=self.rdm_obj.pattern_descriptors)
 
 
 class ModelWeighted(Model):

@@ -75,7 +75,7 @@ def fit_mock(model, data, method='cosine', pattern_idx=None,
 
 
 def fit_select(model, data, method='cosine', pattern_idx=None,
-               pattern_descriptor=None, sigma_k=None):
+    pattern_descriptor=None, sigma_k=None):
     """ fits selection models by evaluating each rdm and selcting the one
     with best performance. Works only for ModelSelect
 
@@ -93,14 +93,23 @@ def fit_select(model, data, method='cosine', pattern_idx=None,
         theta(int): parameter vector
 
     """
-    evaluations = np.zeros(model.n_rdm)
-    for i_rdm in range(model.n_rdm):
-        pred = model.predict_rdm(i_rdm)
+    # Get all RDMs from the model
+    model_rdms = model.rdm_obj
+    
+    # Calculate similarity scores for each model RDM
+    similarities = []
+    for rdm in model_rdms:
         if not (pattern_idx is None or pattern_descriptor is None):
-            pred = pred.subsample_pattern(pattern_descriptor, pattern_idx)
-        evaluations[i_rdm] = np.mean(
-            compare(pred, data, method=method, sigma_k=sigma_k))
-    theta = np.argmax(evaluations)
+            rdm = rdm.subsample_pattern(pattern_descriptor, pattern_idx)
+        similarities.append(np.mean(compare(rdm, data, method=method, sigma_k=sigma_k)))
+    
+    # Find the index of the best performing RDM
+    best_idx = np.argmax(similarities)
+    
+    # Create one-hot parameter vector
+    theta = np.zeros(model.n_param)
+    theta[best_idx] = 1
+    
     return theta
 
 

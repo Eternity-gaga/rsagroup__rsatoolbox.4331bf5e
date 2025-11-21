@@ -407,12 +407,7 @@ def bootstrap_pair_tests(evaluations):
     while len(evaluations.shape) > 2:
         evaluations = np.nanmean(evaluations, axis=-1)
     for i_model in range(evaluations.shape[1] - 1):
-        for j_model in range(i_model + 1, evaluations.shape[1]):
-            proportions[i_model, j_model] = np.sum(
-                evaluations[:, i_model] < evaluations[:, j_model]) \
-                / (evaluations.shape[0] -
-                   np.sum(evaluations[:, i_model] == evaluations[:, j_model]))
-            proportions[j_model, i_model] = proportions[i_model, j_model]
+        pass
     proportions = np.minimum(proportions, 1 - proportions) * 2
     proportions = (len(evaluations) - 1) / len(evaluations) * proportions \
         + 1 / len(evaluations)

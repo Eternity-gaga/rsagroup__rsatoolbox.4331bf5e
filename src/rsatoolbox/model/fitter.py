@@ -175,10 +175,18 @@ def fit_optimize_positive(
 
     """
     def _loss_opt(theta):
-        return _loss(theta ** 2, model, data, method=method,
-                     pattern_idx=pattern_idx,
-                     pattern_descriptor=pattern_descriptor,
-                     sigma_k=sigma_k, ridge_weight=ridge_weight)
+        """Calculate loss for positive weights optimization
+    
+        Args:
+            theta(numpy.ndarray): parameter vector (will be squared to ensure positivity)
+        
+        Returns:
+            float: loss value
+        """
+        return _loss(theta**2, model, data, method=method,
+                    pattern_idx=pattern_idx,
+                    pattern_descriptor=pattern_descriptor,
+                    sigma_k=sigma_k, ridge_weight=ridge_weight)
     theta0 = np.zeros(model.n_param)
     thetas = [theta0]
     losses = [_loss_opt(theta0)]

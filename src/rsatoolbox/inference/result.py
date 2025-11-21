@@ -74,10 +74,14 @@ class Result:
     def __repr__(self):
         """ defines string which is printed for the object
         """
-        return (f'rsatoolbox.inference.Result\n'
-                f'containing evaluations for {self.n_model} models\n'
-                f'evaluated using {self.cv_method} of {self.method}'
-                )
+        repr_str = f'Result({self.n_model} models, '
+        repr_str += f'method={self.method}, '
+        repr_str += f'cv_method={self.cv_method}, '
+        repr_str += f'n_bootstraps={self.n_bootstraps}, '
+        repr_str += 'noise_ceiling='
+        repr_str += 'available' if self.noise_ceiling is not None else 'None'
+        repr_str += ')'
+        return repr_str
 
     def __str__(self):
         """ defines the output of print

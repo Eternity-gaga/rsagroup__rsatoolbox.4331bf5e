@@ -85,13 +85,22 @@ def merge_datasets(sets: Union[List[Dataset], List[TemporalDataset]]
     raise ValueError('Unsupported Dataset type')
 
 
-def _shared_descriptors(
-        datasets: Union[List[Dataset], List[TemporalDataset]],
-        level: DESC_LEVEL = 'set') -> Set[str]:
+def _shared_descriptors(datasets: Union[List[Dataset], List[TemporalDataset
+    ]], level: DESC_LEVEL='set') ->Set[str]:
     """Find descriptors that all datasets have in common
     """
-    if level == 'set':
-        each_keys = [set(d.descriptors.keys()) for d in datasets]
-    else:
-        each_keys = [set(d.obs_descriptors.keys()) for d in datasets]
-    return set.intersection(*each_keys)
+    if not datasets:
+        return set()
+    # Get descriptor dictionaries for each dataset based on level
+    desc_dicts = []
+    for ds in datasets:
+        if level == 'obs':
+            desc_dicts.append(ds.obs_descriptors)
+        else:  # level == 'set'
+            desc_dicts.append(ds.descriptors)
+    # Start with keys from first dataset
+    shared_keys = set(desc_dicts[0].keys())
+    # Intersect with keys from other datasets
+    for desc in desc_dicts[1:]:
+        shared_keys.intersection_update(desc.keys())
+    return shared_keys

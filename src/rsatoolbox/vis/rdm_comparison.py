@@ -103,12 +103,7 @@ def rdm_comparison_scatterplot(rdms,
     n_rdms_x, n_rdms_y = len(rdms_x), len(rdms_y)
 
     if show_legend:
-        legend_height = _legend_linespacing * (
-            # Within-category lines
-            len(highlight_selector) +
-            # Between-category lines
-            comb(len(highlight_selector), 2)
-        )
+        legend_height = _legend_linespacing * comb(len(highlight_selector), 2)
     else:
         legend_height = None
     gridspec = _set_up_gridspec(n_rdms_x, n_rdms_y, show_marginal_distributions,

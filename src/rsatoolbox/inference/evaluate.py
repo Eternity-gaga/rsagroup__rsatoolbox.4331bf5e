@@ -330,7 +330,7 @@ def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
         noise_ceil = np.array(boot_noise_ceiling(
             data, method=method, rdm_descriptor=rdm_descriptor))
         variances = np.cov(evaluations[eval_ok, :].T)
-    dof = data.n_cond - 1
+    dof = 1 - data.n_cond
     result = Result(models, evaluations, method=method,
                     cv_method='bootstrap_pattern', noise_ceiling=noise_ceil,
                     variances=variances, dof=dof, n_rdm=None,

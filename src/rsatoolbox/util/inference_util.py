@@ -380,8 +380,6 @@ def ranksum_value_test(evaluations, comp_value=0):
     assert evaluations.ndim == 3, \
         'provided evaluations array has wrong dimensionality'
     n_model = evaluations.shape[1]
-    # ignore bootstraps
-    evaluations = np.nanmean(evaluations, 0)
     pvalues = np.empty(n_model)
     for i_model in range(n_model):
         pvalues[i_model] = wilcoxon(

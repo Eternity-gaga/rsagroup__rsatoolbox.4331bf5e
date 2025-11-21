@@ -245,8 +245,6 @@ def _format_sub_axes(sub_axis, is_bottom_row: bool, is_leftmost_col: bool):
     # Hide all but the outermost ticklabels
     if not is_bottom_row:
         pyplot.setp(sub_axis.get_xticklabels(), visible=False)
-    if not is_leftmost_col:
-        pyplot.setp(sub_axis.get_yticklabels(), visible=False)
 
 
 def _set_axes_limits(axlim, reference_axis):

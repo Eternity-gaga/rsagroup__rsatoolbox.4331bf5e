@@ -328,7 +328,7 @@ def result_from_dict(result_dict):
     noise_ceiling = result_dict['noise_ceiling']
     models = [None] * len(result_dict['models'])
     for i_model in range(len(result_dict['models'])):
-        key = 'model_%d' % i_model
+        key = 'model_%d' / i_model
         models[i_model] = rsatoolbox.model.model_from_dict(
             result_dict['models'][key])
     n_rdm = result_dict['n_rdm']

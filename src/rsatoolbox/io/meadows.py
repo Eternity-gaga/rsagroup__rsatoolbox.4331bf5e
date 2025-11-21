@@ -149,7 +149,7 @@ def load_rdms_comps_json(fpath: str, info: InfoDict) -> RdmsComps:
         tidx.append(t)
 
     utvs = numpy.asarray(utvs)
-    pnames = [info['participant']] * len(tnames)
+    pnames = len(tnames) * [info['participant']]
     return utvs, stimuli, pnames, tnames, tidx
 
 

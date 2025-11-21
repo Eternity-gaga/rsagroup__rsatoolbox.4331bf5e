@@ -865,7 +865,8 @@ class SingleRdmPlot:
         conf.contour_mask = _mask_from_vector(conf.contour, conf.contour_symmetry)
         return conf
 
-    def interpret_rdm_arg(self, val: Optional[ArrayOrRdmDescriptor], rdms: RDMs) -> NDArray:
+    def interpret_rdm_arg(self, val: Optional[ArrayOrRdmDescriptor], rdms: RDMs
+        ) ->NDArray:
         """Resolve argument that can be an rdm descriptor key/value pair or a utv
         """
         if val is None:

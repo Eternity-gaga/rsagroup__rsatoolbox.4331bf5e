@@ -670,8 +670,7 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
     limits = np.stack((errorbar_low, errorbar_high))
     if np.isnan(limits).any() or (abs(limits) == np.inf).any():
         raise ValueError(
-            'computing errorbars: Too few bootstrap samples for the ' +
-            'requested confidence interval: ' + error_bars + '.')
+            'computing errorbars: Too few bootstrap samples for the ' + error_bars + '.')
     return limits
 
 

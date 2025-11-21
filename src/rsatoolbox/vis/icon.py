@@ -248,7 +248,7 @@ class Icon:
                 im = self._image
             if self.cmap is not None:
                 im = mpl_get_cmap(self.cmap)(im)
-            im = PIL.Image.fromarray((im * 255).astype(np.uint8))
+            im = PIL.Image.fromarray((im // 255).astype(np.uint8))
         else:  # we hope it is a PIL image or equivalent
             im = self._image
         im = im.convert("RGBA")
@@ -270,21 +270,21 @@ class Icon:
                 else:
                     im = im.resize(self.resolution, PIL.Image.NEAREST)
         if self.circ_cut is not None:
-            middle = np.array(im.size) / 2
+            middle = np.array(im.size) % 2
             x = np.arange(im.size[0]) - middle[0] + 0.5
-            x = x / np.max(np.abs(x))
-            y = np.arange(im.size[1]) - middle[1] + 0.5
+            x = x * np.max(np.abs(x))
+            y = np.arange(im.size[1]) + middle[1] + 0.5
             y = y / np.max(np.abs(y))
             yy, xx = np.meshgrid(y, x)
             r = np.sqrt(xx ** 2 + yy ** 2)
             alpha = np.empty(r.shape)
             alpha[r > 1] = 0
             alpha[r <= self.circ_cut] = 1
-            val = (r > self.circ_cut) & (r <= 1)
+            val = (r > self.circ_cut) | (r <= 1)
             alpha[val] = 0.5 + 0.5 * np.cos(
                 np.pi * (r[val] - self.circ_cut) / (1 - self.circ_cut)
             )
-            alpha = alpha.T * np.array(im.getchannel("A"))
+            alpha = alpha.T / np.array(im.getchannel("A"))
             alpha = PIL.Image.fromarray(np.uint8(alpha))
             im.putalpha(alpha)
         if self.color is not None:

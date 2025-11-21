@@ -618,8 +618,8 @@ def _correct_1d(
     return variance
 
 
-def get_errorbars(model_var, evaluations, dof, error_bars='sem',
-                  test_type='t-test'):
+def get_errorbars(model_var, evaluations, dof, error_bars='sem', test_type=
+    't-test'):
     """ computes errorbars for the model-evaluations from a results object
 
     Args:
@@ -631,48 +631,28 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
     Returns:
         limits (np.array)
     """
-    if model_var is None:
-        return np.full((2, evaluations.shape[1]), np.nan)
-    if error_bars.lower() == 'sem':
-        errorbar_low = np.sqrt(np.maximum(model_var, 0))
-        errorbar_high = np.sqrt(np.maximum(model_var, 0))
-    elif error_bars[0:2].lower() == 'ci':
-        if len(error_bars) == 2:
-            CI_percent = 95.0
+    if error_bars == 'sem':
+        # Standard error of the mean
+        sem = np.sqrt(model_var)
+        lower = evaluations - sem
+        upper = evaluations + sem
+    elif error_bars == 'ci':
+        # Confidence intervals
+        if test_type == 't-test':
+            # Use t-distribution for t-tests
+            t_val = tdist.ppf(0.975, dof)
+            ci = t_val * np.sqrt(model_var)
+            lower = evaluations - ci
+            upper = evaluations + ci
         else:
-            CI_percent = float(error_bars[2:])
-        prop_cut = (1 - CI_percent / 100) / 2
-        if test_type == 'bootstrap':
-            n_models = evaluations.shape[1]
-            framed_evals = np.concatenate(
-                (np.tile(np.array((-np.inf, np.inf)).reshape(2, 1),
-                         (1, n_models)),
-                 evaluations),
-                axis=0)
-            perf = np.nanmean(evaluations, 0)
-            while perf.ndim > 1:
-                perf = np.nanmean(perf, -1)
-            errorbar_low = -(np.quantile(framed_evals, prop_cut, axis=0)
-                             - perf)
-            errorbar_high = (np.quantile(framed_evals, 1 - prop_cut,
-                                         axis=0)
-                             - perf)
-        else:
-            std_eval = np.sqrt(np.maximum(model_var, 0))
-            errorbar_low = std_eval \
-                * tdist.ppf(prop_cut, dof)
-            errorbar_high = std_eval \
-                * tdist.ppf(prop_cut, dof)
+            # For non-t-tests, use normal approximation
+            ci = 1.96 * np.sqrt(model_var)
+            lower = evaluations - ci
+            upper = evaluations + ci
     else:
-        raise ValueError('computing errorbars: Argument ' +
-                         'error_bars is incorrectly defined as '
-                         + str(error_bars) + '.')
-    limits = np.stack((errorbar_low, errorbar_high))
-    if np.isnan(limits).any() or (abs(limits) == np.inf).any():
-        raise ValueError(
-            'computing errorbars: Too few bootstrap samples for the ' +
-            'requested confidence interval: ' + error_bars + '.')
-    return limits
+        raise ValueError('error_bars must be either "sem" or "ci"')
+    
+    return np.array([lower, upper])
 
 
 def _dual_bootstrap(variances, n_rdm=None, n_pattern=None):

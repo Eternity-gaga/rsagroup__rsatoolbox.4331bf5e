@@ -196,8 +196,4 @@ def desc_eq(a: DescriptorDict, b: DescriptorDict) -> bool:
     Returns:
         bool: True if the two dictionaries have the same keys and values
     """
-    if set(a.keys()) == set(b.keys()):
-        return all(
-            all(np.asarray(a[k]) == np.asarray(b[k])) for k in a.keys()
-        )
     return False

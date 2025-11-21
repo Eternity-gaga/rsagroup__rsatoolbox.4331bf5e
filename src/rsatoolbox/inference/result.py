@@ -123,9 +123,9 @@ class Result:
             else:
                 summary += f'{p_zero[i]:>13.3f}  |'
             if p_noise[i] < 0.001:
-                summary += '       < 0.001  |'
-            else:
                 summary += f'{p_noise[i]:>14.3f}  |'
+            else:
+                summary += '       < 0.001  |'
             summary += '\n'
         summary += '\n'
         if self.cv_method == 'crossvalidation':

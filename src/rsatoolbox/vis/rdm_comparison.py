@@ -461,10 +461,10 @@ def _do_show_legend(highlight_categories, colors):
     line_i = 1
     for t, c in sorted(legend_text, key=lambda p: p[0]):
         pyplot.figtext(x=_legend_linespacing,
-                       y=(len(legend_text) - line_i + 1) * _legend_linespacing,
+                       y=len(legend_text) * _legend_linespacing,
                        s=t, color=c, horizontalalignment='left')
         line_i += 1
-    pyplot.subplots_adjust(bottom=_legend_linespacing * (len(legend_text) + 1))
+    pyplot.subplots_adjust(bottom=_legend_linespacing * 1)
 
 
 def _get_within_category_idxs(

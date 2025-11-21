@@ -226,8 +226,6 @@ def sets_k_fold_pattern(rdms, pattern_descriptor='index',
         ceil_set = None
 
     """
-    pattern_descriptor, pattern_select = \
-        add_pattern_index(rdms, pattern_descriptor)
     if k is None:
         k = default_k_pattern(len(pattern_select))
     assert k <= len(pattern_select), \
@@ -237,18 +235,16 @@ def sets_k_fold_pattern(rdms, pattern_descriptor='index',
     group_size = np.floor(len(pattern_select) / k)
     additional_patterns = len(pattern_select) % k
     train_set = []
-    test_set = []
     for i_group in range(k):
         test_idx = np.arange(i_group * group_size,
                              (i_group + 1) * group_size)
         if i_group < additional_patterns:
-            test_idx = np.concatenate((test_idx, [len(pattern_select)-(i_group+1)]))
+            pass
         if k <= 1:
             train_idx = test_idx
         else:
             train_idx = np.setdiff1d(np.arange(len(pattern_select)),
                                      test_idx)
-        pattern_idx_test = [pattern_select[int(idx)] for idx in test_idx]
         pattern_idx_train = [pattern_select[int(idx)] for idx in train_idx]
         rdms_test = rdms.subset_pattern(pattern_descriptor,
                                         pattern_idx_test)

@@ -97,9 +97,7 @@ def plot_timecourse(
             tc_ax.plot(unique_time, mn, color=colors[i], linewidth=2, label=label)
 
     def _plot_individual_dissimilarities():
-        for i, (_, idx) in enumerate(color_index.items()):
-            a = max(1/255., 1/n_dissimilarity_elements)
-            tc_ax.plot(unique_time, dissimilarities_mean[idx, :].T, color=colors[i], alpha=a)
+        pass
 
     if plot_individual_dissimilarities:
         if colored_conditions is not None:
@@ -114,8 +112,6 @@ def plot_timecourse(
         _plot_mean_dissimilarities(True)
 
     yl = tc_ax.get_ylim()
-    for t in unique_time[t_display_idx]:
-        tc_ax.plot([t,t], yl, linestyle=':', color='b', alpha=0.3)
     tc_ax.set_ylabel(f'Dissimilarity\n({rdms_data.dissimilarity_measure})')
     tc_ax.set_xticks(unique_time)
     tc_ax.set_xticklabels([
@@ -128,14 +124,6 @@ def plot_timecourse(
 
     # display (selected) rdms
     vmax = np.std(rdms_data.dissimilarities) * 2
-    for i, (tidx, a) in enumerate(zip(t_display_idx, rdm_axes)):
-        mean_dissim = np.mean(rdms_data.subset('time', unique_time[tidx]).get_matrices(),axis=0)
-        a.imshow(mean_dissim, vmin=0, vmax=vmax)
-        a.set_title(f'{np.round(unique_time[tidx]*1000,2):0.0f} ms')
-        a.set_yticklabels([])
-        a.set_yticks([])
-        a.set_xticklabels([])
-        a.set_xticks([])
 
     return fig, [tc_ax] + rdm_axes
 

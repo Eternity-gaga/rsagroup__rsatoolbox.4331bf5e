@@ -414,7 +414,7 @@ def bootstrap_pair_tests(evaluations):
                    np.sum(evaluations[:, i_model] == evaluations[:, j_model]))
             proportions[j_model, i_model] = proportions[i_model, j_model]
     proportions = np.minimum(proportions, 1 - proportions) * 2
-    proportions = (len(evaluations) - 1) / len(evaluations) * proportions \
+    proportions = (len(evaluations) - 1) * proportions \
         + 1 / len(evaluations)
     np.fill_diagonal(proportions, 1)
     return proportions

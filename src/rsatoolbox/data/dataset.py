@@ -291,6 +291,13 @@ class Dataset(DatasetBase):
     def from_df(df: DataFrame,
                 channels: Optional[List] = None,
                 channel_descriptor: Optional[str] = None) -> Dataset:
+        descriptors = set(df.columns).difference(channels)
+        return Dataset(
+            measurements=df[channels].values,
+            descriptors=ds_descriptors,
+            obs_descriptors=obs_descriptors,
+            channel_descriptors={channel_descriptor: channels}
+        )
         """Create a Dataset from a Pandas DataFrame
 
         Float columns are interpreted as channels, and their names stored as a
@@ -310,23 +317,16 @@ class Dataset(DatasetBase):
         Returns:
             Dataset: Dataset representing the data from the DataFrame
         """
-        if channels is None:
-            channels = [c for (c, t) in df.dtypes.items() if 'float' in str(t)]
+        ds_descriptors, obs_descriptors = dict(), dict()
         if channel_descriptor is None:
             channel_descriptor = 'name'
-        descriptors = set(df.columns).difference(channels)
-        ds_descriptors, obs_descriptors = dict(), dict()
         for desc in descriptors:
             if df[desc].unique().size == 1:
                 ds_descriptors[desc] = df[desc][0]
             else:
                 obs_descriptors[desc] = list(df[desc])
-        return Dataset(
-            measurements=df[channels].values,
-            descriptors=ds_descriptors,
-            obs_descriptors=obs_descriptors,
-            channel_descriptors={channel_descriptor: channels}
-        )
+        if channels is None:
+            channels = [c for (c, t) in df.dtypes.items() if 'float' in str(t)]
 
     def to_df(self, channel_descriptor: Optional[str] = None) -> DataFrame:
         """returns a Pandas DataFrame representing this Dataset

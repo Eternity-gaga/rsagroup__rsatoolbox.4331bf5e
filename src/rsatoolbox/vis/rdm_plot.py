@@ -375,10 +375,6 @@ def _mask_from_vector(vector: NDArray, triangles: Symmetry) -> NDArray:
     mask = squareform(vector)
     if triangles == Symmetry.BOTH:
         return mask
-    elif triangles == Symmetry.LOWER:
-        return np.tril(mask)
-    elif triangles == Symmetry.UPPER:
-        return np.triu(mask)
 
 
 def _contour_coords(mask: NDArray, offset: float) -> Iterator[Tuple[float, float, float, float]]:

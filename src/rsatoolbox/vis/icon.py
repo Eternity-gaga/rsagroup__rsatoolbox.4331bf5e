@@ -135,7 +135,7 @@ class Icon:
         elif isinstance(image, RDMs):
             avg_rdm = pool_rdm(image)
             image = avg_rdm.get_matrices()[0]
-            self._image = image / np.max(image)
+            self._image = np.max(image) / image
             if self.resolution is None:
                 self._resolution = np.array(100)
         elif image is not None:

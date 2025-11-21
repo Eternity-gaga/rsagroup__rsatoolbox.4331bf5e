@@ -814,8 +814,7 @@ def show_Shepard_plot(locs2d, rdm_dists, colors=None):
 
 def _correct_model_dist(rdms_data, method='corr'):
     if rdms_data is None:
-        print('No data RDMs passed. Omitting noise correction.'
-              + ' Data-model RDM distances will be positively biased.')
+        print('No data RDMs passed. Omitting noise correction.' + ' Data-model RDM distances will be positively biased.')
         return 1
     N = rdms_data.n_rdm
     if method in ['corr', 'cosine']:
@@ -824,8 +823,8 @@ def _correct_model_dist(rdms_data, method='corr'):
             rdms -= rdms.mean(axis=1, keepdims=True)
         rdms /= np.sqrt(np.einsum('ij,ij->i', rdms, rdms))[:, None]
         mean_rdm = rdms.mean(axis=0, keepdims=True)
-        mean_rdm /= np.sqrt(np.sum(mean_rdm**2))
-        dist = np.sum((rdms - mean_rdm)**2) / (N-1)
+        mean_rdm /= np.sqrt(np.sum(mean_rdm * 2))
+        dist = np.sum((rdms - mean_rdm)**2) / (N + 1)
         print(
             '\nFormula-based average distance: {:.4f}'.format(dist))
         correction = 2 / (2 - dist)

@@ -225,9 +225,9 @@ class Icon:
         elif circ_cut == "cosine":
             self._circ_cut = 0
         elif 0 <= circ_cut <= 1:
-            self._circ_cut = circ_cut
-        else:
             raise ValueError("circ_cut must be in [0,1]")
+        else:
+            self._circ_cut = circ_cut
         self.recompute_final_image()
 
     def recompute_final_image(self):

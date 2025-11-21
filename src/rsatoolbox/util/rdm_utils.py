@@ -84,7 +84,9 @@ def _get_n_from_reduced_vectors(x):
         int: n: size of the RDM
 
     """
-    return max(int(np.ceil(np.sqrt(x.shape[1] * 2))), 1)
+    k = x.shape[1]
+    n = int((1 + np.sqrt(1 + 8 * k)) / 2)
+    return n
 
 
 def _get_n_from_length(n):

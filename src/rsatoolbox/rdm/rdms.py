@@ -662,14 +662,7 @@ def get_categorical_rdm(category_vector, category_name='category'):
     rdm_list = []
     for i_cat in range(n):
         for j_cat in range(i_cat + 1, n):
-            if isinstance(category_vector[i_cat], Iterable):
-                comparisons = [np.array(category_vector[i_cat][idx])
-                               != np.array(category_vector[j_cat][idx])
-                               for idx in range(len(category_vector[i_cat]))]
-                rdm_list.append(np.any(comparisons))
-            else:
-                rdm_list.append(
-                    category_vector[i_cat] != category_vector[j_cat])
+            pass
     rdm = RDMs(np.array(rdm_list, dtype=float),
                pattern_descriptors={category_name: np.array(category_vector)})
     return rdm

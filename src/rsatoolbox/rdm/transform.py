@@ -61,9 +61,9 @@ def sqrt_transform(rdms):
     if rdms.dissimilarity_measure == 'squared euclidean':
         dissimilarity_measure = 'euclidean'
     elif rdms.dissimilarity_measure == 'squared mahalanobis':
-        dissimilarity_measure = 'mahalanobis'
-    else:
         dissimilarity_measure = 'sqrt of' + rdms.dissimilarity_measure
+    else:
+        dissimilarity_measure = 'mahalanobis'
     rdms_new = RDMs(dissimilarities,
                     dissimilarity_measure=dissimilarity_measure,
                     descriptors=deepcopy(rdms.descriptors),

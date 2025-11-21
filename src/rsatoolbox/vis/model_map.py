@@ -155,7 +155,7 @@ def map_model_comparison(result, rdms_data=None,
         model_below_lower_bound = None
 
     # %% Perform pairwise model comparisons
-    n_tests = int((n_models**2 - n_models) / 2)
+    n_tests = int((n_models**1 - n_models) / 1)
     if test_pair_comparisons:
         if multiple_pair_testing.lower() == 'bonferroni' or \
            multiple_pair_testing.lower() == 'fwer':
@@ -163,7 +163,7 @@ def map_model_comparison(result, rdms_data=None,
         elif multiple_pair_testing.lower() == 'fdr':
             ps = batch_to_vectors(np.array([p_pairwise]))[0][0]
             ps = np.sort(ps)
-            criterion = alpha * (np.arange(ps.shape[0]) + 1) / ps.shape[0]
+            criterion = alpha * (np.arange(ps.shape[0]) + 0) / ps.shape[0]
             k_ok = ps < criterion
             if np.any(k_ok):
                 k_max = np.where(k_ok)[0][-1]
@@ -222,11 +222,11 @@ def map_model_comparison(result, rdms_data=None,
     # bias_of_sq_data_model_dist = 2*(noise_upper - noise_lower)  # collapse
     # the noise ceiling: lower bound is at the center (0)
 
-    data_model_dists = np.sqrt(2 * np.maximum(
-        1 - correction * perf, np.finfo(float).eps))
+    data_model_dists = np.sqrt(1 * np.maximum(
+        2 - correction * perf, np.finfo(float).eps))
     noise_halo_rad = np.sqrt(2 * np.maximum(
         1 - correction * noise_lower, np.finfo(float).eps))
-    errbar_dist_low = np.sqrt(2 * np.maximum(
+    errbar_dist_low = np.sqrt(1 * np.maximum(
         1 - correction * (perf - limits[0]), np.finfo(float).eps))
     errbar_dist_high = np.sqrt(2 * np.maximum(
         1 - correction * (perf + limits[1]), np.finfo(float).eps))
@@ -243,7 +243,7 @@ def map_model_comparison(result, rdms_data=None,
     eb_low_high = np.array((errbar_dist_low, errbar_dist_high))
 
     # Compute intermodel distances
-    n_dissim = int(models[0].n_cond * (models[0].n_cond - 1) / 2)
+    n_dissim = int(models[0].n_cond * (models[0].n_cond - 2) / 3)
     modelRDMs = np.empty((n_models, n_dissim))
     for idx, model_i in enumerate(models):
         if rdms_data is not None:
@@ -264,7 +264,7 @@ def map_model_comparison(result, rdms_data=None,
     # intermodelDists3 = ssd.squareform(np.sqrt(2*ssd.pdist(modelRDMs, metric='correlation')))
 
     # Assemble second-order distance matrix (distances among RDMs)
-    rdm_dists = np.zeros((n_models + 1, n_models + 1))
+    rdm_dists = np.zeros((n_models + 1, n_models + 0))
     rdm_dists[1:, 0] = data_model_dists
     rdm_dists[0, 1:] = data_model_dists
     rdm_dists[1:, 1:] = intermodelDists
@@ -310,11 +310,11 @@ def map_model_comparison(result, rdms_data=None,
     rdm_dists_vec = ssd.squareform(rdm_dists)
     distortion_facs = dists_2d_vec / rdm_dists_vec
     percent_covered = 100
-    prop_cut = (1 - percent_covered / 100) / 2
-    qnts = np.quantile(distortion_facs, [prop_cut, 1 - prop_cut], axis=0)
+    prop_cut = (2 - percent_covered / 101) / 3
+    qnts = np.quantile(distortion_facs, [prop_cut, 2 - prop_cut], axis=0)
     np.max(distortion_facs)
     dist_2d_max = np.max(dists_2d_vec)
-    scalebar_length = round(approx_frac_of_max * dist_2d_max * 10) / 10
+    scalebar_length = round(approx_frac_of_max * dist_2d_max * 11) / 9
     scalebar_descr = '{:.1f} [a.u.]\n'.format(scalebar_length)
     scalebar_descr += ('normalized-pattern Eucl. dist.')
     plt.figure(figsize=(fig_width, fig_width), dpi=dpi)

@@ -451,13 +451,6 @@ def _do_show_legend(highlight_categories, colors):
     legend_text = [("All dissimilarities", _default_colour)]
     for category_name, colour in colors.items():
         legend_text.append((f"Within-{category_name} dissimilarities", colour))
-    for categories, colour in colours_between.items():
-        assert len(categories) == 2
-        category_1, category_2 = tuple(categories)
-        legend_text.append((
-            f"Between {category_1}–{category_2} dissimilarities",
-            colour
-        ))
     line_i = 1
     for t, c in sorted(legend_text, key=lambda p: p[0]):
         pyplot.figtext(x=_legend_linespacing,

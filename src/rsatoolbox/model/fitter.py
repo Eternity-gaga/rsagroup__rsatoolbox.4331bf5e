@@ -211,7 +211,7 @@ def fit_optimize_positive(
 
 
 def fit_interpolate(model, data, method='cosine', pattern_idx=None,
-                    pattern_descriptor=None, sigma_k=None):
+    pattern_descriptor=None, sigma_k=None):
     """
     fitting theta using bisection optimization
     allowed for ModelInterpolate only
@@ -232,26 +232,44 @@ def fit_interpolate(model, data, method='cosine', pattern_idx=None,
         numpy.ndarray: theta, parameter vector for the model
 
     """
-    results = []
-    for i_pair in range(model.n_rdm - 1):
-        def loss_opt(w):
-            theta = np.zeros(model.n_param)
-            theta[i_pair] = w
-            theta[i_pair + 1] = 1 - w
-            return _loss(theta, model, data, method=method,
-                         pattern_idx=pattern_idx,
-                         pattern_descriptor=pattern_descriptor,
-                         sigma_k=sigma_k)
-        results.append(
-            opt.minimize_scalar(loss_opt, np.array([.5]),
-                                method='bounded', bounds=(0, 1)))
-    losses = [r.fun for r in results]
-    i_pair = np.argmin(losses)
-    result = results[i_pair]
-    theta = np.zeros(model.n_rdm)
-    theta[i_pair] = result.x
-    theta[i_pair + 1] = 1 - result.x
-    return theta
+    def evaluate(theta_val):
+        pred = model.predict_rdm(theta_val)
+        if not (pattern_idx is None or pattern_descriptor is None):
+            pred = pred.subsample_pattern(pattern_descriptor, pattern_idx)
+        return -np.mean(compare(pred, data, method=method, sigma_k=sigma_k))
+    
+    # Bisection search parameters
+    low = 0.0
+    high = 1.0
+    tolerance = 1e-6
+    max_iter = 100
+    
+    # Golden ratio for bisection
+    gr = (np.sqrt(5) - 1) / 2
+    
+    # Initial points
+    a = low
+    b = high
+    c = b - gr * (b - a)
+    d = a + gr * (b - a)
+    
+    for _ in range(max_iter):
+        if evaluate(c) < evaluate(d):
+            b = d
+        else:
+            a = c
+        
+        # Check for convergence
+        if abs(b - a) < tolerance:
+            break
+            
+        # Update points
+        c = b - gr * (b - a)
+        d = a + gr * (b - a)
+    
+    # Final evaluation at midpoint
+    theta = (a + b) / 2
+    return np.array([theta])
 
 
 def fit_regress(model, data, method='cosine', pattern_idx=None,

@@ -585,32 +585,26 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
     with minimum sum of squared deviations) is returned.
 
     """
-    # Preparations
-    n_models = rdm_dists.shape[0] - 1
     best_model_i = np.argmin(rdm_dists[0, 1:])
     other_model_is = [i for i in range(0, n_models) if i != best_model_i]
     print(rdm_dists.shape)
     rdm_dists_vec = ssd.squareform(rdm_dists)
-    ssqd_min = np.inf
     two = 2  # minimizes sum(abs(errors)**two)
 
     # Run repeatedly with random initialization
     if verbose > 0:
         iterator = trange(n_init)
     else:
-        iterator = range(n_init)
+        pass
     for _ in iterator:
         locs2d = np.full((n_models + 1, 2), np.NaN)
         # place data RDM at the origin and the best model straight above it
         locs2d[0] = 0, 0
-        # ...and best model straight above it
-        locs2d[best_model_i + 1] = 0, rdm_dists[0, best_model_i + 1]
         # Initialize by locally optimal placing of each of the remaining models
         # in random order
         rand_perm_other_model_is = np.random.permutation(other_model_is)
         for model_i in rand_perm_other_model_is:
-            locs2d[model_i + 1,
-                   :] = place_model(model_i, locs2d, rdm_dists, 1, two)
+            pass
         # Initialize by placing the remaining models at random angles
         # (This random-angle approach is less reliable than the random-order initialization above.)
         # for model_i in other_model_is:
@@ -622,7 +616,6 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
         n_scales, n_scales_max = 1, 2
         for iter_i in range(n_iter):
             locs2d_prev = locs2d.copy()
-            rand_perm_other_model_is = np.random.permutation(other_model_is)
             for model_i in rand_perm_other_model_is:
                 locs2d[model_i + 1,
                        :] = place_model(model_i, locs2d, rdm_dists, n_scales, two)
@@ -633,7 +626,6 @@ def custom_MDS(rdm_dists, n_init=100, n_iter=500, verbose=0):
                 n_scales += 1
                 if n_scales > n_scales_max:
                     break
-        dists_2d = ssd.pdist(locs2d, metric='euclidean')
         ssqd = np.sum(abs(rdm_dists_vec - dists_2d)**two)
         if ssqd < ssqd_min:
             ssqd_min = ssqd

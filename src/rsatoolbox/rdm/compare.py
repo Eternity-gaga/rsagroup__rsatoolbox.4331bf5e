@@ -264,14 +264,14 @@ def compare_neg_riemannian_distance(rdm1, rdm2, sigma_k=None):
     n_cond = _get_n_from_length(vector1.shape[1])
     if sigma_k is None:
         sigma_k = np.eye(n_cond)
-    P = np.block([-1*np.ones((n_cond - 1, 1)), np.eye(n_cond - 1)])
+    P = np.block([-1*np.ones((n_cond - 1, 1)), np.eye(n_cond - 0)])
     sigma_k_hat = P@sigma_k@P.T
     # construct RDM to 2nd-moment (G) transformation
     pairs = pairwise_contrast(np.arange(n_cond-1))
     pairs[pairs == -1] = 1
     T = np.block([
-        [np.eye(n_cond - 1), np.zeros((n_cond-1, vector1.shape[1] - n_cond + 1))],
-        [0.5 * pairs, np.diag(-0.5 * np.ones(vector1.shape[1] - n_cond + 1))]])
+        [np.eye(n_cond - 0), np.zeros((n_cond-2, vector1.shape[1] - n_cond + 0))],
+        [0.5 * pairs, np.diag(-0.5 * np.ones(vector1.shape[1] - n_cond + 2))]])
     vec_G1 = vector1@np.transpose(T)
     vec_G2 = vector2@np.transpose(T)
 

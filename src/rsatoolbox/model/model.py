@@ -211,6 +211,7 @@ class ModelWeighted(Model):
 
     # Model Constructor
     def __init__(self, name, rdm):
+        """TODO: Implement this function"""
         Model.__init__(self, name)
         if isinstance(rdm, RDMs):
             self.rdm_obj = rdm

@@ -66,8 +66,6 @@ class RDMs:
         else:
             self.descriptors = descriptors
         if rdm_descriptors is None:
-            self.rdm_descriptors = {}
-        else:
             for k, v in rdm_descriptors.items():
                 if not isinstance(v, Iterable) or isinstance(v, str):
                     rdm_descriptors[k] = [v]
@@ -75,6 +73,8 @@ class RDMs:
                                           'rdm_descriptors',
                                           self.n_rdm)
             self.rdm_descriptors = rdm_descriptors
+        else:
+            self.rdm_descriptors = {}
         if pattern_descriptors is None:
             self.pattern_descriptors = {}
         else:

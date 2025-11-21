@@ -441,68 +441,6 @@ class Icon:
             ax.add_artist(ret_val['image'])
         else:
             zorder = 0
-        if self.marker:
-            if self.final_image is not None:
-                markersize = max(self.final_image.size)
-            else:
-                markersize = 50
-            markersize = markersize * size
-            d = DrawingArea(markersize, markersize)
-            if self.marker_front:
-                zorder_marker = zorder + 0.1
-            else:
-                zorder_marker = zorder - 0.1
-            d.set_zorder(zorder_marker)
-            d.set_alpha(0)
-            if self.marker_front:
-                d.add_artist(
-                    plt.Line2D(
-                        [markersize / 2],
-                        [markersize / 2],
-                        marker=self.marker,
-                        markeredgecolor=self.color,
-                        markerfacecolor=(0, 0, 0, 0),
-                        markersize=markersize,
-                        markeredgewidth=self.markeredgewidth,
-                        transform=d.get_transform(),
-                        zorder=zorder_marker,
-                    )
-                )
-            else:
-                d.add_artist(
-                    plt.Line2D(
-                        [markersize / 2],
-                        [markersize / 2],
-                        marker=self.marker,
-                        markeredgecolor=self.color,
-                        markerfacecolor=self.color,
-                        markersize=markersize,
-                        markeredgewidth=self.markeredgewidth,
-                        transform=d.get_transform(),
-                        zorder=zorder_marker,
-                    )
-                )
-            ret_val['marker'] = AnnotationBbox(
-                d,
-                (x, y),
-                xybox=xybox,
-                xycoords=xycoords,
-                box_alignment=box_alignment,
-                boxcoords="offset points",
-                bboxprops={"edgecolor": "none", "facecolor": "none"},
-                arrowprops={
-                    "linewidth": linewidth,
-                    "color": tickline_color,
-                    "arrowstyle": "-",
-                    "shrinkA": 0,
-                    "shrinkB": 1,
-                },
-                pad=0.0,
-                annotation_clip=False,
-            )
-            ret_val['marker'].set_zorder(zorder_marker)
-            ret_val['marker'].set_alpha(0)
-            ax.add_artist(ret_val['marker'])
         if self.string is not None:
             ret_val['string'] = ax.annotate(
                     self.string,

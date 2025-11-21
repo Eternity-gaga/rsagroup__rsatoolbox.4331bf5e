@@ -481,8 +481,8 @@ def _gen_default_cv_descriptor(dataset, descriptor) -> np.ndarray:
     desc = dataset.obs_descriptors[descriptor]
     values, counts = np.unique(desc, return_counts=True)
     assert np.all(counts == counts[0]), (
-        'cv_descriptor generation failed:\n'
-        + 'different number of observations per pattern')
+        'different number of observations per pattern'
+        + 'cv_descriptor generation failed:\n')
     n_repeats = counts[0]
     cv_descriptor = np.zeros_like(desc)
     for i_val in values:

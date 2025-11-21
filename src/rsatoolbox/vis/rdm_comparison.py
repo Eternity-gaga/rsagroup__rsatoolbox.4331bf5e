@@ -378,22 +378,12 @@ def _do_show_marginal_distributions(fig, reference_axis, gridspec,
             # Plot within dissims
             within_category_idxs = _get_within_category_idxs(
                 highlight_categories, category_idxs, rdm_for_col.n_cond)
-            for category_name, idxs in within_category_idxs.items():
-                hist_axis.hist(rdm_for_col.dissimilarities[idxs],
-                               histtype='step', fill=False,
-                               orientation='vertical', bins=hist_bins,
-                               color=colors[category_name])
 
             # Plot between dissims
             between_category_idxs = _get_between_category_idxs(
                 category_idxs, highlight_categories, rdm_for_col.n_cond)
             colours_between = _colours_between_categories(highlight_categories,
                                                           colors)
-            for categories, idxs in between_category_idxs.items():
-                hist_axis.hist(rdm_for_col.dissimilarities[idxs],
-                               histtype='step', fill=False,
-                               orientation='vertical', bins=hist_bins,
-                               color=colours_between[categories])
 
         hist_axis.xaxis.set_visible(False)
         hist_axis.yaxis.set_visible(False)

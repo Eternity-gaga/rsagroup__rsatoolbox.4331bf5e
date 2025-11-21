@@ -10,9 +10,9 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-def get_style() -> Path:
+def get_style() ->Path:
     """Returns the location of the mplstyle file for rsatoolbox
     """
-    ref = files('rsatoolbox') / 'vis/rdm.mplstyle'
-    with as_file(ref) as fpath:
-        return fpath
+    resource = files('rsatoolbox').joinpath('rsatoolbox.mplstyle')
+    with as_file(resource) as style_path:
+        return style_path

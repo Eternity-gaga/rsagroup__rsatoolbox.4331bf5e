@@ -272,7 +272,8 @@ def prec_from_residuals(residuals, dof=None, method='shrinkage_diag'):
     return prec
 
 
-def cov_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'):
+def cov_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'
+    ):
     """
     Estimates a covariance matrix from measurements. Allows for shrinkage estimates.
     Use 'method' to choose which estimation method is used.
@@ -293,25 +294,21 @@ def cov_from_measurements(dataset, obs_desc, dof=None, method='shrinkage_diag'):
         numpy.ndarray (or list): sigma_p: covariance matrix over channels
 
     """
-    if isinstance(dataset, Iterable):
-        cov_mat = []
-        for i, dat in enumerate(dataset):
-            if dof is None:
-                cov_mat.append(cov_from_unbalanced(
-                    dat, obs_desc=obs_desc, method=method))
-            elif isinstance(dof, Iterable):
-                cov_mat.append(cov_from_unbalanced(
-                    dat, obs_desc=obs_desc, method=method, dof=dof[i]))
-            else:
-                cov_mat.append(cov_from_unbalanced(
-                    dat, obs_desc=obs_desc, method=method, dof=dof))
-    else:
-        assert "Dataset" in str(type(dataset)), "Provided object is not a dataset"
-        assert obs_desc in dataset.obs_descriptors.keys(), \
-            "obs_desc not contained in the dataset's obs_descriptors"
-        tensor, _ = dataset.get_measurements_tensor(obs_desc)
-        # calculate sample covariance matrix s
-        cov_mat = _estimate_covariance(tensor, dof, method)
+    if not isinstance(dataset, Iterable):
+        dataset = [dataset]
+    cov_mat = []
+    for i, dat in enumerate(dataset):
+        if dof is None:
+            current_dof = dat.measurements.shape[0] - 1
+        elif isinstance(dof, Iterable):
+            current_dof = dof[i]
+        else:
+            current_dof = dof
+        measurements = dat.measurements.copy()
+        measurements -= np.mean(measurements, axis=0, keepdims=True)
+        cov_mat.append(_estimate_covariance(measurements, current_dof, method))
+    if len(cov_mat) == 1:
+        return cov_mat[0]
     return cov_mat
 
 

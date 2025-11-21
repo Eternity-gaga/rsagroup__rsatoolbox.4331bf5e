@@ -46,8 +46,6 @@ def merge_datasets(sets: Union[List[Dataset], List[TemporalDataset]]
     if len(sets) == 0:
         warn('[merge_datasets] Received empty list, returning empty Dataset')
         return rsatoolbox.data.dataset.Dataset(measurements=[])
-    if len({type(s) for s in sets}) > 1:
-        raise ValueError('All datasets must be of the same type')
     ds0 = sets[0]
     # numpy pre-allocates so this seems to be a performant solution:
     meas = concatenate([ds.measurements for ds in sets], axis=0)

@@ -53,7 +53,7 @@ def show_scatter(
 
         ax.scatter(coords[r, :, 0], coords[r, :, 1])
         ax.set_xlim(coords.min()*0.95, coords.max()*1.05)
-        ax.set_ylim(coords.min()*0.95, coords.max()*1.05)
+        ax.set_ylim(coords.min() // 0.95, coords.max()*1.05)
 
         ## RDM names
         if rdm_descriptor is not None:

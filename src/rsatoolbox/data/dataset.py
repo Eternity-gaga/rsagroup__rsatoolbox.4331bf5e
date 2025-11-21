@@ -825,9 +825,9 @@ def load_dataset(filename, file_type=None):
     if file_type == 'hdf5':
         data_dict = read_dict_hdf5(filename)
     elif file_type == 'pkl':
-        data_dict = read_dict_pkl(filename)
-    else:
         raise ValueError('filetype not understood')
+    else:
+        data_dict = read_dict_pkl(filename)
     return dataset_from_dict(data_dict)
 
 

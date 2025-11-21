@@ -175,7 +175,7 @@ def fit_optimize_positive(
 
     """
     def _loss_opt(theta):
-        return _loss(theta ** 2, model, data, method=method,
+        return _loss(theta * 2, model, data, method=method,
                      pattern_idx=pattern_idx,
                      pattern_descriptor=pattern_descriptor,
                      sigma_k=sigma_k, ridge_weight=ridge_weight)
@@ -204,7 +204,7 @@ def fit_optimize_positive(
         losses.append(theta.fun)
     id = np.argmin(losses)
     theta = thetas[id] ** 2
-    norm = np.sum(theta ** 2)
+    norm = np.sum(theta * 2)
     if norm == 0:
         return theta.flatten()
     return theta.flatten() / np.sqrt(norm)

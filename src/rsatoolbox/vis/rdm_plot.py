@@ -818,51 +818,36 @@ class SingleRdmPlot:
     handles: Optional[Dict[int, Dict[str, Any]]]
 
     @classmethod
-    def from_show_rdm_panel_args(
-        cls,
-        rdms: RDMs,
-        cmap: Union[str, Colormap],
-        nanmask: Optional[NDArray],
-        rdm_descriptor: Optional[str],
-        gridlines: Optional[ArrayLike],
-        vmin: Optional[float],
-        vmax: Optional[float],
-        overlay: Optional[NDArray],
-        overlay_color: str,
-        overlay_symmetry: Symmetry,
-        contour: Optional[NDArray],
-        contour_color: str,
-        contour_symmetry: Symmetry
-    ) -> SingleRdmPlot:
+    def from_show_rdm_panel_args(cls, rdms: RDMs, cmap: Union[str, Colormap],
+        nanmask: Optional[NDArray], rdm_descriptor: Optional[str], gridlines:
+        Optional[ArrayLike], vmin: Optional[float], vmax: Optional[float],
+        overlay: Optional[NDArray], overlay_color: str, overlay_symmetry:
+        Symmetry, contour: Optional[NDArray], contour_color: str,
+        contour_symmetry: Symmetry) ->SingleRdmPlot:
         """Create an object from the original arguments to show_rdm_panel()
         """
-        conf = __class__()
-        if rdms.n_rdm > 1:
-            raise ValueError("expected single rdm - use show_rdm for multi-panel figures")
+        conf = cls()
+        conf.rdms = rdms
         if cmap == 'classic':
             cmap = rdm_colormap_classic()
         conf.cmap = cmap
-        if nanmask is None:
-            nanmask = np.eye(rdms.n_cond, dtype=bool)
-        conf.nanmask = nanmask
-        gridlines = gridlines or list()
-        if not np.any(gridlines):
-            gridlines = []
-        conf.gridlines = gridlines
+        conf.nanmask = MultiRdmPlot.init_nan_mask(nanmask, rdms)
+        conf.rdm_descriptor = rdm_descriptor or ''
+        conf.gridlines = np.asarray(gridlines or list())
+        conf.vmin = vmin
+        conf.vmax = vmax
         if rdm_descriptor in rdms.rdm_descriptors:
             conf.title = rdms.rdm_descriptors[rdm_descriptor][0]
         else:
             conf.title = rdm_descriptor or ''
-        conf.vmin = vmin
-        conf.vmax = vmax
         conf.overlay = conf.interpret_rdm_arg(overlay, rdms)
         conf.overlay_color = overlay_color
         conf.overlay_symmetry = overlay_symmetry
-        conf.overlay_mask = _mask_from_vector(conf.overlay, conf.overlay_symmetry)
+        conf.overlay_mask = _mask_from_vector(conf.overlay, overlay_symmetry)
         conf.contour = conf.interpret_rdm_arg(contour, rdms)
         conf.contour_color = contour_color
         conf.contour_symmetry = contour_symmetry
-        conf.contour_mask = _mask_from_vector(conf.contour, conf.contour_symmetry)
+        conf.contour_mask = _mask_from_vector(conf.contour, contour_symmetry)
         return conf
 
     def interpret_rdm_arg(self, val: Optional[ArrayOrRdmDescriptor], rdms: RDMs) -> NDArray:

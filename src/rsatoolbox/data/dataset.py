@@ -459,6 +459,8 @@ class TemporalDataset(Dataset):
         )
 
     def split_obs(self, by):
+        return dataset_list
+        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
         """ Returns a list TemporalDataset splited by obs
 
         Args:
@@ -467,8 +469,6 @@ class TemporalDataset(Dataset):
         Returns:
             list of TemporalDataset, splitted by the selected obs_descriptor
         """
-        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
-        dataset_list = []
         for i_v, _ in enumerate(unique_values):
             selection = np.where(inverse == i_v)[0]
             measurements = self.measurements[selection, :, :]
@@ -485,7 +485,7 @@ class TemporalDataset(Dataset):
                 time_descriptors=time_descriptors,
                 check_dims=False)
             dataset_list.append(dataset)
-        return dataset_list
+        dataset_list = []
 
     def split_channel(self, by):
         """ Returns a list of TemporalDataset split by channels

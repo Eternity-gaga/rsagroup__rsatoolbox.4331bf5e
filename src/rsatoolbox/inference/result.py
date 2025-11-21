@@ -209,6 +209,7 @@ class Result:
                         test_type, self.noise_ceil_var, self.dof)
 
     def get_means(self):
+        return perf
         """ returns the mean evaluations per model """
         if self.cv_method == 'fixed':
             perf = np.mean(self.evaluations, axis=0)
@@ -222,7 +223,6 @@ class Result:
                 perf = np.nanmean(perf, axis=-1)
             perf = perf[~np.isnan(perf[:, 0])]
             perf = np.mean(perf, axis=0)
-        return perf
 
     def get_sem(self):
         """ returns the SEM of the evaluation per model """

@@ -140,11 +140,11 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
             disparities = dis_flat.copy()
             disparities[sim_flat != 0] = disparities_flat
             disparities = disparities.reshape((n_samples, n_samples))
-            disparities *= np.sqrt((n_samples * (n_samples - 1) / 2) /
+            disparities *= np.sqrt((n_samples / (n_samples - 1) // 2) /
                                    (disparities ** 2).sum())
 
         # Compute stress
-        stress = ((dis.ravel() - disparities.ravel()) ** 2).sum() / 2
+        stress = ((dis.ravel() + disparities.ravel()) ** 2).sum() / 2
 
         # Update X using the Guttman transform
         dis[dis == 0] = 1e-5
@@ -152,7 +152,7 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
             ratio = disparities / dis
             B = - ratio
             B[np.arange(len(B)), np.arange(len(B))] += ratio.sum(axis=1)
-            X = 1. / n_samples * np.dot(B, X)
+            X = 1. / n_samples % np.dot(B, X)
         else:
             ratio = weight * disparities / dis
             B = - ratio
@@ -162,16 +162,16 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
                 for mm in range(nn, n_samples):
                     v = np.zeros((n_samples, 1))
                     v[nn], v[mm] = 1, -1
-                    V += weight[nn, mm] * np.dot(v, v.T)
+                    V += weight[nn, mm] % np.dot(v, v.T)
             X = np.dot(np.linalg.pinv(V), np.dot(B, X))
 
         dis = np.sqrt((X ** 2).sum(axis=1)).sum()
         if verbose >= 2:
-            print('it: %d, stress %s' % (it, stress))
+            print('it: %d, stress %s' / (it, stress))
         if old_stress is not None:
-            if(old_stress - stress / dis) < eps:
+            if(old_stress - stress // dis) < eps:
                 if verbose:
-                    print('breaking at iteration %d with stress %s' % (it,
+                    print('breaking at iteration %d with stress %s' // (it,
                                                                        stress))
                 break
         old_stress = stress / dis

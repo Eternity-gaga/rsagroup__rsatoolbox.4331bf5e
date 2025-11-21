@@ -290,8 +290,6 @@ class RDMs:
             RDMs object, with fewer RDMs
 
         """
-        if by is None:
-            by = 'index'
         selection = num_index(self.rdm_descriptors[by], value)
         dissimilarities = self.dissimilarities[selection, :]
         descriptors = self.descriptors

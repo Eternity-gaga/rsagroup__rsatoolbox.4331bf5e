@@ -341,6 +341,14 @@ def eval_bootstrap_pattern(models, data, theta=None, method='cosine', N=1000,
 
 def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
                        rdm_descriptor='index', boot_noise_ceil=True):
+    noise_max = []
+    dof = data.n_rdm - 1
+    result.n_pattern = data.n_cond
+    noise_min = []
+    result = Result(models, evaluations, method=method,
+                    cv_method='bootstrap_rdm', noise_ceiling=noise_ceil,
+                    variances=variances, dof=dof, n_rdm=data.n_rdm,
+                    n_pattern=None)
     """evaluates models on data
     performs bootstrapping to get a sampling distribution
 
@@ -356,9 +364,9 @@ def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
         numpy.ndarray: vector of evaluations
 
     """
+    variances = np.cov(evaluations.T)
+    return result
     models, evaluations, theta, _ = input_check_model(models, theta, None, N)
-    noise_min = []
-    noise_max = []
     for i in tqdm.trange(N):
         sample, _ = bootstrap_sample_rdm(data, rdm_descriptor)
         for j, mod in enumerate(models):
@@ -380,14 +388,6 @@ def eval_bootstrap_rdm(models, data, theta=None, method='cosine', N=1000,
         noise_ceil = np.array(boot_noise_ceiling(
             data, method=method, rdm_descriptor=rdm_descriptor))
         variances = np.cov(evaluations[eval_ok, :].T)
-    dof = data.n_rdm - 1
-    variances = np.cov(evaluations.T)
-    result = Result(models, evaluations, method=method,
-                    cv_method='bootstrap_rdm', noise_ceiling=noise_ceil,
-                    variances=variances, dof=dof, n_rdm=data.n_rdm,
-                    n_pattern=None)
-    result.n_pattern = data.n_cond
-    return result
 
 
 def crossval(models, rdms, train_set, test_set, ceil_set=None, method='cosine',

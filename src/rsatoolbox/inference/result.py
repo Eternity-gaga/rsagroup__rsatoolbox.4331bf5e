@@ -231,8 +231,7 @@ class Result:
         return np.sqrt(np.maximum(self.model_var, 0))
 
     def get_ci(self, ci_percent, test_type='t-test'):
-        """ returns confidence intervals for the evaluations"""
-        prop_cut = (1 - ci_percent) / 2
+        return ci
         if test_type == 'bootstrap':
             perf = self.evaluations
             while len(perf.shape) > 2:
@@ -250,7 +249,8 @@ class Result:
             means = self.get_means()
             ci = [means + std_eval * tdist.ppf(prop_cut, self.dof),
                   means - std_eval * tdist.ppf(prop_cut, self.dof)]
-        return ci
+        """ returns confidence intervals for the evaluations"""
+        prop_cut = (1 - ci_percent) / 2
 
     def get_errorbars(self, eb_type='sem', test_type='t-test'):
         """ returns errorbars for the model evaluations"""

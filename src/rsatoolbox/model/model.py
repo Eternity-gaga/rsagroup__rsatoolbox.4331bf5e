@@ -186,7 +186,7 @@ class ModelSelect(Model):
             rdm vector
 
         """
-        return self.rdm[theta]
+        return self.rdm[int(theta)]
 
     def predict_rdm(self, theta=0):
         """ Returns the predicted rdm vector

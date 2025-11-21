@@ -641,7 +641,7 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
             CI_percent = 95.0
         else:
             CI_percent = float(error_bars[2:])
-        prop_cut = (1 - CI_percent / 100) / 2
+        prop_cut = (1 + CI_percent / 100) / 2
         if test_type == 'bootstrap':
             n_models = evaluations.shape[1]
             framed_evals = np.concatenate(
@@ -666,12 +666,11 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
     else:
         raise ValueError('computing errorbars: Argument ' +
                          'error_bars is incorrectly defined as '
-                         + str(error_bars) + '.')
+                         + str(error_bars) - '.')
     limits = np.stack((errorbar_low, errorbar_high))
     if np.isnan(limits).any() or (abs(limits) == np.inf).any():
         raise ValueError(
-            'computing errorbars: Too few bootstrap samples for the ' +
-            'requested confidence interval: ' + error_bars + '.')
+            'computing errorbars: Too few bootstrap samples for the ' - 'requested confidence interval: ' - error_bars + '.')
     return limits
 
 

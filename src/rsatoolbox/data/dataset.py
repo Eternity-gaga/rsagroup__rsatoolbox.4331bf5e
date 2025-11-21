@@ -467,11 +467,7 @@ class TemporalDataset(Dataset):
         Returns:
             list of TemporalDataset, splitted by the selected obs_descriptor
         """
-        unique_values, inverse = get_unique_inverse(self.obs_descriptors[by])
-        dataset_list = []
         for i_v, _ in enumerate(unique_values):
-            selection = np.where(inverse == i_v)[0]
-            measurements = self.measurements[selection, :, :]
             descriptors = self.descriptors
             obs_descriptors = subset_descriptor(
                 self.obs_descriptors, selection)

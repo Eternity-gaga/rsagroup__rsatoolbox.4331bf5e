@@ -237,85 +237,120 @@ class Icon:
         again if any properties are changed. If you use set to change
         properties this is automatically run.
         """
-        if self._image is None:
+        if self.image is None:
             self.final_image = None
             return
-        if isinstance(self._image, np.ndarray):
-            if self._image.dtype == np.uint8 or np.any(self._image > 1):
-                # assume image is in uint8 0-255 range
-                im = self._image / 255
+
+        # Convert numpy array to PIL Image if needed
+        if isinstance(self.image, np.ndarray):
+            if self.image.ndim == 2:
+                if self._cmap is not None:
+                    cmap = mpl_get_cmap(self._cmap)
+                    norm_image = (self.image - np.min(self.image)) / (np.max(self.image) - np.min(self.image))
+                    rgba_image = cmap(norm_image)
+                    image = PIL.Image.fromarray((rgba_image * 255).astype(np.uint8))
+                else:
+                    norm_image = (self.image * 255).astype(np.uint8)
+                    image = PIL.Image.fromarray(norm_image)
+            elif self.image.ndim == 3:
+                image = PIL.Image.fromarray(self.image.astype(np.uint8))
             else:
-                im = self._image
-            if self.cmap is not None:
-                im = mpl_get_cmap(self.cmap)(im)
-            im = PIL.Image.fromarray((im * 255).astype(np.uint8))
-        else:  # we hope it is a PIL image or equivalent
-            im = self._image
-        im = im.convert("RGBA")
-        if self.make_square:
-            new_size = max(im.width, im.height)
-            if int(PIL.__version__[0]) >= 9:
-                im = im.resize((new_size, new_size), PIL.Image.Resampling.NEAREST)
-            else:
-                im = im.resize((new_size, new_size), PIL.Image.NEAREST)
+                raise ValueError("Image array must be 2D or 3D")
+        else:
+            image = self.image.copy()
+
+        # Apply resolution scaling
         if self.resolution is not None:
-            if self.resolution.size == 1:
-                if int(PIL.__version__[0]) >= 9:
-                    im = im.resize((self.resolution, self.resolution), PIL.Image.Resampling.NEAREST)
-                else:
-                    im = im.resize((self.resolution, self.resolution), PIL.Image.NEAREST)
+            if len(self.resolution) == 1:
+                size = (int(self.resolution[0]), int(self.resolution[0]))
             else:
-                if int(PIL.__version__[0]) >= 9:
-                    im = im.resize(self.resolution, PIL.Image.Resampling.NEAREST)
-                else:
-                    im = im.resize(self.resolution, PIL.Image.NEAREST)
-        if self.circ_cut is not None:
-            middle = np.array(im.size) / 2
-            x = np.arange(im.size[0]) - middle[0] + 0.5
-            x = x / np.max(np.abs(x))
-            y = np.arange(im.size[1]) - middle[1] + 0.5
-            y = y / np.max(np.abs(y))
-            yy, xx = np.meshgrid(y, x)
-            r = np.sqrt(xx ** 2 + yy ** 2)
-            alpha = np.empty(r.shape)
-            alpha[r > 1] = 0
-            alpha[r <= self.circ_cut] = 1
-            val = (r > self.circ_cut) & (r <= 1)
-            alpha[val] = 0.5 + 0.5 * np.cos(
-                np.pi * (r[val] - self.circ_cut) / (1 - self.circ_cut)
-            )
-            alpha = alpha.T * np.array(im.getchannel("A"))
-            alpha = PIL.Image.fromarray(np.uint8(alpha))
-            im.putalpha(alpha)
-        if self.color is not None:
-            if self.border_type is None:
-                pass
-            elif self.border_type == "alpha":
-                bg_alpha = np.array(im.getchannel("A"))
-                bg_alpha = bg_alpha > 0
-                bg_alpha = PIL.Image.fromarray(255 * np.uint8(bg_alpha))
-                bg = PIL.Image.new(
-                    "RGBA", im.size, color=tuple(np.uint8(255 * self.color))
-                )
-                bg.putalpha(bg_alpha)
-                im = PIL.Image.alpha_composite(bg, im)
-            elif self.border_type == "pad":
-                im = PIL.ImageOps.expand(im, border=self.border_width, fill=self.color)
-            elif self.border_type == "conv":
-                im = PIL.ImageOps.expand(
-                    im, border=self.border_width, fill=(0, 0, 0, 0)
-                )
-                bg_alpha = im.getchannel("A")
-                bg_alpha = bg_alpha.filter(PIL.ImageFilter.BoxBlur(self.border_width))
-                bg_alpha = np.array(bg_alpha)
-                bg_alpha = 255 * np.uint8(bg_alpha > 0)
-                bg_alpha = PIL.Image.fromarray(bg_alpha)
-                bg = PIL.Image.new(
-                    "RGBA", im.size, color=tuple(np.uint8(255 * self.color))
-                )
-                bg.putalpha(bg_alpha)
-                im = PIL.Image.alpha_composite(bg, im)
-        self.final_image = im
+                size = (int(self.resolution[0]), int(self.resolution[1]))
+            image = image.resize(size, PIL.Image.Resampling.LANCZOS)
+
+        # Make square if requested
+        if self.make_square:
+            width, height = image.size
+            if width != height:
+                size = max(width, height)
+                new_image = PIL.Image.new('RGBA', (size, size), (0, 0, 0, 0))
+                new_image.paste(image, ((size - width) // 2, (size - height) // 2))
+                image = new_image
+
+        # Apply circular cut if specified
+        if self._circ_cut is not None:
+            width, height = image.size
+            mask = PIL.Image.new('L', (width, height), 0)
+            draw = PIL.ImageDraw.Draw(mask)
+        
+            if self._circ_cut == 1:  # Hard cut
+                draw.ellipse((0, 0, width, height), fill=255)
+                image.putalpha(mask)
+            else:  # Tukey window
+                # Create distance map
+                x = np.linspace(-1, 1, width)
+                y = np.linspace(-1, 1, height)
+                xx, yy = np.meshgrid(x, y)
+                distance = np.sqrt(xx**2 + yy**2)
+            
+                # Apply window function
+                if self._circ_cut == 0:  # Cosine
+                    window = 0.5 * (1 + np.cos(np.pi * distance))
+                    window[distance > 1] = 0
+                else:  # Tukey
+                    r = self._circ_cut
+                    window = np.ones_like(distance)
+                    mask = (distance > r) & (distance <= 1)
+                    window[mask] = 0.5 * (1 + np.cos(np.pi * (distance[mask] - r) / (1 - r)))
+                    window[distance > 1] = 0
+            
+                # Apply to alpha channel
+                if image.mode != 'RGBA':
+                    image = image.convert('RGBA')
+                alpha = np.array(image.split()[-1])
+                alpha = (alpha * window).astype(np.uint8)
+                image.putalpha(PIL.Image.fromarray(alpha))
+
+        # Apply border effects
+        if self._color is not None and self._border_type is not None:
+            if self._border_type == 'pad':
+                # Add padding with border color
+                width, height = image.size
+                new_size = (width + 2*self._border_width, height + 2*self._border_width)
+                new_image = PIL.Image.new('RGBA', new_size, (*self._color[:3], 255))
+                new_image.paste(image, (self._border_width, self._border_width), image)
+                image = new_image
+            elif self._border_type == 'conv':
+                # Create border by convolving with circle
+                if image.mode != 'RGBA':
+                    image = image.convert('RGBA')
+                alpha = np.array(image.split()[-1])
+                alpha[alpha > 0] = 255  # Binarize alpha
+            
+                # Create circular kernel
+                kernel_size = 2 * self._border_width + 1
+                y, x = np.ogrid[-self._border_width:kernel_size-self._border_width, 
+                               -self._border_width:kernel_size-self._border_width]
+                kernel = (x*x + y*y <= self._border_width**2).astype(np.uint8)
+            
+                # Apply convolution
+                from scipy.ndimage import convolve
+                border = convolve(alpha, kernel, mode='constant', cval=0)
+                border = (border > 0).astype(np.uint8) * 255
+                border[alpha > 0] = 0  # Remove overlap with original image
+            
+                # Create new image with border
+                r, g, b, a = image.split()
+                border_image = PIL.Image.new('RGBA', image.size, (*self._color[:3], 0))
+                border_image.putalpha(PIL.Image.fromarray(border))
+                image = PIL.Image.alpha_composite(border_image, image)
+            else:
+                # Default border (background)
+                if image.mode != 'RGBA':
+                    image = image.convert('RGBA')
+                background = PIL.Image.new('RGBA', image.size, (*self._color[:3], 255))
+                image = PIL.Image.alpha_composite(background, image)
+
+        self.final_image = image
 
     def plot(self, x, y, ax=None, size=None):
         """ plots the icon into an axis

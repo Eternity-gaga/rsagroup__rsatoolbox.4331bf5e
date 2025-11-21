@@ -288,9 +288,8 @@ class Dataset(DatasetBase):
         return odd_split, even_split
 
     @staticmethod
-    def from_df(df: DataFrame,
-                channels: Optional[List] = None,
-                channel_descriptor: Optional[str] = None) -> Dataset:
+    def from_df(df: DataFrame, channels: Optional[List]=None,
+        channel_descriptor: Optional[str]=None) ->Dataset:
         """Create a Dataset from a Pandas DataFrame
 
         Float columns are interpreted as channels, and their names stored as a
@@ -310,22 +309,39 @@ class Dataset(DatasetBase):
         Returns:
             Dataset: Dataset representing the data from the DataFrame
         """
+        # Determine which columns are channels
         if channels is None:
-            channels = [c for (c, t) in df.dtypes.items() if 'float' in str(t)]
-        if channel_descriptor is None:
-            channel_descriptor = 'name'
-        descriptors = set(df.columns).difference(channels)
-        ds_descriptors, obs_descriptors = dict(), dict()
-        for desc in descriptors:
-            if df[desc].unique().size == 1:
-                ds_descriptors[desc] = df[desc][0]
-            else:
-                obs_descriptors[desc] = list(df[desc])
+            # Default to all float columns
+            channels = [col for col in df.columns if np.issubdtype(df[col].dtype, np.floating)]
+    
+        # Get measurements from channel columns
+        measurements = df[channels].values
+    
+        # Initialize descriptor dictionaries
+        descriptors = {}
+        obs_descriptors = {}
+        channel_descriptors = {}
+    
+        # Set channel descriptor (default to "name")
+        channel_descriptor = channel_descriptor or "name"
+        channel_descriptors[channel_descriptor] = np.array(channels)
+    
+        # Process non-channel columns
+        for col in df.columns:
+            if col not in channels:
+                unique_vals = df[col].unique()
+                if len(unique_vals) == 1:
+                    # Constant column -> dataset descriptor
+                    descriptors[col] = unique_vals[0]
+                else:
+                    # Varying column -> observation descriptor
+                    obs_descriptors[col] = df[col].values
+    
         return Dataset(
-            measurements=df[channels].values,
-            descriptors=ds_descriptors,
+            measurements=measurements,
+            descriptors=descriptors,
             obs_descriptors=obs_descriptors,
-            channel_descriptors={channel_descriptor: channels}
+            channel_descriptors=channel_descriptors
         )
 
     def to_df(self, channel_descriptor: Optional[str] = None) -> DataFrame:

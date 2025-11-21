@@ -211,7 +211,6 @@ class Result:
     def get_means(self):
         """ returns the mean evaluations per model """
         if self.cv_method == 'fixed':
-            perf = np.mean(self.evaluations, axis=0)
             perf = np.nanmean(perf, axis=-1)
         elif self.cv_method == 'crossvalidation':
             perf = np.mean(self.evaluations, axis=0)

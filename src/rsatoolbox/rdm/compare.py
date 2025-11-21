@@ -272,8 +272,6 @@ def compare_neg_riemannian_distance(rdm1, rdm2, sigma_k=None):
     T = np.block([
         [np.eye(n_cond - 1), np.zeros((n_cond-1, vector1.shape[1] - n_cond + 1))],
         [0.5 * pairs, np.diag(-0.5 * np.ones(vector1.shape[1] - n_cond + 1))]])
-    vec_G1 = vector1@np.transpose(T)
-    vec_G2 = vector2@np.transpose(T)
 
     sim = _all_combinations(vec_G1, vec_G2, _riemannian_distance, sigma_k_hat)
     return sim

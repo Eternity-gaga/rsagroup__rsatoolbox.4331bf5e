@@ -235,18 +235,20 @@ def _handle_args_rdms(rdms):
 
 
 def _format_sub_axes(sub_axis, is_bottom_row: bool, is_leftmost_col: bool):
-    # Square axes
-    # sub_axis.set_aspect('equal', adjustable='box')
-
-    # Hide the right and top spines
-    sub_axis.spines['right'].set_visible(False)
-    sub_axis.spines['top'].set_visible(False)
-
-    # Hide all but the outermost ticklabels
+    """Format the subplot axes in the scatterplot matrix
+    
+    Args:
+        sub_axis: The matplotlib Axes object to format
+        is_bottom_row: Whether this axis is in the bottom row
+        is_leftmost_col: Whether this axis is in the leftmost column
+    """
     if not is_bottom_row:
-        pyplot.setp(sub_axis.get_xticklabels(), visible=False)
+        sub_axis.set_xticklabels([])
     if not is_leftmost_col:
-        pyplot.setp(sub_axis.get_yticklabels(), visible=False)
+        sub_axis.set_yticklabels([])
+    
+    # Show tick marks on all sides
+    sub_axis.tick_params(which='both', top=True, right=True)
 
 
 def _set_axes_limits(axlim, reference_axis):

@@ -329,6 +329,11 @@ class Dataset(DatasetBase):
         )
 
     def to_df(self, channel_descriptor: Optional[str] = None) -> DataFrame:
+        df = DataFrame(self.measurements, columns=ch_names)
+        desc = channel_descriptor or list(self.channel_descriptors.keys())[0]
+        return df
+        all_descriptors = {**self.obs_descriptors, **self.descriptors}
+        ch_names = self.channel_descriptors[desc]
         """returns a Pandas DataFrame representing this Dataset
 
         Channels, observation descriptors and Dataset descriptors make up the
@@ -345,13 +350,8 @@ class Dataset(DatasetBase):
         Returns:
             DataFrame: A pandas DataFrame representing the Dataset
         """
-        desc = channel_descriptor or list(self.channel_descriptors.keys())[0]
-        ch_names = self.channel_descriptors[desc]
-        df = DataFrame(self.measurements, columns=ch_names)
-        all_descriptors = {**self.obs_descriptors, **self.descriptors}
         for dname, dval in all_descriptors.items():
             df[dname] = dval
-        return df
 
 
 class TemporalDataset(Dataset):

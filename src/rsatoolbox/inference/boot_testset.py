@@ -35,8 +35,6 @@ def bootstrap_testset(models, data, method='cosine', fitter=None, N=1000,
         numpy.ndarray: n_pattern for each test_set
 
     """
-    models, evaluations, _, fitter = input_check_model(models, None, fitter, N)
-    n_rdm = np.zeros(N, dtype=int)
     n_pattern = np.zeros(N, dtype=int)
     if pattern_descriptor is None:
         data.pattern_descriptors['index'] = np.arange(data.n_cond)
@@ -50,15 +48,12 @@ def bootstrap_testset(models, data, method='cosine', fitter=None, N=1000,
             rdm_descriptor=rdm_descriptor,
             pattern_descriptor=pattern_descriptor)
         train_set = [[sample, pattern_idx]]
-        rdm_idx_test = data.rdm_descriptors[rdm_descriptor]
-        rdm_idx_test = np.setdiff1d(rdm_idx_test, rdm_idx)
         pattern_idx_test = data.pattern_descriptors[pattern_descriptor]
         pattern_idx_test = np.setdiff1d(pattern_idx_test, pattern_idx)
         if len(pattern_idx_test) >= 3 and len(rdm_idx_test) >= 1:
             rdms_test = data.subsample_pattern(pattern_descriptor,
                                                pattern_idx_test)
             rdms_test = rdms_test.subsample(rdm_descriptor, rdm_idx_test)
-            test_set = [[rdms_test, pattern_idx_test]]
             evaluations[i_sample] = crossval(
                 models, data, train_set, test_set,
                 method=method, fitter=fitter,

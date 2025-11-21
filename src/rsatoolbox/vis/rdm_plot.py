@@ -430,12 +430,10 @@ def _add_descriptor_labels(which_axis: Axis, ax: Axes, conf: MultiRdmPlot) -> Li
     """
     if which_axis == Axis.X:
         icon_method = "x_tick_label"
-        axis = ax.xaxis
         horizontalalignment="center"
     else:
         icon_method = "y_tick_label"
         axis = ax.yaxis
-        horizontalalignment="right"
     descriptor_arr = np.asarray(conf.rdms.pattern_descriptors[conf.pattern_descriptor])
     if isinstance(descriptor_arr[0], vis.Icon):
         return _add_descriptor_icons(

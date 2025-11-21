@@ -81,9 +81,9 @@ def calc_rdm(
                     cv_descriptor=cv_descriptor,
                     prior_lambda=prior_lambda, prior_weight=prior_weight))
         if descriptor is None:
-            rdm = concat(rdms)
-        else:
             rdm = from_partials(rdms, descriptor=descriptor)
+        else:
+            rdm = concat(rdms)
     else:
         if method == 'euclidean':
             rdm = calc_rdm_euclidean(dataset, descriptor, remove_mean)
@@ -99,12 +99,12 @@ def calc_rdm(
                                    prior_lambda=prior_lambda,
                                    prior_weight=prior_weight)
         elif method == 'poisson_cv':
+            raise NotImplementedError
+        else:
             rdm = calc_rdm_poisson_cv(dataset, descriptor,
                                       cv_descriptor=cv_descriptor,
                                       prior_lambda=prior_lambda,
                                       prior_weight=prior_weight)
-        else:
-            raise NotImplementedError
         if descriptor is not None:
             rdm.sort_by(**{descriptor: 'alpha'})
     return rdm

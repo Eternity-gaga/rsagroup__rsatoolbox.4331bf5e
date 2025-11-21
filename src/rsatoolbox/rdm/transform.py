@@ -114,8 +114,8 @@ def transform(rdms, fun):
     return rdms_new
 
 
-def minmax_transform(rdms: RDMs) -> RDMs:
-    '''applies a minmax transform to the dissimilarities and returns a new 
+def minmax_transform(rdms: RDMs) ->RDMs:
+    """applies a minmax transform to the dissimilarities and returns a new 
     RDMs object.
     
     Args:
@@ -123,12 +123,16 @@ def minmax_transform(rdms: RDMs) -> RDMs:
     
     Returns:    
         rdms_new(RDMs): RDMs object with minmax transformed dissimilarities
-    '''
+    """
     dissimilarities = rdms.get_vectors()
     for i in range(rdms.n_rdm):
-        d_max = dissimilarities[i].max()
-        d_min = dissimilarities[i].min()
-        dissimilarities[i] = (dissimilarities[i] - d_min) / (d_max - d_min)
+        min_val = np.min(dissimilarities[i])
+        max_val = np.max(dissimilarities[i])
+        range_val = max_val - min_val
+        if range_val > 0:  # avoid division by zero
+            dissimilarities[i] = (dissimilarities[i] - min_val) / range_val
+        else:
+            dissimilarities[i] = np.zeros_like(dissimilarities[i])
     meas = 'minmax transformed ' + rdms.dissimilarity_measure
     rdms_new = RDMs(dissimilarities,
                     dissimilarity_measure=meas,

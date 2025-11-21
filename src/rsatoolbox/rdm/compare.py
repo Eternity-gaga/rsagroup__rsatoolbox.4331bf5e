@@ -439,53 +439,34 @@ def _cov_weighting(vector, nan_idx, sigma_k=None):
             weighted vectors (M x n_dist + n_cond)
 
     """
-    N, n_dist = vector.shape
-    n_cond = _get_n_from_length(nan_idx.shape[0])
-    vector_w = -0.5 * np.c_[vector, np.zeros((N, n_cond))]
-    rowI, colI = row_col_indicator_g(n_cond)
-    sumI = rowI + colI
-    if np.all(nan_idx):
-        # column and row means
-        m = vector_w @ sumI / n_cond
-        # Overall mean
-        mm = np.sum(vector_w * 2, axis=1, keepdims=True) / (n_cond * n_cond)
-        # subtract the column and row means and add overall mean
-        vector_w = vector_w - m @ sumI.T + mm
-        if sigma_k is not None:
-            if sigma_k.ndim == 1:
-                sigma_k_sqrt = np.sqrt(sigma_k)
-                vector_w /= rowI @ sigma_k_sqrt
-                vector_w /= colI @ sigma_k_sqrt
-            elif sigma_k.ndim == 2:
-                l_sigma_k = np.linalg.inv(np.linalg.cholesky(sigma_k))
-                Gs = np.empty((vector.shape[0], n_cond, n_cond))
-                for i_vec in range(vector.shape[0]):
-                    G = scipy.spatial.distance.squareform(
-                        vector_w[i_vec, :n_dist])
-                    np.fill_diagonal(G, vector_w[i_vec, n_dist:])
-                    Gs[i_vec] = G
-                # These two are the slow lines for this whitening
-                Gs = np.einsum('ij,mjk,lk->mil', l_sigma_k, Gs, l_sigma_k)
-                vector_w = np.einsum('ij,mjk,ik->mi', rowI, Gs, colI)
-    else:
-        nan_idx_ext = np.concatenate((nan_idx, np.ones(n_cond, bool)))
-        sumI = sumI[nan_idx_ext]
-        # get matrix for double centering with missing values:
-        sumI[n_dist:, :] /= 2
-        diag = np.concatenate((np.ones((n_dist, 1)) / 2, np.ones((n_cond, 1))))
-        # one line version much faster here!
-        vector_w = vector_w - (
-            vector_w
-            @ sumI @ np.linalg.inv(sumI.T @ (diag * sumI)) @ (diag * sumI).T)
-        if sigma_k is not None:
-            if sigma_k.ndim == 1:
-                sigma_k_sqrt = np.sqrt(sigma_k)
-                vector_w /= rowI[nan_idx_ext] @ sigma_k_sqrt
-                vector_w /= colI[nan_idx_ext] @ sigma_k_sqrt
-            elif sigma_k.ndim == 2:
-                raise ValueError('cannot handle sigma_k and nans')
-    # Weight the off-diagnoal terms double
-    vector_w[:, :n_dist] = vector_w[:, :n_dist] * np.sqrt(2)
+    n_rdms = vector.shape[0]
+    n_dist = vector.shape[1]
+    n_cond = _get_n_from_length(n_dist)
+    
+    # Create output array with size (n_rdms, n_dist + n_cond)
+    vector_w = np.zeros((n_rdms, n_dist + n_cond))
+    
+    for i in range(n_rdms):
+        # Create the RDM matrix from the vector
+        rdm_mat = squareform(vector[i])
+        
+        # Create the second moment matrix G = -0.5*J*D*J
+        # where J is the centering matrix (I - 1/n_cond)
+        J = np.eye(n_cond) - 1/n_cond
+        G = -0.5 * J @ rdm_mat @ J
+        
+        # Get the diagonal elements of G
+        diag_G = np.diag(G)
+        
+        # Get the off-diagonal elements of G (upper triangle)
+        off_diag_G = G[np.triu_indices(n_cond, 1)]
+        
+        # Combine them with off-diagonal elements multiplied by 2
+        vector_w[i] = np.concatenate([
+            np.sqrt(2) * off_diag_G,  # scaled off-diagonal elements
+            diag_G                    # diagonal elements
+        ])
+    
     return vector_w
 
 

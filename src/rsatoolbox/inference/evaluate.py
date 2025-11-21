@@ -217,8 +217,7 @@ def eval_fixed(models, data, theta=None, method='cosine'):
 
 
 def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,
-                   pattern_descriptor='index', rdm_descriptor='index',
-                   boot_noise_ceil=True):
+    pattern_descriptor='index', rdm_descriptor='index', boot_noise_ceil=True):
     """evaluates models on data
     performs bootstrapping to get a sampling distribution
 
@@ -235,15 +234,15 @@ def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,
         numpy.ndarray: vector of evaluations
 
     """
-    models, evaluations, theta, _ = \
-        input_check_model(models, theta, None, N)
+    models, evaluations, theta, _ = input_check_model(models, theta, None, N)
     noise_min = []
     noise_max = []
     for i in tqdm.trange(N):
-        sample, _, pattern_idx = \
-            bootstrap_sample(data, rdm_descriptor=rdm_descriptor,
-                             pattern_descriptor=pattern_descriptor)
-        if len(np.unique(pattern_idx)) >= 3:
+        sample, rdm_idx, pattern_idx = bootstrap_sample(
+            data,
+            rdm_descriptor=rdm_descriptor,
+            pattern_descriptor=pattern_descriptor)
+        if len(np.unique(rdm_idx)) >= 1 and len(np.unique(pattern_idx)) >= 3:
             for j, mod in enumerate(models):
                 rdm_pred = mod.predict_rdm(theta=theta[j])
                 rdm_pred = rdm_pred.subsample_pattern(pattern_descriptor,

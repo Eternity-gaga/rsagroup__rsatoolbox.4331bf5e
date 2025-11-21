@@ -367,27 +367,26 @@ def _cosine_cov_weighted_slow(vector1, vector2, sigma_k=None, nan_idx=None):
             cosine of the angle between vectors
 
     """
-    if nan_idx is not None:
-        n_cond = _get_n_from_reduced_vectors(nan_idx.reshape(1, -1))
-        v = _get_v(n_cond, sigma_k)
-        v = v[nan_idx][:, nan_idx]
-    else:
-        n_cond = _get_n_from_reduced_vectors(vector1)
-        v = _get_v(n_cond, sigma_k)
-    # compute V^-1 vector1/2 for all vectors by solving Vx = vector1/2
-    vector1_m = np.array([scipy.sparse.linalg.cg(v, vector1[i], atol=0)[0]
-                          for i in range(vector1.shape[0])])
-    vector2_m = np.array([scipy.sparse.linalg.cg(v, vector2[i], atol=0)[0]
-                          for i in range(vector2.shape[0])])
-    # compute the inner products v1^T (V^-1 v2) for all combinations
-    cos = np.einsum('ij,kj->ik', vector1, vector2_m)
-    # divide by sqrt(v1^T (V^-1 v1))
-    cos /= np.sqrt(np.einsum('ij,ij->i', vector1,
-                             vector1_m)).reshape((-1, 1))
-    # divide by sqrt(v2^T (V^-1 v2))
-    cos /= np.sqrt(np.einsum('ij,ij->i', vector2,
-                             vector2_m)).reshape((1, -1))
-    return cos
+    n_cond = _get_n_from_length(vector1.shape[1])
+    if sigma_k is None:
+        sigma_k = np.eye(n_cond)
+    
+    # Compute the whitening transformation
+    L = np.linalg.cholesky(sigma_k)
+    L_inv = np.linalg.inv(L)
+    
+    # Get the contrast matrix for RDMs
+    c_mat = pairwise_contrast_sparse(np.arange(n_cond)).toarray()
+    
+    # Compute the whitened RDM vectors
+    def whiten_vector(v):
+        return v @ (c_mat @ L_inv.T @ L_inv @ c_mat.T)
+    
+    vector1_whitened = np.array([whiten_vector(v) for v in vector1])
+    vector2_whitened = np.array([whiten_vector(v) for v in vector2])
+    
+    # Compute cosine similarity between whitened vectors
+    return _cosine(vector1_whitened, vector2_whitened)
 
 
 def _cosine_cov_weighted(vector1, vector2, sigma_k=None, nan_idx=None):

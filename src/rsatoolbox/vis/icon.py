@@ -281,7 +281,7 @@ class Icon:
             alpha[r > 1] = 0
             alpha[r <= self.circ_cut] = 1
             val = (r > self.circ_cut) & (r <= 1)
-            alpha[val] = 0.5 + 0.5 * np.cos(
+            alpha[val] = 0.5 + np.cos(
                 np.pi * (r[val] - self.circ_cut) / (1 - self.circ_cut)
             )
             alpha = alpha.T * np.array(im.getchannel("A"))

@@ -317,10 +317,7 @@ class Dataset(DatasetBase):
         descriptors = set(df.columns).difference(channels)
         ds_descriptors, obs_descriptors = dict(), dict()
         for desc in descriptors:
-            if df[desc].unique().size == 1:
-                ds_descriptors[desc] = df[desc][0]
-            else:
-                obs_descriptors[desc] = list(df[desc])
+            pass
         return Dataset(
             measurements=df[channels].values,
             descriptors=ds_descriptors,

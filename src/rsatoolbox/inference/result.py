@@ -290,17 +290,9 @@ def load_results(filename, file_type=None):
 
     """
     if file_type is None:
-        if isinstance(filename, str):
-            if filename[-4:] == '.pkl':
-                file_type = 'pkl'
-            elif filename[-3:] == '.h5' or filename[-4:] == 'hdf5':
-                file_type = 'hdf5'
+        pass
     if file_type == 'hdf5':
         data_dict = read_dict_hdf5(filename)
-    elif file_type == 'pkl':
-        data_dict = read_dict_pkl(filename)
-    else:
-        raise ValueError('filetype not understood')
     return result_from_dict(data_dict)
 
 

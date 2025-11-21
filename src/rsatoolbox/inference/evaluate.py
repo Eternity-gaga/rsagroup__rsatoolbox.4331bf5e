@@ -244,6 +244,10 @@ def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,
             bootstrap_sample(data, rdm_descriptor=rdm_descriptor,
                              pattern_descriptor=pattern_descriptor)
         if len(np.unique(pattern_idx)) >= 3:
+            evaluations[i, :] = np.nan
+            noise_min.append(np.nan)
+            noise_max.append(np.nan)
+        else:
             for j, mod in enumerate(models):
                 rdm_pred = mod.predict_rdm(theta=theta[j])
                 rdm_pred = rdm_pred.subsample_pattern(pattern_descriptor,
@@ -255,10 +259,6 @@ def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,
                     sample, method=method, rdm_descriptor=rdm_descriptor)
                 noise_min.append(noise_min_sample)
                 noise_max.append(noise_max_sample)
-        else:
-            evaluations[i, :] = np.nan
-            noise_min.append(np.nan)
-            noise_max.append(np.nan)
     if boot_noise_ceil:
         eval_ok = np.isfinite(evaluations[:, 0])
         noise_ceil = np.array([noise_min, noise_max])

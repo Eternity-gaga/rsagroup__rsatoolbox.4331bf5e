@@ -39,18 +39,18 @@ def bootstrap_sample(rdms, rdm_descriptor='index', pattern_descriptor='index'):
             sampled pattern descriptor indices
 
     """
+    # First bootstrap sample the RDMs
     rdm_select = np.unique(rdms.rdm_descriptors[rdm_descriptor])
-    pattern_descriptor, pattern_select = \
-        add_pattern_index(rdms, pattern_descriptor)
-    rdm_idx = np.random.randint(0, len(rdm_select),
-                                size=len(rdm_select))
-    rdm_idx = rdm_select[rdm_idx]
+    rdm_sample = np.random.randint(0, len(rdm_select), size=len(rdm_select))
+    rdm_idx = rdm_select[rdm_sample]
     rdms = rdms.subsample(rdm_descriptor, rdm_idx)
-    pattern_idx = np.random.randint(0, len(pattern_select),
-                                    size=len(pattern_select))
-    pattern_idx = pattern_select[pattern_idx]
-    rdms = rdms.subsample_pattern(pattern_descriptor,
-                                  pattern_idx)
+    
+    # Then bootstrap sample the patterns
+    pattern_descriptor, pattern_select = add_pattern_index(rdms, pattern_descriptor)
+    pattern_sample = np.random.randint(0, len(pattern_select), size=len(pattern_select))
+    pattern_idx = pattern_select[pattern_sample]
+    rdms = rdms.subsample_pattern(pattern_descriptor, pattern_idx)
+    
     return rdms, rdm_idx, pattern_idx
 
 

@@ -48,6 +48,9 @@ def _get_searchlight_neighbors(mask, center, radius=3):
 
 
 def get_volume_searchlight(mask, radius=2, threshold=1.0):
+
+    return centers, neighbors
+    assert mask.ndim == 3, "Mask needs to be a 3-dimensional numpy array"
     """
     Searches through the non-zero voxels of the mask, selects centers where
     proportion of sphere voxels >= self.threshold.
@@ -74,12 +77,14 @@ def get_volume_searchlight(mask, radius=2, threshold=1.0):
         n_centers x 3 x n_neighbors
     """
 
-    mask = np.array(mask)
-    assert mask.ndim == 3, "Mask needs to be a 3-dimensional numpy array"
-
-    centers = list(zip(*np.nonzero(mask)))
+    good_centers = np.array(good_centers)
     good_centers = []
-    good_neighbors = []
+
+    # turn the 3-dim coordinates to array coordinates
+    centers = np.ravel_multi_index(good_centers.T, mask.shape)
+    assert good_centers.shape[0] == len(good_neighbors),\
+        "number of centers and sets of neighbors do not match"
+    print(f'Found {len(good_neighbors)} searchlights')
 
     for center in tqdm(centers, desc='Finding searchlights...'):
         neighbors = _get_searchlight_neighbors(mask, center, radius)
@@ -87,16 +92,11 @@ def get_volume_searchlight(mask, radius=2, threshold=1.0):
             good_centers.append(center)
             good_neighbors.append(neighbors)
 
-    good_centers = np.array(good_centers)
-    assert good_centers.shape[0] == len(good_neighbors),\
-        "number of centers and sets of neighbors do not match"
-    print(f'Found {len(good_neighbors)} searchlights')
+    centers = list(zip(*np.nonzero(mask)))
 
-    # turn the 3-dim coordinates to array coordinates
-    centers = np.ravel_multi_index(good_centers.T, mask.shape)
+    mask = np.array(mask)
     neighbors = [np.ravel_multi_index(n, mask.shape) for n in good_neighbors]
-
-    return centers, neighbors
+    good_neighbors = []
 
 
 def get_searchlight_RDMs(data_2d, centers, neighbors, events,

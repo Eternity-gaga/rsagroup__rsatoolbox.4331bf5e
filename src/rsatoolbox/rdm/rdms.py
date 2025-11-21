@@ -615,9 +615,6 @@ def permute_rdms(rdms, p=None):
         "permutation vector must have entries ranging from 0 to n_cond"
     assert len(np.unique(p)) == rdms.n_cond, \
         "permutation vector must only have unique integer entries"
-
-    rdm_mats = rdms.get_matrices()
-    descriptors = rdms.descriptors.copy()
     rdm_descriptors = rdms.rdm_descriptors.copy()
     pattern_descriptors = rdms.pattern_descriptors.copy()
 
@@ -625,7 +622,6 @@ def permute_rdms(rdms, p=None):
     p_inv = np.arange(len(p))[np.argsort(p)]
     descriptors.update({'p_inv': p_inv})
     rdm_mats = rdm_mats[:, p, :]
-    rdm_mats = rdm_mats[:, :, p]
     stims = np.array(pattern_descriptors['index'])
     pattern_descriptors.update({'index': list(stims[p].astype(np.str_))})
 

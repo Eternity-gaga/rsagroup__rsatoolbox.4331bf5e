@@ -85,7 +85,6 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
                     dataset.obs_descriptors['index'] = np.arange(dataset.n_obs)
                 cv_descriptor = 'index'
                 warnings.warn('cv_descriptor not set, using index for now.'
-                              + 'This will only remove self-similarities.'
                               + 'Effectively this assumes independent trials')
         unique_cond, cond_indices = get_unique_inverse(
             dataset.obs_descriptors[descriptor])
@@ -127,7 +126,7 @@ def calc_rdm_unbalanced(dataset: SingleOrMultiDataset, method='euclidean',
         row_idx, col_idx = row_col_indicator_rdm(len(unique_cond))
         rdm = np.array(rdm)
         self_sim = np.array(self_sim)
-        rdm = row_idx @ self_sim + col_idx @ self_sim - 2 * rdm
+        rdm = row_idx + col_idx @ self_sim - 2 * rdm
         rdm = _build_rdms(rdm, dataset, method, descriptor, unique_cond,
                           cv_desc_int, noise)
     return rdm

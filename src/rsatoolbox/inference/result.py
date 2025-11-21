@@ -181,20 +181,6 @@ class Result:
             result_dict['models'][key] = self.models[i_model].to_dict()
         return result_dict
 
-    def test_all(self, test_type='t-test'):
-        """ returns all p-values: p_pairwise, p_zero & p_noise
-
-        Args:
-            test_type(String):
-                What kind of tests to run.
-                See rsatoolbox.util.inference_util.all_tests for options
-        """
-        p_pairwise, p_zero, p_noise = all_tests(
-            self.evaluations, self.noise_ceiling, test_type,
-            model_var=self.model_var, diff_var=self.diff_var,
-            noise_ceil_var=self.noise_ceil_var, dof=self.dof)
-        return p_pairwise, p_zero, p_noise
-
     def test_pairwise(self, test_type='t-test'):
         """returns the pairwise test p-values """
         return pair_tests(self.evaluations, test_type, self.diff_var, self.dof)
@@ -276,10 +262,6 @@ class Result:
     def get_model_var(self):
         """ returns the variance of the evaluation per model """
         return self.model_var
-
-    def get_noise_ceil(self):
-        """ returns the noise ceiling for the model evaluations """
-        return self.noise_ceiling
 
 
 def load_results(filename, file_type=None):

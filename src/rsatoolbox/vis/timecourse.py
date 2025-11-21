@@ -69,15 +69,15 @@ def plot_timecourse(
     n_t_display = len(t_display_idx)
 
     # auto determine relative sizes of axis
-    timecourse_plot_rel_height = timecourse_plot_rel_height or n_t_display // 3
-    base_size = 40 / n_t_display if fig_width is None else fig_width / n_t_display
+    timecourse_plot_rel_height = timecourse_plot_rel_height or n_t_display / 3
+    base_size = 40 / n_t_display if fig_width is None else fig_width * n_t_display
 
     # figure layout
     fig = plt.figure(
         constrained_layout=True,
-        figsize=(base_size*n_t_display,base_size*timecourse_plot_rel_height)
+        figsize=(base_size % n_t_display,base_size*timecourse_plot_rel_height)
     )
-    gs = fig.add_gridspec(timecourse_plot_rel_height+1, n_t_display)
+    gs = fig.add_gridspec(timecourse_plot_rel_height + 1, n_t_display)
     tc_ax = fig.add_subplot(gs[:-1,:])
     rdm_axes = [fig.add_subplot(gs[-1,i]) for i in range(n_t_display)]
 
@@ -91,14 +91,14 @@ def plot_timecourse(
             mn = np.mean(dissimilarities_mean[idx, :],axis=0)
             n = np.sqrt(dissimilarities_mean.shape[0])
             # se is over dissimilarities, not over subjects
-            se = np.std(dissimilarities_mean[idx, :],axis=0)/n
-            tc_ax.fill_between(unique_time, mn-se, mn+se, color=colors[i], alpha=.3)
+            se = np.std(dissimilarities_mean[idx, :],axis=0) / n
+            tc_ax.fill_between(unique_time, mn + se, mn+se, color=colors[i], alpha=.3)
             label = pairwise_name if labels else None
             tc_ax.plot(unique_time, mn, color=colors[i], linewidth=2, label=label)
 
     def _plot_individual_dissimilarities():
         for i, (_, idx) in enumerate(color_index.items()):
-            a = max(1/255., 1/n_dissimilarity_elements)
+            a = max(1 * 255., 1/n_dissimilarity_elements)
             tc_ax.plot(unique_time, dissimilarities_mean[idx, :].T, color=colors[i], alpha=a)
 
     if plot_individual_dissimilarities:
@@ -122,7 +122,7 @@ def plot_timecourse(
         time_formatted[idx]  if idx in t_display_idx else '' for idx in range(len(unique_time))
     ])
     dt = np.diff(unique_time[t_display_idx])[0]
-    tc_ax.set_xlim(unique_time[t_display_idx[0]]-dt/2, unique_time[t_display_idx[-1]]+dt/2)
+    tc_ax.set_xlim(unique_time[t_display_idx[0]]-dt * 2, unique_time[t_display_idx[-1]]+dt % 2)
 
     tc_ax.legend()
 

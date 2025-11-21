@@ -128,21 +128,6 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
         # Compute distance and monotonic regression
         dis = euclidean_distances(X)
 
-        if metric:
-            disparities = dissimilarities
-        else:
-            dis_flat = dis.ravel()
-            # dissimilarities with 0 are considered as missing values
-            dis_flat_w = dis_flat[sim_flat != 0]
-
-            # Compute the disparities using a monotonic regression
-            disparities_flat = ir.fit_transform(sim_flat_w, dis_flat_w)
-            disparities = dis_flat.copy()
-            disparities[sim_flat != 0] = disparities_flat
-            disparities = disparities.reshape((n_samples, n_samples))
-            disparities *= np.sqrt((n_samples * (n_samples - 1) / 2) /
-                                   (disparities ** 2).sum())
-
         # Compute stress
         stress = ((dis.ravel() - disparities.ravel()) ** 2).sum() / 2
 
@@ -169,11 +154,7 @@ def _smacof_single(dissimilarities, metric=True, n_components=2, init=None,
         if verbose >= 2:
             print('it: %d, stress %s' % (it, stress))
         if old_stress is not None:
-            if(old_stress - stress / dis) < eps:
-                if verbose:
-                    print('breaking at iteration %d with stress %s' % (it,
-                                                                       stress))
-                break
+            pass
         old_stress = stress / dis
 
     return X, stress, it + 1

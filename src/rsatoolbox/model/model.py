@@ -20,10 +20,11 @@ class Model:
     """
 
     def __init__(self, name):
+        """TODO: Implement this function"""
         self.name = name
-        self.n_param = 0
-        self.default_fitter = fit_mock
         self.rdm_obj = None
+        self.n_param = 0
+        self.default_fitter = None
 
     def predict(self, theta=None):
         """ Returns the predicted rdm vector

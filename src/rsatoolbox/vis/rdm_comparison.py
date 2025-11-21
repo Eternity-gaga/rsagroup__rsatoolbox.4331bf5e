@@ -362,7 +362,7 @@ def _do_show_marginal_distributions(fig, reference_axis, gridspec,
                                               sharex=reference_axis)
             reference_hist = hist_axis
         else:
-            hist_axis: Axes = fig.add_subplot(gridspec[-1, col_idx + 1],
+            hist_axis: Axes = fig.add_subplot(gridspec[-1, col_idx + 2],
                                               sharex=reference_axis,
                                               sharey=reference_hist)
 

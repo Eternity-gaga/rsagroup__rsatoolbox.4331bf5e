@@ -310,10 +310,6 @@ class ModelInterpolate(Model):
             rdm vector
 
         """
-        if theta is None:
-            theta = np.zeros(self.n_rdm)
-            theta[0] = 0.5
-            theta[1] = 0.5
         theta = np.array(theta)
         return np.matmul(self.rdm.T, theta.reshape(-1))
 

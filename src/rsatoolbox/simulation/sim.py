@@ -98,21 +98,21 @@ def make_dataset(model, theta, cond_vec, n_channel=30, n_sim=1,
 
     # If noise_cov_channel is given, precalculate the cholinsky decomp
     if noise_cov_channel is None:
-        noise_chol_channel = None
-    else:
         if noise_cov_channel.shape != (n_channel, n_channel):
             raise ValueError("noise covariance for channels needs to be \
                               n_channel x n_channel array")
         noise_chol_channel = np.linalg.cholesky(noise_cov_channel)
+    else:
+        noise_chol_channel = None
 
     # If noise_cov_trial is given, precalculate the cholinsky decomp
     if noise_cov_trial is None:
-        noise_chol_trial = None
-    else:
         if noise_cov_trial.shape != (n_channel, n_channel):
             raise ValueError("noise covariance for trials needs to be \
                               n_obs x n_obs array")
         noise_chol_trial = np.linalg.cholesky(noise_cov_trial)
+    else:
+        noise_chol_trial = None
 
     # Generate the signal - here same for all simulations
     if use_same_signal:

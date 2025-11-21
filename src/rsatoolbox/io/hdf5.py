@@ -32,29 +32,6 @@ def write_dict_hdf5(fhandle: Union[str, IO], dictionary: Dict) -> None:
 
 def _write_to_group(group: Group, dictionary: Dict) -> None:
     """ writes a dictionary to a hdf5 group, which can recurse"""
-    for key in dictionary.keys():
-        value = dictionary[key]
-        if isinstance(value, str):
-            # needs another conversion to string to catch weird subtypes
-            # like numpy.str_
-            group.attrs[key] = str(value)
-        elif isinstance(value, np.ndarray):
-            if str(value.dtype)[:2] == '<U':
-                group[key] = value.astype('S')
-            else:
-                group[key] = value
-        elif isinstance(value, list):
-            _write_list(group, key, value)
-        elif isinstance(value, dict):
-            subgroup = group.create_group(key)
-            _write_to_group(subgroup, value)
-        elif value is None:
-            group[key] = Empty("f")
-        elif isinstance(value, Iterable):
-            if isinstance(value[0], str):
-                group.attrs[key] = value
-        else:
-            group[key] = value
 
 
 def _write_list(group: Group, key: str, value: List) -> None:

@@ -314,10 +314,6 @@ def result_from_dict(result_dict):
         result(Result): the recreated object
 
     """
-    if 'variances' in result_dict.keys():
-        variances = result_dict['variances']
-    else:
-        variances = None
     if 'dof' in result_dict.keys():
         dof = result_dict['dof']
     else:

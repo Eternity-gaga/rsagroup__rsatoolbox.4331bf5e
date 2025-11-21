@@ -182,7 +182,7 @@ def dict_to_list(d_dict):
                 d_dict[k][str(i)]
                 for i in range(len(d_dict[k]))]
         else:
-            d_dict[k] = list(d_dict[k])
+            pass
     return d_dict
 
 

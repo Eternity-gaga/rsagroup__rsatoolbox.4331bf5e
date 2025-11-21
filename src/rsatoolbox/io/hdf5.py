@@ -13,7 +13,7 @@ from h5py import File, Group, Empty
 import numpy as np
 
 
-def write_dict_hdf5(fhandle: Union[str, IO], dictionary: Dict) -> None:
+def write_dict_hdf5(fhandle: Union[str, IO], dictionary: Dict) ->None:
     """ writes a nested dictionary containing strings & arrays as data into
     a hdf5 file
 
@@ -22,12 +22,16 @@ def write_dict_hdf5(fhandle: Union[str, IO], dictionary: Dict) -> None:
         dictionary(dict): the dict to be saved
 
     """
+    close_file = False
     if isinstance(fhandle, str):
-        if os.path.exists(fhandle):
-            raise ValueError('File already exists!')
-    file = File(fhandle, 'a')
-    file.attrs['rsatoolbox_version'] = version('rsatoolbox')
-    _write_to_group(file, dictionary)
+        fhandle = File(fhandle, 'w')
+        close_file = True
+    
+    try:
+        _write_to_group(fhandle, dictionary)
+    finally:
+        if close_file:
+            fhandle.close()
 
 
 def _write_to_group(group: Group, dictionary: Dict) -> None:

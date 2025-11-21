@@ -153,7 +153,7 @@ def _nan_mean(rdm_vector: NDArray) -> NDArray:
     return rdm_mean
 
 
-def _nan_rank_data(rdm_vector: NDArray) -> NDArray:
+def _nan_rank_data(rdm_vector: NDArray) ->NDArray:
     """ rank_data for vectors with nan entries
 
     Args:
@@ -164,9 +164,10 @@ def _nan_rank_data(rdm_vector: NDArray) -> NDArray:
             had nans
 
     """
-    ranks_no_nan = rankdata(rdm_vector[~np.isnan(rdm_vector)])
-    ranks = np.ones_like(rdm_vector) * np.nan
-    ranks[~np.isnan(rdm_vector)] = ranks_no_nan
+    mask = ~np.isnan(rdm_vector)
+    ranks = np.empty_like(rdm_vector)
+    ranks.fill(np.nan)
+    ranks[mask] = rankdata(rdm_vector[mask])
     return ranks
 
 

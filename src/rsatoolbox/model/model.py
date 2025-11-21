@@ -209,27 +209,6 @@ class ModelWeighted(Model):
     models the RDM as a weighted sum of a set of RDMs
     """
 
-    # Model Constructor
-    def __init__(self, name, rdm):
-        Model.__init__(self, name)
-        if isinstance(rdm, RDMs):
-            self.rdm_obj = rdm
-            self.rdm = rdm.get_vectors()
-            self.n_cond = rdm.n_cond
-        elif rdm.ndim == 2:  # User supplied vectors
-            self.rdm_obj = RDMs(rdm)
-            self.n_cond = (1 + np.sqrt(1 + 8 * rdm.shape[1])) / 2
-            if self.n_cond % 1 != 0:
-                raise NameError(
-                    "RDM vector needs to have size of ncond*(ncond-1)/2")
-            self.rdm = rdm
-        else:  # User passed matrixes
-            self.rdm_obj = RDMs(rdm)
-            self.rdm, _, self.n_cond = batch_to_vectors(rdm)
-        self.n_param = self.rdm_obj.n_rdm
-        self.n_rdm = self.rdm_obj.n_rdm
-        self.default_fitter = fit_optimize
-
     def predict(self, theta=None):
         """ Returns the predicted rdm vector
 
@@ -282,20 +261,16 @@ class ModelInterpolate(Model):
         Model.__init__(self, name)
         if isinstance(rdm, RDMs):
             self.rdm_obj = rdm
-            self.rdm = rdm.get_vectors()
             self.n_cond = rdm.n_cond
         elif rdm.ndim == 2:  # User supplied vectors
-            self.rdm_obj = RDMs(rdm)
             self.n_cond = (1 + np.sqrt(1 + 8 * rdm.shape[1])) / 2
             if self.n_cond % 1 != 0:
                 raise NameError(
                     "RDM vector needs to have size of ncond*(ncond-1)/2")
-            self.rdm = rdm
         else:  # User passed matrixes
             self.rdm_obj = RDMs(rdm)
             self.rdm, _, self.n_cond = batch_to_vectors(rdm)
         self.n_param = self.rdm_obj.n_rdm
-        self.n_rdm = self.rdm_obj.n_rdm
         self.default_fitter = fit_interpolate
 
     def predict(self, theta=None):

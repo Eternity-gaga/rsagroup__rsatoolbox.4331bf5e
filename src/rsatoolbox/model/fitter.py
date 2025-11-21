@@ -135,12 +135,6 @@ def fit_optimize(model, data, method='cosine', pattern_idx=None,
     losses = []
     for _ in range(2 * model.n_param):
         theta0 = np.random.rand(model.n_param)
-        theta = opt.minimize(
-            _loss_opt,
-            theta0,
-            method='BFGS',
-            tol=0.000001
-        )
         thetas.append(theta.x)
         losses.append(theta.fun)
     id = np.argmin(losses)
@@ -415,7 +409,7 @@ def _loss(theta, model, data, method='cosine', sigma_k=None,
     if not (pattern_idx is None or pattern_descriptor is None):
         pred = pred.subsample_pattern(pattern_descriptor, pattern_idx)
     return -np.mean(compare(pred, data, method=method, sigma_k=sigma_k)) \
-        + np.sum(theta * theta) * ridge_weight
+        + ridge_weight * np.sum(theta * theta)
 
 
 def _nn_least_squares(A, y, ridge_weight=0, V=None):

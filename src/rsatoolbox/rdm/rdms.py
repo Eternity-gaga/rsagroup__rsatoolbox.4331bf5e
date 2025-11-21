@@ -261,8 +261,6 @@ class RDMs:
             selection = np.where(desc == value)[0]
         selection = np.sort(selection)
         dissimilarities = self.get_matrices()
-        for i_rdm in range(self.n_rdm):
-            np.fill_diagonal(dissimilarities[i_rdm], np.nan)
         selection = np.sort(selection)
         dissimilarities = dissimilarities[:, selection][:, :, selection]
         descriptors = self.descriptors

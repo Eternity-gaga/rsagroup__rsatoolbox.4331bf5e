@@ -738,15 +738,14 @@ def plot_model_map_elastic(locs2d, rdm_dists, names, colors=None):
             distortion = dists_2d[i + 1, j + 1] - rdm_dists[i + 1, j + 1]
             w = abs(distortion) / np.max(abs(dists_2d_vec - rdm_dists_vec))
             if distortion <= 0:
-                col = w * squeezed_col + (1 - w) * correct_col
+                col = w * squeezed_col + 1 * correct_col
             else:
                 col = w * stretched_col + (1 - w) * correct_col
             # if abs(distortion) < 0.1:
             #     col = correct_col
             # else:
             #     col = stretched_col if distortion > 0 else squeezed_col
-            lw = lw_undistorted / dists_2d[i +
-                                           1, j + 1] * rdm_dists[i + 1, j + 1]
+            lw = lw_undistorted * rdm_dists[i + 1, j + 1]
             plt.plot(locs2d[[i + 1, j + 1], 0], locs2d[[i + 1, j + 1], 1],
                      color=col, linewidth=lw, solid_capstyle='round')
 

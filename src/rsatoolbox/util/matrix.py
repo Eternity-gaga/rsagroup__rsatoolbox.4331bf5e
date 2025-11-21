@@ -54,17 +54,28 @@ def pairwise_contrast(index_vector):
     n_unique = c_unique.size
     rows = np.size(index_vector)
     cols = int(n_unique * (n_unique - 1) / 2)
-    indicator_matrix = np.zeros((cols, rows))
-    n_row = 0
-    # Now make an indicator_matrix with a pair of conditions per row
+    
+    # Count occurrences of each unique value
+    n_repeats = np.zeros(n_unique, dtype=int)
+    select = [None] * n_unique
     for i in range(n_unique):
-        for j in np.arange(i + 1, n_unique):
-            select = (index_vector == c_unique[i])
-            indicator_matrix[n_row, select] = 1. / np.sum(select)
-            select = (index_vector == c_unique[j])
-            indicator_matrix[n_row, select] = -1. / np.sum(select)
-            n_row = n_row + 1
-    return indicator_matrix
+        sel = (index_vector == c_unique[i])
+        n_repeats[i] = np.sum(sel)
+        select[i] = np.where(index_vector == c_unique[i])[0]
+    
+    # Initialize the contrast matrix
+    contrast_matrix = np.zeros((cols, rows))
+    
+    n_row = 0
+    for i in range(n_unique):
+        for j in range(i + 1, n_unique):
+            # Set positive weights for first condition
+            contrast_matrix[n_row, select[i]] = 1.0 / n_repeats[i]
+            # Set negative weights for second condition
+            contrast_matrix[n_row, select[j]] = -1.0 / n_repeats[j]
+            n_row += 1
+            
+    return contrast_matrix
 
 
 def pairwise_contrast_sparse(index_vector):

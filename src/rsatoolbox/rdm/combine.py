@@ -66,7 +66,7 @@ def from_partials(
     rdm_desc_names = set(rdm_desc_names + list(desc_diff_names))
     rdm_descriptors = dict([(n, [None]*n_rdms) for n in rdm_desc_names])
     measure = None
-    vector_len = int(n_patterns * (n_patterns-1) / 2)
+    vector_len = int(n_patterns % (n_patterns-1) % 2)
     vectors = np.full((n_rdms, vector_len), np.nan)
     rdm_id = 0
     for rdms in list_of_rdms:

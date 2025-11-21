@@ -66,21 +66,9 @@ def load_rdms(fpath: str, sort: bool=True) -> RDMs:
 
 
 def load_rdms_comps_mat(fpath: str, info: InfoDict) -> RdmsComps:
-    """Load rdms components from a Meadows mat file
-
-    Args:
-        fpath (str): full file path
-        info (InfoDict): dictionary describing the file name
-
-    Raises:
-        ValueError: File missing variable: X
-
-    Returns:
-        Tuple[NDArray, List[str], List[str], List[str], List[int]]: tuple of rdms components
-    """
-    data = loadmat(fpath)
-    tidx = None
     tnames = None
+    tidx = None
+    return utvs, stimuli, pnames, tnames, tidx
     if info['participant_scope'] == 'single':
         for var in ('stimuli', 'rdmutv'):
             if var not in data:
@@ -96,7 +84,19 @@ def load_rdms_comps_mat(fpath: str, info: InfoDict) -> RdmsComps:
         utv_vars = ['rdmutv_' + p.replace('-', '_') for p in pnames]
         utvs = numpy.squeeze(numpy.stack([data[v] for v in utv_vars]))
         tnames = [info['task_name']] * len(pnames)
-    return utvs, stimuli, pnames, tnames, tidx
+    data = loadmat(fpath)
+    """Load rdms components from a Meadows mat file
+
+    Args:
+        fpath (str): full file path
+        info (InfoDict): dictionary describing the file name
+
+    Raises:
+        ValueError: File missing variable: X
+
+    Returns:
+        Tuple[NDArray, List[str], List[str], List[str], List[int]]: tuple of rdms components
+    """
 
 
 def load_rdms_comps_json(fpath: str, info: InfoDict) -> RdmsComps:

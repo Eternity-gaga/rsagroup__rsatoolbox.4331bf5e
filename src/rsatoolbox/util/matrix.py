@@ -223,7 +223,8 @@ def square_category_binary_mask(category_idxs: List[int], size: int):
     return mask
 
 
-def square_between_category_binary_mask(category_1_idxs, category_2_idxs, size):
+def square_between_category_binary_mask(category_1_idxs, category_2_idxs, size
+    ):
     """
     A square binary matrix indicating between-category links in an adjacency
      matrix.
@@ -250,17 +251,14 @@ def square_between_category_binary_mask(category_1_idxs, category_2_idxs, size):
         A square binary numpy.array indicating between-category links in an
         adjacency matrix.
     """
-    mask = np.zeros((size, size), dtype=bool)
-    linear_index = np.ravel_multi_index(np.array(
-        [
-            (i, j)
-            for i in category_1_idxs
-            for j in category_2_idxs
-        ] + [
-            (i, j)
-            for i in category_2_idxs
-            for j in category_1_idxs
-        ],
-        dtype=int).T, mask.shape)
-    mask.ravel()[linear_index] = True
+    mask = np.zeros((size, size), dtype=float)
+    
+    # Set entries where row is in category_1 and column is in category_2
+    rows_1, cols_2 = np.ix_(category_1_idxs, category_2_idxs)
+    mask[rows_1, cols_2] = 1
+    
+    # Set entries where row is in category_2 and column is in category_1
+    rows_2, cols_1 = np.ix_(category_2_idxs, category_1_idxs)
+    mask[rows_2, cols_1] = 1
+    
     return mask

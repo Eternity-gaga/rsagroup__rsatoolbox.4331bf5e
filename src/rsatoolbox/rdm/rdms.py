@@ -555,39 +555,45 @@ def concat(*rdms):
         rsatoolbox.rdm.RDMs: concatenated rdms object
 
     """
-    if len(rdms) == 1:
-        if isinstance(rdms[0], RDMs):
-            rdms_list = [rdms[0]]
-        else:
-            rdms_list = list(rdms[0])
-    else:
-        rdms_list = list(rdms)
-    assert isinstance(rdms_list[0], RDMs), \
-        'Supply list of RDMs objects, or RDMs objects as separate arguments'
-    rdm_descriptors = deepcopy(rdms_list[0].rdm_descriptors)
-    for rdm_new in rdms_list[1:]:
-        assert isinstance(rdm_new, RDMs), 'rdm for concat should be an RDMs'
-        assert rdm_new.n_cond == rdms_list[0].n_cond, 'rdm for concat had wrong shape'
-        assert rdm_new.dissimilarity_measure == rdms_list[0].dissimilarity_measure, \
-            'appended rdm had wrong dissimilarity measure'
-        rdm_descriptors = append_descriptor(rdm_descriptors, rdm_new.rdm_descriptors)
-    dissimilarities = np.concatenate([
-        rdm.dissimilarities
-        for rdm in rdms_list
-        ], axis=0)
-    # Set dissimilarity measure if it's the same for all rdms in list
-    if len(set(r.dissimilarity_measure for r in rdms_list)) == 1:
-        dissimilarity_measure = rdms_list[0].dissimilarity_measure
-    else:
-        dissimilarity_measure = None
-    rdm = RDMs(
+    # Handle both iterable and separate arguments
+    if len(rdms) == 1 and isinstance(rdms[0], Iterable):
+        rdms = rdms[0]
+    
+    # Check all RDMs have same shape and dissimilarity measure
+    n_cond = rdms[0].n_cond
+    dissimilarity_measure = rdms[0].dissimilarity_measure
+    for rdm in rdms[1:]:
+        assert rdm.n_cond == n_cond, "All RDMs must have same number of conditions"
+        assert rdm.dissimilarity_measure == dissimilarity_measure, \
+            "All RDMs must have same dissimilarity measure"
+    
+    # Combine dissimilarities
+    dissimilarities = np.concatenate([rdm.dissimilarities for rdm in rdms], axis=0)
+    
+    # Take descriptors and pattern descriptors from first RDM
+    descriptors = deepcopy(rdms[0].descriptors)
+    pattern_descriptors = deepcopy(rdms[0].pattern_descriptors)
+    
+    # Concatenate rdm_descriptors
+    rdm_descriptors = {}
+    for key in rdms[0].rdm_descriptors.keys():
+        if key == 'index':
+            continue  # Will reinitialize index
+        values = []
+        for rdm in rdms:
+            values.extend(rdm.rdm_descriptors[key])
+        rdm_descriptors[key] = values
+    
+    # Reinitialize index
+    rdm_descriptors['index'] = list(range(len(dissimilarities)))
+    
+    return RDMs(
         dissimilarities=dissimilarities,
         dissimilarity_measure=dissimilarity_measure,
+        descriptors=descriptors,
         rdm_descriptors=rdm_descriptors,
-        descriptors=rdms_list[0].descriptors,
-        pattern_descriptors=rdms_list[0].pattern_descriptors
+        pattern_descriptors=pattern_descriptors
     )
-    return rdm
 
 
 def permute_rdms(rdms, p=None):

@@ -182,21 +182,6 @@ def sets_k_fold_rdm(rdms, k_rdm=None, random=True, rdm_descriptor='index'):
     additional_rdms = len(rdm_select) % k_rdm
     train_set = []
     test_set = []
-    for i_group in range(k_rdm):
-        test_idx = np.arange(i_group * group_size_rdm,
-                             (i_group + 1) * group_size_rdm)
-        if i_group < additional_rdms:
-            test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+1)]))
-        train_idx = np.setdiff1d(np.arange(len(rdm_select)),
-                                 test_idx)
-        rdm_idx_test = [rdm_select[int(idx)] for idx in test_idx]
-        rdm_idx_train = [rdm_select[int(idx)] for idx in train_idx]
-        rdms_test = rdms.subsample(rdm_descriptor,
-                                   rdm_idx_test)
-        rdms_train = rdms.subsample(rdm_descriptor,
-                                    rdm_idx_train)
-        train_set.append([rdms_train, np.arange(rdms_train.n_cond)])
-        test_set.append([rdms_test, np.arange(rdms_train.n_cond)])
     ceil_set = train_set
     return train_set, test_set, ceil_set
 

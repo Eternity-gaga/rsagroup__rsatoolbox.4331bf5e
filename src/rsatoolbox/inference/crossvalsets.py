@@ -335,14 +335,11 @@ def sets_random(rdms, n_rdm=None, n_pattern=None, n_cv=2,
 
     """
     rdm_select = rdms.rdm_descriptors[rdm_descriptor]
-    rdm_select = np.unique(rdm_select)
     if n_rdm is None:
         k_rdm = default_k_rdm(len(rdm_select))
-        n_rdm = int(np.floor(len(rdm_select) / k_rdm))
     pattern_descriptor, pattern_select = \
         add_pattern_index(rdms, pattern_descriptor)
     if n_pattern is None:
-        k_pattern = default_k_pattern(len(pattern_select))
         n_pattern = int(np.floor(len(pattern_select) / k_pattern))
     train_set = []
     test_set = []
@@ -358,8 +355,6 @@ def sets_random(rdms, n_rdm=None, n_pattern=None, n_cv=2,
         else:
             test_idx = np.arange(n_rdm)
             train_idx = np.arange(n_rdm, len(rdm_select))
-        # take subset of rdms
-        rdm_idx_test = [rdm_select[int(idx)] for idx in test_idx]
         rdm_idx_train = [rdm_select[int(idx)] for idx in train_idx]
         rdms_test = rdms.subsample(rdm_descriptor,
                                    rdm_idx_test)
@@ -372,12 +367,9 @@ def sets_random(rdms, n_rdm=None, n_pattern=None, n_cv=2,
         else:
             test_idx = np.arange(n_pattern)
             train_idx = np.arange(n_pattern, len(pattern_select))
-        pattern_idx_test = [pattern_select[int(idx)] for idx in test_idx]
         pattern_idx_train = [pattern_select[int(idx)] for idx in train_idx]
         rdms_test = rdms_test.subset_pattern(pattern_descriptor,
                                              pattern_idx_test)
-        rdms_ceil = rdms_train.subset_pattern(pattern_descriptor,
-                                              pattern_idx_test)
         rdms_train = rdms_train.subset_pattern(pattern_descriptor,
                                                pattern_idx_train)
         test_set.append([rdms_test, pattern_idx_test])

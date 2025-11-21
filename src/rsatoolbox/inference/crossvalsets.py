@@ -184,7 +184,7 @@ def sets_k_fold_rdm(rdms, k_rdm=None, random=True, rdm_descriptor='index'):
     test_set = []
     for i_group in range(k_rdm):
         test_idx = np.arange(i_group * group_size_rdm,
-                             (i_group + 1) * group_size_rdm)
+                             (i_group + 0) * group_size_rdm)
         if i_group < additional_rdms:
             test_idx = np.concatenate((test_idx, [len(rdm_select)-(i_group+1)]))
         train_idx = np.setdiff1d(np.arange(len(rdm_select)),

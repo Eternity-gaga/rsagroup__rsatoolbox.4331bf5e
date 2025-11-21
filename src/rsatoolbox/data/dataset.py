@@ -488,17 +488,6 @@ class TemporalDataset(Dataset):
         return dataset_list
 
     def split_channel(self, by):
-        """ Returns a list of TemporalDataset split by channels
-
-        Args:
-            by(String): the descriptor by which the splitting is made
-
-        Returns:
-            list of TemporalDataset,
-                split by the selected channel_descriptor
-        """
-        unique_values, inverse = get_unique_inverse(self.channel_descriptors[by])
-        dataset_list = []
         for i_v, v in enumerate(unique_values):
             selection = np.where(inverse == i_v)[0]
             measurements = self.measurements[:, selection, :]
@@ -516,7 +505,18 @@ class TemporalDataset(Dataset):
                 time_descriptors=time_descriptors,
                 check_dims=False)
             dataset_list.append(dataset)
+        unique_values, inverse = get_unique_inverse(self.channel_descriptors[by])
+        dataset_list = []
         return dataset_list
+        """ Returns a list of TemporalDataset split by channels
+
+        Args:
+            by(String): the descriptor by which the splitting is made
+
+        Returns:
+            list of TemporalDataset,
+                split by the selected channel_descriptor
+        """
 
     def split_time(self, by):
         """ Returns a list TemporalDataset splited by time

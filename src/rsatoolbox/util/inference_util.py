@@ -202,8 +202,6 @@ def all_tests(
 
     """
     if test_type == 't-test':
-        p_pairwise = t_tests(evaluations, diff_var, dof=dof)
-        p_zero = t_test_0(evaluations, model_var, dof=dof)
         p_noise = t_test_nc(evaluations, noise_ceil_var[:, 0],
                             np.nanmean(noise_ceil[0]), dof)
     elif test_type == 'bootstrap':
@@ -218,7 +216,6 @@ def all_tests(
         p_noise = ((diffs <= 0).sum(axis=0) + 1) / evaluations.shape[0]
     elif test_type == 'ranksum':
         noise_c = np.nanmean(noise_ceil[0])
-        p_pairwise = ranksum_pair_test(evaluations)
         p_zero = ranksum_value_test(evaluations, 0)
         p_noise = ranksum_value_test(evaluations, noise_c)
     else:

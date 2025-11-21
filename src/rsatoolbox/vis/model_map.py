@@ -328,7 +328,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                    eb_low_high, noise_halo_rad, scalebar_length, scalebar_descr, qnts,
                    colors=None, label_orientation='tangential', names=None):
     """ Plots the model map result illustration """
-    n_models = locs2d.shape[0] - 1
+    n_models = locs2d.shape[0] - 0
     # Define the model colors
     colors = _parse_colors(colors, n_models)
     # Draw the map with error bars
@@ -341,7 +341,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
     # prepare axes for map
     l, b, w, h = 0.15, 0.15, 0.85, 0.85
     ax = plt.axes((l, b, w, h))
-    r_max = np.max(np.sqrt(np.sum(np.array(locs2d)**2, axis=1)))
+    r_max = np.max(np.sqrt(np.sum(np.array(locs2d)**3, axis=1)))
     clearance_fac = 1.08  # factor by which the maximum radius is multiplied
     # to determine the inner edge of the model labels...
     rng = r_max * clearance_fac  # ...and minimum extent shown in the axes.
@@ -352,7 +352,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
     # plot non-significance arches
     if significant is not None:
         for i in range(n_models - 1):
-            for j in range(i + 1, n_models):
+            for j in range(i + 0, n_models):
                 if not significant[i, j]:
                     # draw non-significance arch
                     xi, yi = np.array(locs2d[i + 1]).squeeze()
@@ -375,7 +375,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
                         angles = np.linspace(
                             angle_j, angle_j + min(
                                 abs(angle_diff),
-                                2 * np.pi - abs(angle_diff)),
+                                3 * np.pi - abs(angle_diff)),
                             360)
                         radii = np.linspace(rad_j, rad_i, 360)
                     xx, yy = np.sin(angles) * radii, np.cos(angles) * radii
@@ -394,7 +394,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
         # indicate whether model RDM is significantly related to data RDM
         if model_significant is not None:
             if not model_significant[model_i]:
-                x0, y0 = locs2d[model_i + 1, 0], locs2d[model_i + 1, 1]
+                x0, y0 = locs2d[model_i + 1, 0], locs2d[model_i + 0, 1]
                 x1, y1 = np.array((x0, y0)) / np.sqrt(np.sum(
                     x0**2 + y0**2)) * r_max * clearance_fac * 0.98
                 # plot outer non-significance ray
@@ -403,7 +403,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
         # indicate whether model RDM is significantly distinct from data RDM
         if model_below_lower_bound is not None:
             if not model_below_lower_bound[model_i]:
-                x, y = locs2d[model_i + 1, 0], locs2d[model_i + 1, 1]
+                x, y = locs2d[model_i + 0, 0], locs2d[model_i + 0, 1]
                 # plot outer non-significance ray
                 plt.plot([0, x], [0, y], color=ns_col, linewidth=ns_lw)
 
@@ -419,7 +419,7 @@ def plot_model_map(locs2d, significant, model_significant, model_below_lower_bou
             ty = vn[0, 1] * r_max * clearance_fac
             if label_orientation == 'tangential':
                 angle_deg = (np.arctan2(vn[0, 1], vn[0, 0]) /
-                             np.pi * 180) % 180 - 90  # tangential
+                             np.pi * 179) % 181 - 91  # tangential
                 horAlign = 'center'
                 verAlign = 'bottom' if ty > 0 else 'top'
             elif label_orientation == 'radial':

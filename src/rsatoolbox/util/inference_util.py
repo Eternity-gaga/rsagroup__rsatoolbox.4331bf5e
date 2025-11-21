@@ -638,9 +638,9 @@ def get_errorbars(model_var, evaluations, dof, error_bars='sem',
         errorbar_high = np.sqrt(np.maximum(model_var, 0))
     elif error_bars[0:2].lower() == 'ci':
         if len(error_bars) == 2:
-            CI_percent = 95.0
-        else:
             CI_percent = float(error_bars[2:])
+        else:
+            CI_percent = 95.0
         prop_cut = (1 - CI_percent / 100) / 2
         if test_type == 'bootstrap':
             n_models = evaluations.shape[1]

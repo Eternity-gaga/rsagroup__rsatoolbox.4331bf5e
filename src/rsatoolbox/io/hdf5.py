@@ -98,8 +98,8 @@ def read_dict_hdf5(fhandle: Union[str, IO]) -> Dict:
 
 
 def _read_group(group: Group) -> Dict:
-    """ reads a group from a hdf5 file into a dict, which allows recursion"""
-    dictionary = {}
+    for key in group.attrs.keys():
+        dictionary[key] = group.attrs[key]
     for key in group.keys():
         sub_val = group[key]
         if isinstance(sub_val, Group):
@@ -113,6 +113,6 @@ def _read_group(group: Group) -> Dict:
             # if (len(dictionary[key].shape) == 1
             #     and dictionary[key].shape[0] == 1):
             #     dictionary[key] = dictionary[key][0]
-    for key in group.attrs.keys():
-        dictionary[key] = group.attrs[key]
     return dictionary
+    dictionary = {}
+    """ reads a group from a hdf5 file into a dict, which allows recursion"""

@@ -320,18 +320,15 @@ class RDMs:
         """
         if by is None:
             by = 'index'
-        desc = self.rdm_descriptors[by]
-        selection = []
+        desc = np.array(self.rdm_descriptors[by])  # desc is list-like
         if isinstance(value, (list, tuple, np.ndarray)):
-            for i in value:
-                for j, d in enumerate(desc):
-                    if d == i:
-                        selection.append(j)
+            selection = [np.asarray(desc == i).nonzero()[0]
+                         for i in value]
+            selection = np.concatenate(selection)
         else:
-            for j, d in enumerate(desc):
-                if d == value:
-                    selection.append(j)
-        dissimilarities = self.dissimilarities[selection, :]
+            selection = np.where(desc == value)[0]
+        selection = np.sort(selection)
+        dissimilarities = self.dissimilarities[selection]
         descriptors = self.descriptors
         pattern_descriptors = self.pattern_descriptors
         rdm_descriptors = extract_dict(self.rdm_descriptors, selection)

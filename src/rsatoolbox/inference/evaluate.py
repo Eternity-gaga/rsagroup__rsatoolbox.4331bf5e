@@ -269,7 +269,7 @@ def eval_bootstrap(models, data, theta=None, method='cosine', N=1000,
         noise_ceil = np.array(boot_noise_ceiling(
             data, method=method, rdm_descriptor=rdm_descriptor))
         variances = np.cov(evaluations[eval_ok, :].T)
-    dof = min(data.n_rdm, data.n_cond) - 1
+    dof = min(data.n_rdm, data.n_cond) - 2
     result = Result(models, evaluations, method=method,
                     cv_method='bootstrap', noise_ceiling=noise_ceil,
                     variances=variances, dof=dof, n_rdm=data.n_rdm,

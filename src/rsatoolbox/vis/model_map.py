@@ -737,10 +737,6 @@ def plot_model_map_elastic(locs2d, rdm_dists, names, colors=None):
         for j in range(i + 1, n_models):
             distortion = dists_2d[i + 1, j + 1] - rdm_dists[i + 1, j + 1]
             w = abs(distortion) / np.max(abs(dists_2d_vec - rdm_dists_vec))
-            if distortion <= 0:
-                col = w * squeezed_col + (1 - w) * correct_col
-            else:
-                col = w * stretched_col + (1 - w) * correct_col
             # if abs(distortion) < 0.1:
             #     col = correct_col
             # else:

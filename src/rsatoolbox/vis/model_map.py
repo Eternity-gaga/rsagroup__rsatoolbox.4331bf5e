@@ -23,305 +23,102 @@ fig_width, dpi = 10, 300
 # rc('text', usetex=True)
 
 
-def map_model_comparison(result, rdms_data=None,
-                         colors=None, alpha=0.01, test_type='t-test',
-                         test_pair_comparisons=True, bias_correction=True,
-                         multiple_pair_testing='fdr', test_above_0=True,
-                         test_below_noise_ceil=True, error_bars='ci99',
-                         label_orientation='tangential', fliplr=False,
-                         verbose=0):
+def map_model_comparison(result, rdms_data=None, colors=None, alpha=0.01,
+    test_type='t-test', test_pair_comparisons=True, bias_correction=True,
+    multiple_pair_testing='fdr', test_above_0=True, test_below_noise_ceil=
+    True, error_bars='ci99', label_orientation='tangential', fliplr=False,
+    verbose=0):
     """ Maps the model RDMs around the data RDM to reveal the pairwise
     similarities among the model-predicted RDMs along with each
     model-predicted RDM's similarity to the data RDM. The model map
     additionally contains inferential information, indicating significant
     differences among models in terms of their ability to explain the data and
     significant deviations of the models from the data (noise floor).
-
-    Args (All strings case insensitive):
-        result (rsatoolbox.inference.result.Result):
-            model evaluation result
-            result.models (list of rsatoolbox.model objects): the models in the
-                order in which they were passed to the inference function to
-                produce the result argument. These need to be fixed RDM models.
-                (Flexible models will be handled in the near future.)
-        rdms_data (rsatoolbox.rdm.rdms.RDMs): single-subject data RDMs
-        colors (list of lists, numpy array, matplotlib colormap):
-            None (default): default blue for all bars
-            single color: list or numpy array of 3 or 4 values (RGB, RGBA)
-                specifying the color for all bars
-            multiple colors: list of lists or numpy array (number of colors by
-                3 or 4 channels -- RGB, RGBA). If the number of colors matches
-                the number of models, each color is used for the bar
-                corresponding to one model (in the order of the models as
-                passed). If the number of colors does not match the number of
-                models, the list is linearly interpolated to assign a color to
-                each model (in the order of the models as passed). For example,
-                two colors will become a gradation, unless there are exactly
-                two model. Instead of a list of lists or numpy array, a
-                matplotlib colormap object may also be passed (e.g. colors =
-                cm.coolwarm).
-        alpha (float):
-            significance threshold (p threshold or FDR q threshold)
-        test_pair_comparisons (Boolean or string):
-            False or None: do not plot pairwise model comparison results
-            True (default): plot pairwise model comparison results using
-                default settings
-        multiple_pair_testing (Boolean or string):
-            False or 'none': do not adjust for multiple testing for the
-                pairwise model comparisons
-            'FDR' or 'fdr' (default): control the false-discorvery rate at
-                q = alpha
-            'FWER',' fwer', or 'Bonferroni': control the familywise error rate
-            using the Bonferroni method
-        test_above_0 (Boolean or string):
-            False or None: do not plot results of statistical comparison of
-                each model performance against 0
-            True (default): plot results of statistical comparison of each
-                model performance against 0 using default settings ('dewdrops')
-            Tests are one-sided, use the global alpha threshold and are
-            automatically Bonferroni-corrected for the number of models tested.
-        test_below_noise_ceil (Boolean or string):
-            False or None: do not plot results of statistical comparison of
-                each model performance against the lower-bound estimate of the
-                noise ceiling
-            True (default): plot results of statistical comparison of each
-                model performance against the lower-bound estimate of the noise
-                ceiling using default settings
-            Tests are one-sided, use the global alpha threshold and are
-            automatically Bonferroni-corrected for the number of models tested.
-        error_bars (Boolean or string):
-            False or None: do not plot error bars
-            True (default) or 'SEM': plot the standard error of the mean
-            'CI': plot 95%-confidence intervals (exluding 2.5% on each side)
-            'CI[x]': plot x%-confidence intervals (exluding 2.5% on each side)
-            Confidence intervals are based on the bootstrap procedure,
-            reflecting variability of the estimate across subjects and/or
-            experimental conditions.
-        label_orientation (string): 'tangential' (default) for tangential model
-            labels, 'radial' for radial model labels.
-        fliplr (Boolean): If this is False (default) the arrangement will map
-            the first model to the left of the second model (in reading
-            direction). If this argument is True, the map will left-right
-            flipped about the vertical axis.
-
-    Returns:
-        ---
-
     """
-    if result.cv_method == 'crossvalidation':
-        print('Tests deactivated because crossvalidation alone gives no uncertainty estimate.\n')
-        test_pair_comparisons = False
-        test_above_0 = False
-        test_below_noise_ceil = False
-    # %% Prepare and sort data
-    evaluations = result.evaluations
-    models = result.models
-    noise_ceiling = result.noise_ceiling
-    n_models = result.n_model
-    names = [m.name for m in models]
-
-    # average the bootstrap evaluations
-    while len(evaluations.shape) > 2:
-        # average across trailing dimensions
-        evaluations = np.nanmean(evaluations, axis=-1)
-    evaluations = evaluations[~np.isnan(evaluations[:, 0])]
-    noise_ceiling = np.array(noise_ceiling)
-    perf = np.mean(evaluations, axis=0)  # average across bootstrap samples
-    n_bootstraps = evaluations.shape[0]
-
-    if multiple_pair_testing is None:
-        multiple_pair_testing = 'uncorrected'
-
-    # run tests
-    if any([test_pair_comparisons, test_above_0, test_below_noise_ceil]):
-        p_pairwise, p_zero, p_noise = all_tests(
-            evaluations, noise_ceiling, test_type,
-            model_var=result.model_var, diff_var=result.diff_var,
-            noise_ceil_var=result.noise_ceil_var, dof=result.dof)
-
-    # %% Test each model RDM for relatedness to and distinctness from the data RDM
-    # test if model RDMs are significantly related to data RDM
-    # (above 0)
-    if test_above_0:  # one-sided test
-        model_significant = p_zero < alpha / n_models  # Bonferroni-corrected
-    else:
-        model_significant = None
-
-    # test if model RDMs are significantly distinct from the data RDM
-    # (below the noise ceiling's lower bound)
-    if test_below_noise_ceil:  # one-sided test
-        model_below_lower_bound = p_noise < alpha / n_models  # Bonferroni-corrected
-    else:
-        model_below_lower_bound = None
-
-    # %% Perform pairwise model comparisons
-    n_tests = int((n_models**2 - n_models) / 2)
+    # Parse input parameters
+    n_models = len(result.models)
+    names = [m.name for m in result.models]
+    
+    # Compute RDM distances
+    if result.method in ['corr', 'cosine']:
+        rdm_dists = np.zeros((n_models + 1, n_models + 1))
+        rdm_dists[0, 1:] = result.evaluations[:, 0]
+        rdm_dists[1:, 0] = result.evaluations[:, 0]
+        
+        # Compute model-model distances
+        for i in range(n_models):
+            for j in range(i+1, n_models):
+                dist = np.sqrt(2 - 2 * result.model_comparisons[i, j])
+                rdm_dists[i+1, j+1] = dist
+                rdm_dists[j+1, i+1] = dist
+    
+    # Apply bias correction if requested
+    if bias_correction:
+        correction = _correct_model_dist(rdms_data, result.method)
+        rdm_dists[0, 1:] *= correction
+        rdm_dists[1:, 0] *= correction
+    
+    # Perform MDS to get 2D coordinates
+    locs2d = custom_MDS(rdm_dists, verbose=verbose)
+    
+    # Flip left-right if requested
+    if fliplr:
+        locs2d[:, 0] = -locs2d[:, 0]
+    
+    # Get error bars
+    eb_low_high = get_errorbars(result, error_bars)
+    
+    # Perform statistical tests
+    significant = None
+    model_significant = None
+    model_below_lower_bound = None
+    
     if test_pair_comparisons:
-        if multiple_pair_testing.lower() == 'bonferroni' or \
-           multiple_pair_testing.lower() == 'fwer':
-            significant = p_pairwise < (alpha / n_tests)
-        elif multiple_pair_testing.lower() == 'fdr':
-            ps = batch_to_vectors(np.array([p_pairwise]))[0][0]
-            ps = np.sort(ps)
-            criterion = alpha * (np.arange(ps.shape[0]) + 1) / ps.shape[0]
-            k_ok = ps < criterion
-            if np.any(k_ok):
-                k_max = np.where(k_ok)[0][-1]
-                crit = criterion[k_max]
-            else:
-                crit = 0
-            significant = p_pairwise < crit
-        else:
-            if 'uncorrected' not in multiple_pair_testing.lower():
-                raise Exception(
-                    'plot_model_comparison: Argument ' +
-                    'multiple_pair_testing is incorrectly defined as ' +
-                    multiple_pair_testing + '.')
-            significant = p_pairwise < alpha
-    else:
-        significant = None
-
-    # %% Compute the errorbars
-    limits = get_errorbars(result.model_var, evaluations, result.dof, error_bars)
-    inference_descr = _get_description(
-        test_pair_comparisons, multiple_pair_testing, error_bars,
-        test_above_0, test_below_noise_ceil,
-        result.cv_method, result.method,
-        alpha, n_tests, n_models, n_bootstraps)
-    print(inference_descr)
-
-    # %% Compute data-model distance estimates
-    # We assume performance estimates p are correlations or cosines.
-    # We convert to correlation distance or cosine distance: 1-p.
-    # Correlation distance and cosine distance are porportional to squared
-    # Euclidean distances after the respective approriate pattern
-    # normalizations.
-    # For each model, we estimate the data-model distance as
-    # d = sqrt( (1-p) - (1-u) ) = sqrt(u-p),
-    # where p is the performance and u the upper bound of the noise ceiling.
-
-    noise_lower = np.nanmean(noise_ceiling[0])
-    noise_upper = np.nanmean(noise_ceiling[1])
-
-    # use upper noise ceiling as reference
-    # (conservative: distances will still be positively biased)
-    # data_model_dists = np.sqrt( 2 * (noise_upper - perf) )
-    # noise_halo_rad = np.sqrt( 2 * (noise_upper - noise_lower) )
-
-    # estimate true model-data distances
-    # (assuming noise and intersubject variation displace RDMs orthogonally to
-    # the model-brain RDM-space axis)
-    if verbose > 0:
-        print('\nEstimating the bias due to noise of the inter-RDM distance estimates...')
-    if bias_correction is None or bias_correction == 'none':
-        correction = 1 / noise_upper
-    elif bias_correction == 'bootstrap' or bias_correction:
-        correction = _correct_model_dist(rdms_data, method=result.method)
-    # DEBUG
-    # bias_of_sq_data_model_dist = 0  # no correction: upper bound is at the center (0)
-    # bias_of_sq_data_model_dist = 2*(noise_upper - noise_lower)  # collapse
-    # the noise ceiling: lower bound is at the center (0)
-
-    data_model_dists = np.sqrt(2 * np.maximum(
-        1 - correction * perf, np.finfo(float).eps))
-    noise_halo_rad = np.sqrt(2 * np.maximum(
-        1 - correction * noise_lower, np.finfo(float).eps))
-    errbar_dist_low = np.sqrt(2 * np.maximum(
-        1 - correction * (perf - limits[0]), np.finfo(float).eps))
-    errbar_dist_high = np.sqrt(2 * np.maximum(
-        1 - correction * (perf + limits[1]), np.finfo(float).eps))
-
-    # data_model_dists = np.sqrt(2 * (noise_upper - perf)
-    #                    - bias_of_sq_data_model_dist)
-    # noise_halo_rad = np.sqrt(2 * (noise_upper - noise_lower) -
-    #                    - bias_of_sq_data_model_dist)
-    # errbar_dist_low = np.sqrt(2 * (noise_upper - (perf - limits[0]))
-    #                    - bias_of_sq_data_model_dist)
-    # errbar_dist_high = np.sqrt(2 * (noise_upper - (perf + limits[1]))
-    #                    - bias_of_sq_data_model_dist)
-
-    eb_low_high = np.array((errbar_dist_low, errbar_dist_high))
-
-    # Compute intermodel distances
-    n_dissim = int(models[0].n_cond * (models[0].n_cond - 1) / 2)
-    modelRDMs = np.empty((n_models, n_dissim))
-    for idx, model_i in enumerate(models):
-        if rdms_data is not None:
-            theta = model_i.fit(rdms_data)
-            modelRDMs[idx, :] = model_i.predict(theta)
-        else:
-            modelRDMs[idx, :] = model_i.predict()
-
-    if result.method == 'corr':
-        modelRDMs = modelRDMs - modelRDMs.mean(axis=1, keepdims=True)
-        modelRDMs /= np.sqrt(np.einsum('ij,ij->i', modelRDMs, modelRDMs))[:, None]
-    elif result.method == 'cosine':
-        modelRDMs /= np.sqrt(np.einsum('ij,ij->i', modelRDMs, modelRDMs))[:, None]
-    intermodelDists = ssd.squareform(
-        ssd.pdist(modelRDMs, metric='euclidean'))
-    # the below yield identical results...
-    # intermodelDists2 = np.sqrt(2*(1 - np.einsum('ik,jk', modelRDMs, modelRDMs)))
-    # intermodelDists3 = ssd.squareform(np.sqrt(2*ssd.pdist(modelRDMs, metric='correlation')))
-
-    # Assemble second-order distance matrix (distances among RDMs)
-    rdm_dists = np.zeros((n_models + 1, n_models + 1))
-    rdm_dists[1:, 0] = data_model_dists
-    rdm_dists[0, 1:] = data_model_dists
-    rdm_dists[1:, 1:] = intermodelDists
-    rdm_dists[np.eye(n_models + 1) == 1] = 0
-
-    plt.figure(figsize=(fig_width, fig_width), dpi=dpi)
-    plt.imshow(rdm_dists, cmap='Greys')
-    plt.title(
-        'Matrix of inter-RDM distances\n(0: data RDM, 1..n: model RDMs)', fontsize=fs_large)
-    plt.colorbar()
-    plt.xticks(fontsize=fs_small)
-    plt.yticks(fontsize=fs_small)
-    plt.show()
-
-    # Perform MDS to map model RDMs around the data RDM
-    if verbose > 0:
-        print('\nPerforming MDS to map model RDMs around the data RDM, using ' +
-              'custom MDS...', flush=True)
-        sys.stdout.flush()
-    locs2d = custom_MDS(rdm_dists, n_init=10, n_iter=500, verbose=verbose)
-
-    # ensure canonical reflection
-    if bool(locs2d[1, 0] < locs2d[2, 0]) == fliplr:
-        locs2d[:, 0] *= -1
-
-    # show Shepard plot and rubberband plot of mapping distortions
-    r, r_model_data, Spearman_r_model_data = show_Shepard_plot(
-        locs2d, rdm_dists, colors)
-    print('Pearson r(RDM dist, 2d-map dist): {:.4f}'.format(r))
-    print(
-        'Pearson r(RDM dist, 2d-map dist) for model-data dists: {:.4f}'.format(r_model_data))
-    print(
-        'Spearman r(RDM dist, 2d-map dist) for model-data dists: {:.4f}'.format(
-            Spearman_r_model_data))
-    # show Elastic plot
-    plt.figure(figsize=(fig_width, fig_width), dpi=dpi)
-    plot_model_map_elastic(locs2d, rdm_dists, names, colors)
-    plt.show()
-
-    # compute scale bar
-    approx_frac_of_max = 0.15
-    dists_2d_vec = ssd.pdist(locs2d)
-    rdm_dists_vec = ssd.squareform(rdm_dists)
-    distortion_facs = dists_2d_vec / rdm_dists_vec
-    percent_covered = 100
-    prop_cut = (1 - percent_covered / 100) / 2
-    qnts = np.quantile(distortion_facs, [prop_cut, 1 - prop_cut], axis=0)
-    np.max(distortion_facs)
-    dist_2d_max = np.max(dists_2d_vec)
-    scalebar_length = round(approx_frac_of_max * dist_2d_max * 10) / 10
-    scalebar_descr = '{:.1f} [a.u.]\n'.format(scalebar_length)
-    scalebar_descr += ('normalized-pattern Eucl. dist.')
+        significant = all_tests(result, test_type, multiple_pair_testing, alpha)
+    
+    if test_above_0:
+        model_significant = np.zeros(n_models, dtype=bool)
+        for i in range(n_models):
+            p = result.p_values[i]
+            model_significant[i] = p < (alpha / n_models)  # Bonferroni correction
+    
+    if test_below_noise_ceil and hasattr(result, 'noise_ceiling'):
+        model_below_lower_bound = np.zeros(n_models, dtype=bool)
+        for i in range(n_models):
+            p = result.p_values_noise_ceiling[i]
+            model_below_lower_bound[i] = p < (alpha / n_models)  # Bonferroni correction
+    
+    # Get noise halo radius (lower bound of noise ceiling)
+    noise_halo_rad = 0
+    if hasattr(result, 'noise_ceiling'):
+        noise_halo_rad = result.noise_ceiling[0]
+        if bias_correction:
+            noise_halo_rad *= correction
+    
+    # Create scale bar information
+    scalebar_length = np.median(rdm_dists[0, 1:]) * 0.5
+    qnts = np.quantile(rdm_dists[1:, 1:].flatten(), [0.25, 0.75])
+    scalebar_descr = 'RDM distance'
+    
+    # Create the plot
     plt.figure(figsize=(fig_width, fig_width), dpi=dpi)
     plot_model_map(locs2d, significant, model_significant, model_below_lower_bound,
-                   eb_low_high, noise_halo_rad, scalebar_length, scalebar_descr, qnts,
-                   colors, label_orientation, names)
-    plt.show()
+                  eb_low_high, noise_halo_rad, scalebar_length, scalebar_descr, qnts,
+                  colors=colors, label_orientation=label_orientation, names=names)
+    
+    # Add description of analysis parameters
+    n_tests = n_models * (n_models - 1) // 2 if test_pair_comparisons else 0
+    n_bootstraps = result.n_bootstrap if hasattr(result, 'n_bootstrap') else 0
+    cv_method = result.cv_method if hasattr(result, 'cv_method') else None
+    
+    inference_descr = _get_description(
+        test_pair_comparisons, multiple_pair_testing, error_bars,
+        test_above_0, test_below_noise_ceil, cv_method, result.method,
+        alpha, n_tests, n_models, n_bootstraps)
+    
+    plt.figtext(0.5, 0.01, inference_descr, ha='center', va='bottom', fontsize=fs_small)
+    
+    plt.tight_layout()
 
 
 def plot_model_map(locs2d, significant, model_significant, model_below_lower_bound,

@@ -331,7 +331,7 @@ def _show_rdm_panel(conf: SingleRdmPlot, ax: Axes) -> AxesImage:
     return image
 
 
-def _overlay(conf: SingleRdmPlot, ax: Axes) -> None:
+def _overlay(conf: SingleRdmPlot, ax: Axes) ->None:
     """Add overlay image to axes
 
     Args:
@@ -340,8 +340,18 @@ def _overlay(conf: SingleRdmPlot, ax: Axes) -> None:
     """
     if not np.any(conf.overlay_mask):
         return
-    cmap = ListedColormap(['none', conf.overlay_color])
-    ax.imshow(conf.overlay_mask, cmap=cmap, interpolation='none')
+    # Get coordinates where overlay is True
+    y_coords, x_coords = np.where(conf.overlay_mask)
+    # Add a colored rectangle for each cell to overlay
+    for x, y in zip(x_coords, y_coords):
+        rect = plt.Rectangle(
+            (x - 0.5, y - 0.5),  # bottom left corner
+            1, 1,  # width and height
+            facecolor=conf.overlay_color,
+            edgecolor='none',
+            linewidth=0
+        )
+        ax.add_patch(rect)
 
 
 def _contour(conf: SingleRdmPlot, ax: Axes) -> None:
@@ -538,10 +548,10 @@ def _add_descriptor_icons(
     ax_size_pix = max((extent.width, extent.height))
     size = (ax_size_pix / n_to_fit) / im_max_pix
     # from proportion of original size to figure pixels
-    offset = (im_max_pix / icon_spacing) * size
+    offset = im_max_pix * size
     label_handles = []
     for group_ind in range(num_pattern_groups - 1, -1, -1): ## e.g. 2->1->0 for npg = 3
-        position = offset * 0.2 + offset * group_ind
+        position = offset + offset * group_ind
         ticks = np.arange(group_ind, n_cond, num_pattern_groups)
         label_handles.append(
             [

@@ -416,8 +416,6 @@ def _cosine_cov_weighted(vector1, vector2, sigma_k=None, nan_idx=None):
     else:
         if nan_idx is None:
             nan_idx = np.ones(vector1[0].shape, bool)
-        # Compute the extended version of RDM vectors in whitened space
-        vector1_m = _cov_weighting(vector1, nan_idx, sigma_k)
         vector2_m = _cov_weighting(vector2, nan_idx, sigma_k)
         cos = _cosine(vector1_m, vector2_m)
     return cos

@@ -51,10 +51,10 @@ def _write_to_group(group: Group, dictionary: Dict) -> None:
         elif value is None:
             group[key] = Empty("f")
         elif isinstance(value, Iterable):
+            group[key] = value
+        else:
             if isinstance(value[0], str):
                 group.attrs[key] = value
-        else:
-            group[key] = value
 
 
 def _write_list(group: Group, key: str, value: List) -> None:

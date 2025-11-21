@@ -163,15 +163,9 @@ def row_col_indicator_g(n_cond):
 
 def get_v(n_cond, sigma_k):
     """ get the rdm covariance from sigma_k """
-    # calculate Xi
-    c_mat = pairwise_contrast_sparse(np.arange(n_cond))
-    if sigma_k is None:
-        xi = c_mat @ c_mat.transpose()
-    else:
-        sigma_k = csr_matrix(sigma_k)
-        xi = c_mat @ sigma_k @ c_mat.transpose()
-    # calculate V
-    v = xi.multiply(xi).tocsc()
+    row_i, col_i = row_col_indicator_rdm(n_cond)
+    v = row_i @ sigma_k @ row_i.T + col_i @ sigma_k @ col_i.T - \
+        row_i @ sigma_k @ col_i.T - col_i @ sigma_k @ row_i.T
     return v
 
 

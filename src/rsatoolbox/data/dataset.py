@@ -413,14 +413,26 @@ class TemporalDataset(Dataset):
         self.channel_descriptors = parse_input_descriptor(channel_descriptors)
         self.time_descriptors = parse_input_descriptor(time_descriptors)
 
-    def __eq__(self, other: TemporalDataset) -> bool:
+    def __eq__(self, other: TemporalDataset) ->bool:
+        """Test for equality
+        This magic method gets called when you compare two
+        TemporalDataset objects: `ds1 == ds2`.
+        True if the objects are of the same type, and
+        measurements and descriptors are equal.
+
+        Args:
+            other (TemporalDataset): The second TemporalDataset to compare to
+
+        Returns:
+            bool: True if the objects' properties are equal
+        """
         return all([
             isinstance(other, TemporalDataset),
             np.all(self.measurements == other.measurements),
             self.descriptors == other.descriptors,
             desc_eq(self.obs_descriptors, other.obs_descriptors),
             desc_eq(self.channel_descriptors, other.channel_descriptors),
-            desc_eq(self.time_descriptors, other.time_descriptors)
+            desc_eq(self.time_descriptors, other.time_descriptors),
         ])
 
     def __str__(self):

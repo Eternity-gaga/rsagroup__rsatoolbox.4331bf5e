@@ -562,37 +562,50 @@ class TemporalDataset(Dataset):
                 'time' descriptor is set to the average of the
                 binned time-points.
         """
-
-        time = self.time_descriptors[by]
+        if by not in self.time_descriptors:
+            raise ValueError(f"'{by}' not found in time_descriptors")
+    
+        # Get the time values for binning
+        time_values = np.array(self.time_descriptors[by])
+    
+        # Initialize arrays for binned data
         n_bins = len(bins)
-
         binned_measurements = np.zeros((self.n_obs, self.n_channel, n_bins))
-        binned_time = np.zeros(n_bins)
-
-        for t in range(n_bins):
-            t_idx = np.isin(time, bins[t])
-            binned_measurements[:, :, t] = np.mean(
-                self.measurements[:, :, t_idx], axis=2)
-            binned_time[t] = np.mean(time[t_idx])
-
-        time_descriptors = self.time_descriptors.copy()
-        time_descriptors[by] = binned_time
-
-        # adding the bins as an additional descriptor currently
-        # does not work because of check_descriptor_length which transforms
-        # it into a numpy.array.
-        # time_descriptors['bins'] = [x for x in bins]
-        time_descriptors['bins'] = [
-            np.array2string(x, precision=2, separator=',')
-            for x in bins]
-
-        dataset = TemporalDataset(
+        binned_time_values = np.zeros(n_bins)
+    
+        # Process each bin
+        for i, bin_times in enumerate(bins):
+            # Find indices of time points in this bin
+            bin_indices = [j for j, t in enumerate(time_values) if t in bin_times]
+            if not bin_indices:
+                raise ValueError(f"Bin {i} contains no time points")
+        
+            # Average measurements within this bin
+            binned_measurements[:, :, i] = np.mean(self.measurements[:, :, bin_indices], axis=2)
+        
+            # Calculate mean time for this bin
+            binned_time_values[i] = np.mean([time_values[j] for j in bin_indices])
+    
+        # Create new time descriptors
+        new_time_descriptors = {}
+        for key in self.time_descriptors:
+            if key == by:
+                new_time_descriptors[key] = binned_time_values
+            else:
+                # For other time descriptors, take the first value in each bin
+                new_time_descriptors[key] = np.array([self.time_descriptors[key][bin_indices[0]] 
+                                                    for bin_indices in [[j for j, t in enumerate(time_values) 
+                                                                        if t in bin_times] 
+                                                                        for bin_times in bins]])
+    
+        return TemporalDataset(
             measurements=binned_measurements,
-            descriptors=self.descriptors,
-            obs_descriptors=self.obs_descriptors,
-            channel_descriptors=self.channel_descriptors,
-            time_descriptors=time_descriptors)
-        return dataset
+            descriptors=deepcopy(self.descriptors),
+            obs_descriptors=deepcopy(self.obs_descriptors),
+            channel_descriptors=deepcopy(self.channel_descriptors),
+            time_descriptors=new_time_descriptors,
+            check_dims=False
+        )
 
     def subset_obs(self, by, value):
         """ Returns a subsetted TemporalDataset defined by certain obs value

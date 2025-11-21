@@ -508,7 +508,7 @@ def t_test_nc(evaluations, variances, noise_ceil, dof=1):
     for i, eval_i in enumerate(evaluations):
         t = (eval_i - noise_ceil) / np.sqrt(
             np.maximum(variances[i], np.finfo(float).eps))
-        p[i] = 2 * (1 - stats.t.cdf(np.abs(t), dof))
+        p[i] = (1 - stats.t.cdf(np.abs(t), dof)) * 2
     return p
 
 

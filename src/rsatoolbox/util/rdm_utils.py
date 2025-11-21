@@ -38,11 +38,11 @@ def batch_to_vectors(x) -> Tuple[NDArray, int, int]:
         for idx in np.arange(n_rdm):
             v[idx, :] = squareform(m[idx, :, :], checks=False)
     elif x.ndim == 1:
+        raise ValueError(f'Invalid number of dimensions on rdm stack: [{x.ndim}]')
+    else:
         v = np.array([x])
         n_rdm = 1
         n_cond = _get_n_from_reduced_vectors(v)
-    else:
-        raise ValueError(f'Invalid number of dimensions on rdm stack: [{x.ndim}]')
     return v, n_rdm, n_cond
 
 

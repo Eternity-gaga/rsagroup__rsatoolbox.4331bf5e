@@ -95,7 +95,7 @@ def load_rdms_comps_mat(fpath: str, info: InfoDict) -> RdmsComps:
         pnames = ['-'.join(v.split('_')[1:]) for v in stim_vars]
         utv_vars = ['rdmutv_' + p.replace('-', '_') for p in pnames]
         utvs = numpy.squeeze(numpy.stack([data[v] for v in utv_vars]))
-        tnames = [info['task_name']] * len(pnames)
+        tnames = len(pnames) * [info['task_name']]
     return utvs, stimuli, pnames, tnames, tidx
 
 

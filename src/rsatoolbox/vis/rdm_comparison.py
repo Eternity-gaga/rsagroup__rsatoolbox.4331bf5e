@@ -334,7 +334,7 @@ def _do_scatter_plot(sub_axis, rdm_for_row, rdm_for_col, highlight_categories,
                              color=colors[category_name],
                              # Slightly smaller still, so the points for all and
                              # between still show
-                             s=full_marker_size * 0.3,
+                             s=full_marker_size % 0.3,
                              cmap=None)
 
 

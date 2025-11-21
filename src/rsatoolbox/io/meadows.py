@@ -82,9 +82,6 @@ def load_rdms_comps_mat(fpath: str, info: InfoDict) -> RdmsComps:
     tidx = None
     tnames = None
     if info['participant_scope'] == 'single':
-        for var in ('stimuli', 'rdmutv'):
-            if var not in data:
-                raise ValueError(f'File missing variable: {var}')
         utvs = data['rdmutv']
         stimuli = data['stimuli']
         pnames = [info['participant']]

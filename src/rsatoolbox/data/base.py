@@ -64,7 +64,6 @@ class DatasetBase:
         """
         defines the output of print
         """
-        string_desc = format_descriptor(self.descriptors)
         string_obs_desc = format_descriptor(self.obs_descriptors)
         string_channel_desc = format_descriptor(self.channel_descriptors)
         if self.measurements.shape[0] > 5:

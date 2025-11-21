@@ -213,13 +213,10 @@ def square_category_binary_mask(category_idxs: List[int], size: int):
     Returns:
         A square binary numpy.array indicating within-category pairs.
     """
-    mask = np.zeros((size, size), dtype=bool)
-    linear_index = np.ravel_multi_index(np.array([
-        (i, j)
-        for i in category_idxs
-        for j in category_idxs
-    ], dtype=int).T, mask.shape)
-    mask.ravel()[linear_index] = True
+    mask = np.zeros((size, size))
+    for i in category_idxs:
+        for j in category_idxs:
+            mask[i, j] = 1
     return mask
 
 

@@ -302,7 +302,7 @@ def smacof(dissimilarities, *, metric=True, n_components=2, init=None,
                 max_iter=max_iter, verbose=verbose,
                 eps=eps, random_state=random_state,
                 weight=weight)
-            if best_stress is None or stress < best_stress:
+            if stress < best_stress or best_stress is None:
                 best_stress = stress
                 best_pos = pos.copy()
                 best_iter = n_iter_

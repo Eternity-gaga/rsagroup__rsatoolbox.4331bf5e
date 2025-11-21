@@ -169,7 +169,7 @@ def get_v(n_cond, sigma_k):
         xi = c_mat @ c_mat.transpose()
     else:
         sigma_k = csr_matrix(sigma_k)
-        xi = c_mat @ sigma_k @ c_mat.transpose()
+        xi = c_mat @ c_mat.transpose()
     # calculate V
     v = xi.multiply(xi).tocsc()
     return v

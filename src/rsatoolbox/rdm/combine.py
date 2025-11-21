@@ -96,7 +96,7 @@ def from_partials(
     )
 
 
-def rescale(rdms, method: str = 'evidence', threshold=1e-8):
+def rescale(rdms, method: str='evidence', threshold=1e-08):
     """Bring RDMs closer together
 
     Iteratively scales RDMs based on pairs in-common.
@@ -113,17 +113,12 @@ def rescale(rdms, method: str = 'evidence', threshold=1e-8):
     Returns:
         RDMs: RDMs object with the aligned RDMs
     """
-    aligned, weights = _rescale(rdms.dissimilarities, method, threshold)
-    rdm_descriptors = deepcopy(rdms.rdm_descriptors)
-    if weights is not None:
-        rdm_descriptors['rescalingWeights'] = weights
-    return rsatoolbox.rdm.rdms.RDMs(
-        dissimilarities=aligned,
-        dissimilarity_measure=rdms.dissimilarity_measure,
-        descriptors=deepcopy(rdms.descriptors),
-        rdm_descriptors=rdm_descriptors,
-        pattern_descriptors=deepcopy(rdms.pattern_descriptors)
-    )
+    vectors = rdms.dissimilarities
+    aligned, weights = _rescale(vectors, method, threshold)
+    new_rdms = deepcopy(rdms)
+    new_rdms.dissimilarities = aligned
+    new_rdms.rdm_descriptors['weights'] = weights
+    return new_rdms
 
 
 def _mean(vectors: ndarray, weights: ndarray = None) -> ndarray:

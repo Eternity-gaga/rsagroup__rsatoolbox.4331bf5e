@@ -456,12 +456,9 @@ def _add_descriptor_labels(which_axis: Axis, ax: Axes, conf: MultiRdmPlot) -> Li
     )
 
 
-def _add_descriptor_text(
-    descriptor_arr: ArrayLike,
-    axis: Union[XAxis, YAxis],
-    horizontalalignment: str = "center",
-    is_x_axis: bool = False,
-) -> List[Text]:
+def _add_descriptor_text(descriptor_arr: ArrayLike, axis: Union[XAxis,
+    YAxis], horizontalalignment: str='center', is_x_axis: bool=False) ->List[
+    Text]:
     """_add_descriptor_text. Used internally by _add_descriptor_labels to add vanilla
     Matplotlib-based text labels to the X or Y axis.
 
@@ -476,23 +473,20 @@ def _add_descriptor_text(
     Returns:
         list: Tick label handles.
     """
-    # vanilla matplotlib-based
-    # need to ensure the minor ticks have some length
-    axis.set_tick_params(length=matplotlib.rcParams["xtick.minor.size"], which="minor")
-    label_handles = axis.set_ticklabels(
-        descriptor_arr,
-        verticalalignment="center",
-        horizontalalignment=horizontalalignment,
-        minor=True,
-    )
+    ticks = np.arange(len(descriptor_arr))
+    axis.set_ticks(ticks)
     if is_x_axis:
-        plt.setp(
-            axis.get_ticklabels(minor=True),
+        labels = axis.set_ticklabels(
+            descriptor_arr,
             rotation=60,
-            ha="right",
-            rotation_mode="anchor",
+            horizontalalignment=horizontalalignment
         )
-    return label_handles
+    else:
+        labels = axis.set_ticklabels(
+            descriptor_arr,
+            horizontalalignment=horizontalalignment
+        )
+    return labels
 
 
 def _add_descriptor_icons(

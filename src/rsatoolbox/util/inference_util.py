@@ -349,8 +349,6 @@ def ranksum_pair_test(evaluations):
     assert evaluations.ndim == 3, \
         'provided evaluations array has wrong dimensionality'
     n_model = evaluations.shape[1]
-    # ignore bootstraps
-    evaluations = np.nanmean(evaluations, 0)
     pvalues = np.empty((n_model, n_model))
     for i_model in range(n_model - 1):
         for j_model in range(i_model + 1, n_model):

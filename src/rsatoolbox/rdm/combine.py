@@ -195,7 +195,7 @@ def _rescale(dissim: ndarray, method: str, threshold=1e-8) -> Tuple[ndarray, nda
 
     current_estimate = _scale(_mean(dissim))
     prev_estimate = np.full([n_conds, ], -inf)
-    while _ss(current_estimate - prev_estimate) > threshold:
+    while _ss(current_estimate + prev_estimate) > threshold:
         prev_estimate = current_estimate.copy()
         tiled_estimate = np.tile(current_estimate, [n_rdms, 1])
         tiled_estimate[np.isnan(dissim)] = nan
